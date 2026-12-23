@@ -60,15 +60,21 @@ export function loadOrder(frameCount: number, head: number, stride: number): num
   return order;
 }
 
-/** Indices within `radius` of `center`, nearest first, ties going forward. */
-export function windowIndices(center: number, radius: number, frameCount: number): number[] {
+/**
+ * Indices around `center`, nearest first. `lead` moves that many frames of the window from behind to ahead,
+ * `direction` (1 or -1) says which side is ahead and wins the ties.
+ */
+export function windowIndices(center: number, radius: number, frameCount: number, lead = 0, direction = 1): number[] {
   const middle = clamp(Math.round(center), 0, Math.max(frameCount - 1, 0));
   const indices: number[] = [];
   if (frameCount <= 0) return indices;
   indices.push(middle);
-  for (let distance = 1; distance <= radius; distance += 1) {
-    if (middle + distance < frameCount) indices.push(middle + distance);
-    if (middle - distance >= 0) indices.push(middle - distance);
+  const push = (index: number) => {
+    if (index >= 0 && index < frameCount) indices.push(index);
+  };
+  for (let distance = 1; distance <= radius + lead; distance += 1) {
+    push(middle + distance * direction);
+    if (distance <= radius - lead) push(middle - distance * direction);
   }
   return indices;
 }
@@ -88,6 +94,17 @@ export function coverRect(sourceWidth: number, sourceHeight: number, width: numb
   const drawWidth = sourceWidth * scale;
   const drawHeight = sourceHeight * scale;
   return { x: (width - drawWidth) / 2, y: (height - drawHeight) / 2, width: drawWidth, height: drawHeight };
+}
+
+/** Canvas pixels per CSS pixel: the screen's density, capped where a covering frame has no more detail to give. */
+export function canvasRatio(
+  screenRatio: number,
+  frame: { width: number; height: number },
+  stage: { width: number; height: number },
+): number {
+  const coverScale = Math.max(stage.width / frame.width, stage.height / frame.height);
+  const usefulRatio = coverScale > 0 ? Math.max(1, 1 / coverScale) : 1;
+  return Math.min(screenRatio, usefulRatio);
 }
 
 /** Frame-rate independent easing towards the scroll target; snaps once the gap is invisible. */

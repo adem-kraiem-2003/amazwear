@@ -56,6 +56,20 @@ test("the decode window is centred, clamped and nearest first", () => {
   assert.deepEqual(math.windowIndices(3, 2, 0), []);
 });
 
+test("the decode window leans towards the direction of travel, at the same size", () => {
+  assert.deepEqual(math.windowIndices(10, 2, 146, 1, 1), [10, 11, 9, 12, 13]);
+  assert.deepEqual(math.windowIndices(10, 2, 146, 1, -1), [10, 9, 11, 8, 7]);
+});
+
+test("the canvas never holds more pixels than the frame can fill", () => {
+  const phoneFrame = { width: 720, height: 1280 };
+  const desktopFrame = { width: 1280, height: 720 };
+  assert.ok(Math.abs(math.canvasRatio(3, phoneFrame, { width: 390, height: 844 }) - 1280 / 844) < 1e-9);
+  assert.equal(math.canvasRatio(2, desktopFrame, { width: 1440, height: 900 }), 1);
+  assert.equal(math.canvasRatio(1, phoneFrame, { width: 390, height: 844 }), 1);
+  assert.equal(math.canvasRatio(2, desktopFrame, { width: 0, height: 0 }), 1);
+});
+
 test("the nearest available frame is found on either side, or -1", () => {
   const available = new Set([8, 40]);
   assert.equal(math.nearestIndex(12, 146, (index) => available.has(index)), 8);

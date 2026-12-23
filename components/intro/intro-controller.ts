@@ -1,7 +1,7 @@
 export const HOME_READY_EVENT = "ryvo:home-ready";
 
-const MIN_EXIT_MS = 2000;
-const MAX_EXIT_MS = 2400;
+const MIN_EXIT_MS = 1600;
+const MAX_EXIT_MS = 2000;
 const LATE_START_TOLERANCE_MS = 100;
 const SKIP_GUARD_MS = 300;
 const EXIT_MS = 800;

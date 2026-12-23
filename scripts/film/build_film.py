@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_DIR = ROOT / "public" / "media" / "film"
 FRAMES_MODULE = ROOT / "components" / "film" / "film-frames.ts"
 
-# 15 frames per film second: a new image every ~14 px of scroll on desktop, smooth enough without doubling the weight.
-FPS = 15
+# The masters are already paced for the scroll (one master frame per image), so nothing is resampled here.
+FPS = 24
 DIP_SECONDS = 0.5
 
 
@@ -46,11 +46,11 @@ class Format:
     v2: Cut
 
 
-# V1 16:9 ends on a white bar sliding in at 7.27 s; V2 9:16 opens on a 0.5 s close-up cut short by a hard cut.
+# The fine back print is heavy: these qualities keep its lines clean and the film under about 5 MB.
 # Portrait frames weigh more per image, so the phone set is encoded a little lighter.
 FORMATS = {
-    "desktop": Format("desktop", 1280, 720, 72, v1=Cut(0.0, 7.25), v2=Cut(0.0, 7.85)),
-    "mobile": Format("mobile", 720, 1280, 66, v1=Cut(0.0, 7.70), v2=Cut(0.5, 7.85)),
+    "desktop": Format("desktop", 1280, 720, 44, v1=Cut(0.0, 5.0), v2=Cut(0.0, 3.75)),
+    "mobile": Format("mobile", 720, 1280, 36, v1=Cut(0.0, 4.9167), v2=Cut(0.0, 3.5)),
 }
 
 RED_HUE = 352.0
@@ -62,7 +62,7 @@ def smoothstep(edge0: float, edge1: float, x: np.ndarray) -> np.ndarray:
 
 
 def red_weight(rgb: np.ndarray) -> np.ndarray:
-    """1 on the saturated red of the eagle wing, 0 on skin, lips and everything else."""
+    """1 on the saturated red of the hoodie sleeve, 0 on skin, lips and everything else."""
     high = rgb.max(axis=2)
     low = rgb.min(axis=2)
     chroma = high - low
@@ -122,12 +122,15 @@ def build_format(fmt: Format, v1: Path, v2: Path, mode: str, workdir: Path) -> d
         shutil.rmtree(target)
     target.mkdir(parents=True)
 
+    # Only the second hoodie carries red; on the first scene the mask could only catch skin.
+    first_red = round((fmt.v1.end - fmt.v1.start - DIP_SECONDS / 2) * FPS) + 1
     digest = hashlib.sha256()
     total = 0
     for index, raw in enumerate(raw_frames, start=1):
         path = target / f"f_{index:03d}.webp"
         with Image.open(raw) as image:
-            grade(image, mode).save(path, "WEBP", quality=fmt.quality, method=6)
+            frame_mode = "bw" if mode == "red" and index < first_red else mode
+            grade(image, frame_mode).save(path, "WEBP", quality=fmt.quality, method=6)
         data = path.read_bytes()
         digest.update(data)
         total += len(data)

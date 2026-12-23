@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { Product } from "@/lib/types";
 import { keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
+import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
+import { scrollToTop } from "@/lib/scroll";
 import "@/styles/mobile.css";
 import ImageGallery from "./ImageGallery";
 import ColorSelector from "./ColorSelector";
@@ -27,15 +29,30 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
   const selectedSize = keepSize(inStock, chosenSize);
   const setSelectedColor = (color: string) => setColorState({ productId: product.id, color });
 
-  const colorImgs = selectedColor ? product.colorImages?.[selectedColor] : undefined;
-  const galleryImages: string[] = colorImgs?.length ? colorImgs : product.images;
-  const cartImage = galleryImages[0] ?? product.images[0];
+  const [pickedPhoto, setPickedPhoto] = useState(0);
+  const photos = galleryPhotos(product);
+  const showPhoto = (index: number) => {
+    setPickedPhoto(index);
+    setSelectedColor(colorOf(photos[index], selectedColor));
+  };
+
+  const chooseColor = (color: string) => {
+    setSelectedColor(color);
+    scrollToTop();
+  };
+
+  const cartImage = product.colorImages?.[selectedColor]?.[0] ?? product.images[0];
 
   return (
     <main className="flex-grow pt-16 pb-24">
       <section className="w-full relative aspect-[4/5] bg-surface-container-lowest">
-        {/* A new colour is a new set of photos, so the gallery starts again from the first one. */}
-        <ImageGallery key={`${product.id}-${selectedColor}`} images={galleryImages} alt={product.name} />
+        <ImageGallery
+          key={product.id}
+          images={photos.map((photo) => photo.src)}
+          alt={product.name}
+          index={photoIndex(photos, selectedColor, pickedPhoto)}
+          onIndexChange={showPhoto}
+        />
       </section>
       <ProductInfo
         name={product.name}
@@ -46,7 +63,7 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
         soldOut={product.soldOut}
       />
       <section className="px-margin-mobile py-6 flex flex-col gap-6">
-        <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onChange={setSelectedColor} />
+        <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onChange={chooseColor} />
         <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} />
       </section>
       <RelatedProducts relatedProducts={relatedProducts} />

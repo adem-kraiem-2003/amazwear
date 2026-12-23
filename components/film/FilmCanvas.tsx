@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import type { MotionValue } from "framer-motion";
-import { approach, coverRect, filmPosition } from "./film-math";
-import { FILM_TIMELINE, frameUrls, type FilmFormat } from "./film-manifest";
+import { approach, canvasRatio, coverRect, filmPosition } from "./film-math";
+import { FILM, FILM_TIMELINE, frameUrls, type FilmFormat } from "./film-manifest";
 import { FrameStore } from "./frame-store";
 
 type Props = {
@@ -12,20 +12,19 @@ type Props = {
   onFatal: () => void;
 };
 
-const MAX_PIXEL_RATIO = 2;
-// Short on purpose: the scroll progress is already spring-smoothed upstream, this only dissolves one frame into the next.
-const EASING_MS = 55;
+// Once the scroll stops, the last blend resolves into one sharp frame. Motion itself is smoothed upstream, only once.
+const SETTLE_MS = 60;
 // Below this share of the next frame, blending it in is invisible and costs a second draw.
 const MIN_BLEND = 0.04;
-// The rest of the film downloads on the first scroll, or once the page has settled.
-const FULL_LOAD_DELAY_MS = 2500;
+// The rest of the film downloads on the first scroll, or behind the logo intro, so it is there when the visitor starts.
+const FULL_LOAD_DELAY_MS = 600;
 
 export default function FilmCanvas({ format, progress, onFatal }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
+    const context = canvas?.getContext("2d", { alpha: false });
     if (!canvas || !context) {
       onFatal();
       return;
@@ -33,10 +32,10 @@ export default function FilmCanvas({ format, progress, onFatal }: Props) {
 
     const urls = frameUrls(format);
     const lastFrame = urls.length - 1;
-    // Whole frames only: the blend between two frames is for motion, at rest it would show a double image.
-    const frameAt = (value: number) => Math.round(filmPosition(value, FILM_TIMELINE, urls.length));
-    let target = frameAt(progress.get());
+    const positionAt = (value: number) => filmPosition(value, FILM_TIMELINE, urls.length);
+    let target = Math.round(positionAt(progress.get()));
     let current = target;
+    let moving = false;
     let request = 0;
     let previousTime = 0;
     let drawnKey = "";
@@ -70,7 +69,14 @@ export default function FilmCanvas({ format, progress, onFatal }: Props) {
       request = 0;
       const elapsed = previousTime ? time - previousTime : 16;
       previousTime = time;
-      current = approach(current, target, elapsed, EASING_MS);
+      if (moving) {
+        current = target;
+        // At rest a blend of two frames would show a double image.
+        target = Math.round(target);
+        moving = false;
+      } else {
+        current = approach(current, target, elapsed, SETTLE_MS);
+      }
       draw();
       if (current !== target) schedule();
       else previousTime = 0;
@@ -89,7 +95,10 @@ export default function FilmCanvas({ format, progress, onFatal }: Props) {
 
     // Drawn right away: assigning the size clears the canvas, waiting for the next frame would flash the poster.
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+      const ratio = canvasRatio(window.devicePixelRatio || 1, FILM[format], {
+        width: canvas.clientWidth,
+        height: canvas.clientHeight,
+      });
       const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
       const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
       if (width === canvas.width && height === canvas.height) return;
@@ -115,11 +124,9 @@ export default function FilmCanvas({ format, progress, onFatal }: Props) {
 
     const unsubscribe = progress.on("change", (value) => {
       if (value > 0) store.loadAll();
-      const next = frameAt(value);
-      if (next !== target) {
-        target = next;
-        store.setCenter(target);
-      }
+      target = positionAt(value);
+      moving = true;
+      store.setCenter(target);
       schedule();
     });
     const fullLoadTimer = window.setTimeout(() => store.loadAll(), FULL_LOAD_DELAY_MS);

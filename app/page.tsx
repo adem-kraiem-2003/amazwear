@@ -6,7 +6,7 @@ import HomeReady from "@/components/intro/HomeReady";
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
   title: { absolute: "36° — RYVO" },
-  description: "A short RYVO film: the black eagle hoodie, cut at 36°.",
+  description: "A short RYVO film: the black Arches hoodie, cut at 36°.",
 };
 
 // The site opens on the full-screen film, with no header; "Skip film" and the closing card lead to the collection.

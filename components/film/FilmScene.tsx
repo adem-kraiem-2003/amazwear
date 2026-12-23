@@ -16,8 +16,9 @@ type Props = {
   format: FilmFormat;
 };
 
-// The film follows the scroll with a light inertia: a wheel notch glides instead of jumping. Damping ratio ~1.4, no overshoot.
-const SMOOTHING = { stiffness: 200, damping: 28, mass: 0.5, restDelta: 0.0002 } as const;
+// The film follows the scroll with a light inertia: a wheel notch glides instead of jumping. Critically damped: the fastest
+// spring that never overshoots, about 90 % of the way in 0.17 s.
+const SMOOTHING = { stiffness: 280, damping: 24, mass: 0.5, restDelta: 0.0002 } as const;
 
 export default function FilmScene({ format }: Props) {
   const mode = useFilmMode();
@@ -60,7 +61,7 @@ export default function FilmScene({ format }: Props) {
         aria-label="RYVO film"
       >
         <p className="sr-only">
-          Scroll to play a short film about the RYVO eagle hoodie, or use Skip film to go straight to the collection.
+          Scroll to play a short film about the RYVO Arches hoodie, or use Skip film to go straight to the collection.
         </p>
         <motion.div className="film-backdrop" style={{ opacity: backdrop }} aria-hidden="true" />
         <div ref={stageRef} className="film-stage">

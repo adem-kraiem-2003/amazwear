@@ -36,12 +36,12 @@ html[data-film="scrub"] .film-still {
 }
 
 .film-scrub--desktop {
-  height: 520vh;
+  height: 440vh;
 }
 
 .film-scrub--mobile {
-  height: 440vh;
-  height: 440svh;
+  height: 380vh;
+  height: 380svh;
 }
 
 .film-backdrop {

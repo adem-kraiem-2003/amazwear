@@ -1,4 +1,4 @@
-import { loadOrder, nearestIndex, windowIndices } from "./film-math";
+import { clamp, loadOrder, nearestIndex, windowIndices } from "./film-math";
 
 export type FrameStoreOptions = {
   concurrency?: number;
@@ -14,12 +14,15 @@ const DEFAULT_OPTIONS: Required<FrameStoreOptions> = {
   firstFrameDeadlineMs: 12000,
 };
 const HEAD_FRAMES = 16;
-// One frame in ten up front (two thirds of a second at 15 fps), so any scroll position has a frame close by.
+// One frame in ten up front, so any scroll position has a frame close by.
 const SPARSE_STRIDE = 10;
 // 13 decoded frames at 1280 x 720 is about 48 MB: enough to scrub smoothly, small enough for a phone.
 const DECODE_RADIUS = 6;
+// The same 13 frames lean towards where the visitor is going: 9 ahead, 3 behind.
+const DECODE_LEAD = 3;
 // A fling crosses dozens of frames: decoding them all would only be thrown away.
-const MAX_DECODES = 3;
+// Four keep up with a fling on a slow phone; three left gaps of up to six frames.
+const MAX_DECODES = 4;
 const MAX_ATTEMPTS = 2;
 // Losing one of the opening frames makes the film unusable: the still takes over.
 const FATAL_HEAD = 4;
@@ -43,6 +46,9 @@ export class FrameStore {
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
   private readonly options: Required<FrameStoreOptions>;
   private center = 0;
+  private direction: 1 | -1 = 1;
+  /** Frames travelled while the last decode ran: 0 at rest, several during a fling. */
+  private drift = 0;
   private active = true;
   private fullLoad = false;
   private received = false;
@@ -79,6 +85,7 @@ export class FrameStore {
   setCenter(position: number): void {
     const center = Math.round(position);
     if (center === this.center && (this.bitmaps.size > 0 || this.decoding.size > 0)) return;
+    if (center !== this.center) this.direction = center > this.center ? 1 : -1;
     this.center = center;
     this.evictOutsideWindow();
     this.pumpDecodes();
@@ -190,7 +197,8 @@ export class FrameStore {
   }
 
   private isWanted(index: number): boolean {
-    return Math.abs(index - this.center) <= DECODE_RADIUS;
+    const ahead = (index - this.center) * this.direction;
+    return ahead <= DECODE_RADIUS + DECODE_LEAD && -ahead <= DECODE_RADIUS - DECODE_LEAD;
   }
 
   private evictOutsideWindow(): void {
@@ -202,10 +210,19 @@ export class FrameStore {
     }
   }
 
-  /** Nearest frames first, a few at a time; frames that left the window before their turn are never decoded. */
+  /** Where the film will be once a decode started now is ready: a frame decoded for the present spot comes too late. */
+  private aim(): number {
+    const lead = Math.min(this.drift, DECODE_RADIUS + DECODE_LEAD);
+    return clamp(this.center + lead * this.direction, 0, this.urls.length - 1);
+  }
+
+  /** Nearest to the aim first, a few at a time; frames that left the window before their turn are never decoded. */
   private pumpDecodes(): void {
     if (this.disposed || !this.active) return;
-    for (const index of windowIndices(this.center, DECODE_RADIUS, this.urls.length)) {
+    const aim = this.aim();
+    const wanted = windowIndices(this.center, DECODE_RADIUS, this.urls.length, DECODE_LEAD, this.direction);
+    const byDistance = [...wanted].sort((a, b) => Math.abs(a - aim) - Math.abs(b - aim));
+    for (const index of byDistance) {
       if (this.decoding.size >= MAX_DECODES) return;
       if (this.blobs[index] && !this.bitmaps.has(index) && !this.decoding.has(index)) this.decode(index);
     }
@@ -215,6 +232,7 @@ export class FrameStore {
     const blob = this.blobs[index];
     if (!blob) return;
     this.decoding.add(index);
+    const startedAt = this.center;
     createImageBitmap(blob)
       .then((bitmap) => {
         if (this.disposed || !this.active || !this.isWanted(index)) {
@@ -231,6 +249,7 @@ export class FrameStore {
       })
       .finally(() => {
         this.decoding.delete(index);
+        this.drift = Math.abs(this.center - startedAt);
         this.pumpDecodes();
       });
   }

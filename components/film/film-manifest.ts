@@ -19,7 +19,7 @@ export type FilmCut = {
   cues: readonly FilmCue[];
   /** Centre of the closing light burst, as a share of the stage: the logo's star lands there. */
   burst: { x: number; y: number };
-  /** Zero-based frame used by the still version: the eagle with its red wing. */
+  /** Zero-based frame used by the still version: the back print, fully lit. */
   stillFrame: number;
 };
 
@@ -27,7 +27,7 @@ export type FilmCut = {
 export const COLLECTION_HREF = COLLECTION_PATH;
 
 /** Section progress: the first frame holds until `hold`, the last one is reached at `filmEnd`. */
-export const FILM_TIMELINE: FilmTimeline = { hold: 0.03, filmEnd: 0.86 };
+export const FILM_TIMELINE: FilmTimeline = { hold: 0.012, filmEnd: 0.86 };
 
 /** Section progress ranges of the closing card, after the film has washed out to white. */
 export const END_CARD = {
@@ -37,7 +37,7 @@ export const END_CARD = {
   cta: [0.945, 0.99],
 } as const;
 
-export const CUE_FADE_SECONDS = 0.6;
+export const CUE_FADE_SECONDS = 0.4;
 
 /** Tailwind's `lg` in rem, so it follows the visitor's default font size exactly like the CSS does. */
 export const DESKTOP_MEDIA = "(min-width: 64rem)";
@@ -57,11 +57,11 @@ export const FILM: Record<FilmFormat, FilmCut> = {
     height: FILM_FRAMES.desktop.height,
     duration: FILM_FRAMES.desktop.count / FILM_FPS,
     cues: [
-      { text: "Cut at 36°.", start: 1.2, end: 4.0 },
-      { text: "Black. White. Nothing in between.", start: 8.2, end: 11.8 },
+      { text: "Cut at 36°.", start: 0.5, end: 2.4 },
+      { text: "Black. White. Nothing in between.", start: 5.1, end: 7.1 },
     ],
     burst: { x: 0.5, y: 0.48 },
-    stillFrame: frameAtSecond(3.3, FILM_FRAMES.desktop.count),
+    stillFrame: frameAtSecond(1.8, FILM_FRAMES.desktop.count),
   },
   mobile: {
     frameCount: FILM_FRAMES.mobile.count,
@@ -69,11 +69,11 @@ export const FILM: Record<FilmFormat, FilmCut> = {
     height: FILM_FRAMES.mobile.height,
     duration: FILM_FRAMES.mobile.count / FILM_FPS,
     cues: [
-      { text: "Cut at 36°.", start: 1.2, end: 4.0 },
-      { text: "Black. White. Nothing in between.", start: 8.0, end: 11.6 },
+      { text: "Cut at 36°.", start: 0.5, end: 2.4 },
+      { text: "Black. White. Nothing in between.", start: 5.0, end: 6.9 },
     ],
     burst: { x: 0.5, y: 0.43 },
-    stillFrame: frameAtSecond(3.7, FILM_FRAMES.mobile.count),
+    stillFrame: frameAtSecond(1.9, FILM_FRAMES.mobile.count),
   },
 };
 

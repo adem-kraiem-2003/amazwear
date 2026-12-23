@@ -4,6 +4,8 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Product } from "@/lib/types";
 import { keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
+import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
+import { scrollToTop } from "@/lib/scroll";
 import DesktopImageGallery from "./DesktopImageGallery";
 import ColorSelector from "./ColorSelector";
 import SizeSelector from "./SizeSelector";
@@ -31,19 +33,22 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
   const [chosenSize, setChosenSize] = useState(() => openingSize(product));
   const inStock = sizesInStock(product, selectedColor);
   const selectedSize = keepSize(inStock, chosenSize);
-  const [imageIndexState, setImageIndexState] = useState(0);
+  const [pickedPhoto, setPickedPhoto] = useState(0);
   const [expanded, setExpanded] = useState<string[]>(["description"]);
 
-  const [lastColorForIndex, setLastColorForIndex] = useState(selectedColor);
-  const imageIndex = lastColorForIndex === selectedColor ? imageIndexState : 0;
-  const setImageIndex = (idx: number) => {
-    setLastColorForIndex(selectedColor);
-    setImageIndexState(idx);
+  const photos = galleryPhotos(product);
+  const imageIndex = photoIndex(photos, selectedColor, pickedPhoto);
+  const showPhoto = (index: number) => {
+    setPickedPhoto(index);
+    setSelectedColor(colorOf(photos[index], selectedColor));
   };
 
-  const colorImgs = selectedColor ? product.colorImages?.[selectedColor] : undefined;
-  const galleryImages: string[] = colorImgs?.length ? colorImgs : product.images;
-  const cartImage = galleryImages[0] ?? product.images[0];
+  const chooseColor = (color: string) => {
+    setSelectedColor(color);
+    scrollToTop();
+  };
+
+  const cartImage = product.colorImages?.[selectedColor]?.[0] ?? product.images[0];
 
   const toggle = (id: string) => {
     setExpanded((prev) =>
@@ -60,7 +65,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
   return (
     <main className="flex-grow w-full max-w-[1280px] mx-auto px-margin-desktop py-12">
       <div className="grid grid-cols-12 gap-gutter">
-        <DesktopImageGallery images={galleryImages} alt={product.name} selectedIndex={imageIndex} onSelect={setImageIndex} />
+        <DesktopImageGallery images={photos.map((photo) => photo.src)} alt={product.name} selectedIndex={imageIndex} onSelect={showPhoto} />
         <div className="col-span-12 md:col-span-5 md:pl-12 lg:pl-16 relative">
           <div className="sticky top-32 flex flex-col pt-8 md:pt-0">
             <div className="mb-8">
@@ -72,7 +77,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
               {product.soldOut && <SoldOutBadge className="inline-block mt-3" />}
             </div>
             <div className="mb-8">
-              <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onChange={setSelectedColor} />
+              <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onChange={chooseColor} />
             </div>
             <div className="mb-10">
               <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} />

@@ -44,6 +44,10 @@ function installDecoder({ manual = false } = {}) {
   return {
     created,
     peak: () => peak,
+    async finishOne() {
+      pending.shift()();
+      await settle();
+    },
     async drain() {
       while (pending.length) {
         pending.shift()();
@@ -68,7 +72,7 @@ test("downloads the opening frames and a sparse pass first, the rest only after 
   store.dispose();
 });
 
-test("keeps only the frames around the target decoded, three decodes at a time at most", async () => {
+test("keeps only the frames around the target decoded, four decodes at a time at most", async () => {
   installNetwork();
   const decoder = installDecoder({ manual: true });
   const store = new FrameStore(frameUrls(40), () => {}, () => {});
@@ -76,17 +80,50 @@ test("keeps only the frames around the target decoded, three decodes at a time a
   store.loadAll();
   await settle(10);
   await decoder.drain();
-  assert.deepEqual(decodedIndices(store, 40), range(0, 6));
+  assert.deepEqual(decodedIndices(store, 40), range(0, 9));
 
-  const opening = decoder.created.filter((bitmap) => bitmap.index <= 6);
+  const opening = decoder.created.filter((bitmap) => bitmap.index <= 9);
   store.setCenter(20);
   await decoder.drain();
-  assert.deepEqual(decodedIndices(store, 40), range(14, 26));
+  assert.deepEqual(decodedIndices(store, 40), range(17, 29));
   assert.ok(opening.every((bitmap) => bitmap.closed));
-  assert.ok(decoder.peak() <= 3);
+  assert.ok(decoder.peak() <= 4);
 
   store.dispose();
   assert.ok(decoder.created.every((bitmap) => bitmap.closed));
+});
+
+test("during a fling the next decode aims where the film will be, not where it is", async () => {
+  installNetwork();
+  const decoder = installDecoder({ manual: true });
+  const store = new FrameStore(frameUrls(80), () => {}, () => {});
+  store.start();
+  store.loadAll();
+  await settle(10);
+  await decoder.drain();
+  store.setCenter(30);
+  store.setCenter(34);
+  const before = decoder.created.length;
+  await decoder.finishOne();
+  assert.equal(decoder.created[before].index, 38);
+  await decoder.drain();
+  assert.deepEqual(decodedIndices(store, 80), range(31, 43));
+  store.dispose();
+});
+
+test("going back decodes the frames before the target first", async () => {
+  installNetwork();
+  const decoder = installDecoder({ manual: true });
+  const store = new FrameStore(frameUrls(60), () => {}, () => {});
+  store.start();
+  store.loadAll();
+  await settle();
+  store.setCenter(40);
+  await decoder.drain();
+  store.setCenter(30);
+  await decoder.drain();
+  assert.deepEqual(decodedIndices(store, 60), range(21, 33));
+  store.dispose();
 });
 
 test("frames that left the window before their turn are never decoded", async () => {
@@ -99,8 +136,8 @@ test("frames that left the window before their turn are never decoded", async ()
   store.setCenter(30);
   await decoder.drain();
   const started = new Set(decoder.created.map((bitmap) => bitmap.index));
-  assert.ok(range(3, 6).every((index) => !started.has(index)));
-  assert.deepEqual(decodedIndices(store, 40), range(24, 36));
+  assert.ok(range(4, 9).every((index) => !started.has(index)));
+  assert.deepEqual(decodedIndices(store, 40), range(27, 39));
   store.dispose();
 });
 

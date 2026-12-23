@@ -18,7 +18,7 @@ export default function FilmStill({ format, onPlay }: Props) {
       <FilmPicture
         format={format}
         index={FILM[format].stillFrame}
-        alt="Model seen from behind in the black RYVO hoodie, its eagle print carrying a single red wing"
+        alt="Model seen from behind in the black RYVO hoodie, its back print showing three figures under two arches"
         className="film-still-image"
         eager
       />
