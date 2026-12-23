@@ -8,13 +8,14 @@
     "start": "node ./node_modules/next/dist/bin/next start",
     "lint": "node ./node_modules/eslint/bin/eslint.js app components stores lib",
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --test components/intro/intro-boot.test.mjs components/film/film-boot.test.mjs components/film/film-math.test.mjs components/film/frame-store.test.mjs lib/price.test.mjs lib/order.test.mjs lib/quick-add.test.mjs lib/site.test.mjs lib/governorates.test.mjs lib/card-images.test.mjs lib/image.test.mjs lib/phone.test.mjs lib/shipping.test.mjs lib/cart.test.mjs lib/stock.test.mjs lib/focus.test.mjs lib/share.test.mjs lib/order-key.test.mjs",
     "prepare": "husky"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.8",
     "@phosphor-icons/react": "^2.1.10",
     "framer-motion": "^12.40.0",
-    "next": "16.2.9",
+    "next": "16.5.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "zustand": "^5.0.14"
@@ -27,7 +28,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.5.3",
     "husky": "^9.0.0",
     "lint-staged": "^15.0.0",
     "tailwindcss": "^4",

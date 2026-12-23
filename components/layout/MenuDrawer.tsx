@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCartStore } from "@/stores/cart-store";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import { COLLECTION_PATH } from "@/lib/routes";
+import { useDialogKeys } from "./useDialogKeys";
+import RyvoLogo from "@/components/shared/RyvoLogo";
 
 const navLinks = [
-  { href: "/", label: "New In" },
-  { href: "/", label: "Ready to Wear" },
-  { href: "/", label: "Accessories" },
-  { href: "/", label: "Journal" },
+  { href: COLLECTION_PATH, label: "New In" },
+  { href: COLLECTION_PATH, label: "Ready to Wear" },
 ];
 
 function useAnimatedOpen(open: boolean, onClose: () => void, duration = 350) {
@@ -42,10 +43,13 @@ export default function MenuDrawer() {
   const setMenuOpen = useCartStore((s) => s.setMenuOpen);
   const { mounted, visible, triggerClose } = useAnimatedOpen(menuOpen, () => setMenuOpen(false));
 
+  const panel = useRef<HTMLElement>(null);
+  useDialogKeys(mounted, panel, triggerClose);
+
   if (!mounted) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex">
+    <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu">
       <div
         className={`absolute inset-0 bg-primary/20 backdrop-blur-md transition-opacity duration-300 ${
           visible ? "opacity-100" : "opacity-0"
@@ -53,20 +57,22 @@ export default function MenuDrawer() {
         onClick={triggerClose}
       />
       <nav
-        className={`relative h-full w-[85%] max-w-[320px] bg-surface-container-lowest z-50 flex flex-col shadow-2xl transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+        ref={panel}
+        tabIndex={-1}
+        className={`outline-none relative h-full w-[85%] max-w-[320px] bg-surface-container-lowest z-50 flex flex-col shadow-2xl transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
           visible ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex justify-between items-center px-margin-mobile h-16 w-full">
           <span
-            className="font-display-lg-mobile text-[24px] font-bold tracking-tighter text-primary uppercase transition-all duration-500 ease-out"
+            className="flex items-center text-primary transition-all duration-500 ease-out"
             style={{
               opacity: visible ? 1 : 0,
               transform: visible ? "translateY(0)" : "translateY(-8px)",
               transitionDelay: "60ms",
             }}
           >
-            LUXE
+            <RyvoLogo className="h-12 w-auto" title="RYVO" />
           </span>
           <button
             aria-label="Close menu"
@@ -93,32 +99,6 @@ export default function MenuDrawer() {
               <PhosphorIcon icon="arrow_forward" className="opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-[opacity,transform] -translate-x-4 [@media(hover:hover)]:group-hover:translate-x-0 duration-300" />
             </Link>
           ))}
-        </div>
-        <div
-          className="px-margin-mobile pb-12 pt-8 flex flex-col gap-6 transition-all duration-500 ease-out"
-          style={{
-            opacity: visible ? 1 : 0,
-            transform: visible ? "translateY(0)" : "translateY(12px)",
-            transitionDelay: `${navLinks.length * 60 + 120}ms`,
-          }}
-        >
-          <div className="w-full h-[1px] bg-surface-container mb-2" />
-          <Link
-            href="/compte"
-            className="font-label-sm text-label-sm text-secondary hover:text-primary transition-colors uppercase tracking-widest flex items-center gap-3 active:scale-[0.97] duration-150"
-            onClick={triggerClose}
-          >
-            <PhosphorIcon icon="person" size={18} />
-            Account
-          </Link>
-          <Link
-            href="/"
-            className="font-label-sm text-label-sm text-secondary hover:text-primary transition-colors uppercase tracking-widest flex items-center gap-3 active:scale-[0.97] duration-150"
-            onClick={triggerClose}
-          >
-            <PhosphorIcon icon="eco" size={18} />
-            Sustainability
-          </Link>
         </div>
       </nav>
     </div>

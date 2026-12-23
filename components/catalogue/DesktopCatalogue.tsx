@@ -6,8 +6,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { Category, Product } from "@/lib/types";
 import FilterSidebar, { FilterState, DEFAULT_FILTERS } from "./FilterSidebar";
 import Pagination from "./Pagination";
-import PhosphorIcon from "@/components/shared/PhosphorIcon";
-import { useCartStore } from "@/stores/cart-store";
+import CardCarousel from "./CardCarousel";
+import QuickAddButton from "./QuickAddButton";
+import SoldOutBadge from "@/components/shared/SoldOutBadge";
+import { cardImages } from "@/lib/card-images";
+import { formatPrice, priceLabel } from "@/lib/price";
 
 const containerVariants = {
   hidden: {},
@@ -21,13 +24,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE_OUT_EXPO } },
 };
 
-function DesktopProductGrid({
-  products,
-  onQuickAdd,
-}: {
-  products: Product[];
-  onQuickAdd: (p: Product) => void;
-}) {
+function DesktopProductGrid({ products }: { products: Product[] }) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -38,26 +35,26 @@ function DesktopProductGrid({
       whileInView={shouldReduceMotion ? undefined : "visible"}
       viewport={{ once: true, margin: "-80px" }}
     >
-      {products.map((p) => (
+      {products.map((p, idx) => (
         <motion.article
           key={p.id}
           className="group flex flex-col gap-4"
           variants={shouldReduceMotion ? undefined : itemVariants}
         >
-          <div className="relative w-full aspect-4-5 bg-surface-container-low overflow-hidden">
-            {p.isNew && (
+          <CardCarousel
+            images={cardImages(p)}
+            name={p.name}
+            href={`/product/${p.id}`}
+            imageClassName="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-hover:scale-105"
+            isPriority={idx === 0}
+          >
+            {p.soldOut ? (
+              <SoldOutBadge className="absolute top-3 left-3 z-10 pointer-events-none" />
+            ) : p.isNew ? (
               <span className="absolute top-3 left-3 z-10 bg-primary text-on-primary font-label-sm text-label-sm px-2 py-0.5">
                 NEW
               </span>
-            )}
-            <Link href={`/product/${p.id}`} className="block w-full h-full">
-              <img
-                alt={p.name}
-                className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-hover:scale-105"
-                src={p.images[0] ?? ""}
-                loading="lazy"
-              />
-            </Link>
+            ) : null}
             <div className="absolute inset-0 bg-black/10 opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             <div className="absolute bottom-4 left-0 right-0 px-4 flex items-center justify-between opacity-0 [@media(hover:hover)]:group-hover:opacity-100 pointer-events-none [@media(hover:hover)]:group-hover:pointer-events-auto transition-[opacity,transform] duration-300 translate-y-1 [@media(hover:hover)]:group-hover:translate-y-0">
               <Link
@@ -66,26 +63,23 @@ function DesktopProductGrid({
               >
                 View
               </Link>
-              <button
-                type="button"
-                onClick={() => onQuickAdd(p)}
-                aria-label={`Add ${p.name} to cart`}
+              <QuickAddButton
+                product={p}
+                iconSize={18}
                 className="bg-primary text-on-primary w-10 h-10 flex items-center justify-center hover:bg-surface hover:text-primary border border-primary transition-colors duration-150 active:scale-[0.93] transition-transform"
-              >
-                <PhosphorIcon icon="add" size={18} />
-              </button>
+              />
             </div>
-          </div>
+          </CardCarousel>
 
           <Link href={`/product/${p.id}`} className="flex flex-col gap-1">
             <h3 className="font-body-md text-body-md text-primary font-medium leading-snug">
               {p.name}
             </h3>
             <div className="flex items-center gap-2 font-body-md text-body-md">
-              <span className="text-primary">{p.currency}{p.price}</span>
+              <span className="text-primary">{priceLabel(p.price, p.currency)}</span>
               {p.originalPrice != null && (
                 <span className="text-secondary line-through text-sm">
-                  {p.currency}{p.originalPrice}
+                  {formatPrice(p.originalPrice, p.currency)}
                 </span>
               )}
             </div>
@@ -118,9 +112,6 @@ const ITEMS_PER_PAGE = 12;
 export default function DesktopCatalogue({ products, categories }: Props) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
-
-  const addItem = useCartStore((s) => s.addItem);
-  const setCartOpen = useCartStore((s) => s.setCartOpen);
 
   const availableSizes = useMemo(() => {
     const seen = new Set<string>();
@@ -180,19 +171,6 @@ export default function DesktopCatalogue({ products, categories }: Props) {
     setPage(1);
   };
 
-  const handleQuickAdd = (product: Product) => {
-    addItem({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.images[0] ?? "",
-      color: product.colors[0]?.name ?? "",
-      colorHex: product.colors[0]?.hex,
-      size: product.sizes?.[0] ?? "",
-    });
-    setCartOpen(true);
-  };
-
   return (
     <main className="flex-grow w-full max-w-[1280px] mx-auto px-margin-desktop py-12">
       <h1 className="font-display-lg text-display-lg mb-10">Ready to Wear</h1>
@@ -207,10 +185,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
         />
 
         <div className="flex-1 min-w-0 flex flex-col gap-12">
-          <DesktopProductGrid
-            products={visible}
-            onQuickAdd={handleQuickAdd}
-          />
+          <DesktopProductGrid products={visible} />
 
           {visible.length === 0 && (
             <div className="py-24 text-center">

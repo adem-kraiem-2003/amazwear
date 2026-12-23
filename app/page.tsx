@@ -1,31 +1,25 @@
-import MobileHeader from "@/components/layout/MobileHeader";
-import DesktopHeader from "@/components/layout/DesktopHeader";
-import DesktopFooter from "@/components/layout/DesktopFooter";
-import MobileCatalogue from "@/components/catalogue/MobileCatalogue";
-import DesktopCatalogue from "@/components/catalogue/DesktopCatalogue";
-import { getProducts, getCategories } from "@/lib/api";
-import "@/styles/mobile.css";
-import "@/styles/desktop.css";
+import type { Metadata } from "next";
+import DesktopFilm from "@/components/film/DesktopFilm";
+import MobileFilm from "@/components/film/MobileFilm";
+import HomeReady from "@/components/intro/HomeReady";
 
-export default async function HomePage() {
-  const [products, categories] = await Promise.all([
-    getProducts().catch(() => []),
-    getCategories().catch(() => []),
-  ]);
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  title: { absolute: "36° — RYVO" },
+  description: "A short RYVO film: the black eagle hoodie, cut at 36°.",
+};
 
+// The site opens on the full-screen film, with no header; "Skip film" and the closing card lead to the collection.
+export default function HomePage() {
   return (
-    <>
+    <main>
       <div className="block lg:hidden">
-        <MobileHeader />
-        <div className="pt-16 pb-24">
-          <MobileCatalogue products={products} categories={categories} />
-        </div>
+        <MobileFilm />
       </div>
       <div className="hidden lg:block">
-        <DesktopHeader />
-        <DesktopCatalogue products={products} categories={categories} />
-        <DesktopFooter />
+        <DesktopFilm />
       </div>
-    </>
+      <HomeReady />
+    </main>
   );
 }

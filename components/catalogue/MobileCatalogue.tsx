@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { Category, Product } from "@/lib/types";
-import SearchBar from "./SearchBar";
 import ProductCard from "./ProductCard";
 import Pagination from "./Pagination";
 import FadeInSection from "@/components/shared/FadeInSection";
@@ -22,11 +21,10 @@ export default function MobileCatalogue({ products, categories: _categories }: P
 
   return (
     <main className="px-margin-mobile pt-6 flex flex-col gap-8">
-      <SearchBar />
-      <div className="flex flex-col gap-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10">
         {visible.map((p, idx) => (
           <FadeInSection key={p.id} delay={idx * 0.04} once={false}>
-            <ProductCard product={p} />
+            <ProductCard product={p} isPriority={idx === 0} />
           </FadeInSection>
         ))}
       </div>

@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import { COLLECTION_PATH } from "@/lib/routes";
 
 const navItems = [
-  { href: "/", icon: "home", label: "Home" },
+  { href: COLLECTION_PATH, icon: "home", label: "Home" },
   { href: "/?search=1", icon: "search", label: "Search" },
-  { href: "/compte", icon: "person", label: "Account" },
 ];
 
 export default function MobileBottomNav() {

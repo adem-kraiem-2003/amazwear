@@ -1,0 +1,431 @@
+/*
+  RYVO intro. Geometry comes from the logo viewBox (429 x 175):
+  star centre = (214, 106.24) -> 49.883% / 60.709%; wipe slant = 36deg from vertical
+  (the angle of the R foot and the Y blade) = 29.63% of the width over the full height.
+  Base styles are the finished logo, so removing an animation always shows the complete state.
+*/
+.ryvo-intro {
+  --ryvo-w: min(72vw, 560px);
+  --ryvo-h: calc(var(--ryvo-w) * 175 / 429);
+  --ryvo-axis: calc(var(--ryvo-w) * 0.498834);
+  --ryvo-ease-cut: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --k: 1;
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  touch-action: none;
+  animation: ryvo-failsafe 300ms linear 3200ms forwards;
+}
+
+html[data-intro="play"] .ryvo-intro {
+  display: block;
+}
+
+html[data-intro-phase="exit"] .ryvo-intro {
+  pointer-events: none;
+}
+
+html[data-intro-phase="skip"] .ryvo-intro {
+  --k: 0.45;
+}
+
+.ryvo-lockup {
+  position: absolute;
+  top: calc(50% - var(--ryvo-h) / 2);
+  left: calc(50% - var(--ryvo-axis));
+  width: var(--ryvo-w);
+  height: var(--ryvo-h);
+}
+
+.ryvo-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #fff;
+  fill-rule: evenodd;
+}
+
+.ryvo-veil {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+
+.ryvo-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+}
+
+.ryvo-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1px;
+  background: #000;
+}
+
+.ryvo-panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #fff;
+  opacity: 0;
+}
+
+.ryvo-panel--left {
+  left: 0;
+}
+
+.ryvo-panel--left::after {
+  right: 0;
+}
+
+.ryvo-panel--left .ryvo-lockup {
+  left: calc(100% - var(--ryvo-axis));
+}
+
+.ryvo-panel--right {
+  right: 0;
+}
+
+.ryvo-panel--right::after {
+  left: 0;
+}
+
+.ryvo-panel--right .ryvo-lockup {
+  left: calc(0px - var(--ryvo-axis));
+}
+
+.ryvo-star {
+  transform-origin: 49.883% 60.709%;
+  animation: ryvo-ignite 400ms var(--ease-out-expo) 420ms backwards;
+}
+
+.ryvo-rays--vertical {
+  animation: ryvo-reveal-vertical 260ms var(--ease-out-expo) 420ms backwards;
+}
+
+.ryvo-rays--horizontal {
+  animation: ryvo-reveal-horizontal 260ms var(--ease-out-expo) 500ms backwards;
+}
+
+.ryvo-rays--diagonal {
+  animation: ryvo-reveal-diagonal 260ms var(--ease-out-expo) 580ms backwards;
+}
+
+.ryvo-spark,
+.ryvo-shock {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.ryvo-spark {
+  fill: #fff;
+  animation: ryvo-spark 420ms linear 100ms both;
+}
+
+.ryvo-shock {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  animation: ryvo-shock 460ms var(--ease-out-expo) 420ms forwards;
+}
+
+.ryvo-letters--left {
+  animation: ryvo-cut-left 480ms var(--ryvo-ease-cut) 820ms backwards;
+}
+
+.ryvo-letters--right {
+  animation: ryvo-cut-right 480ms var(--ryvo-ease-cut) 820ms backwards;
+}
+
+.ryvo-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: #fff;
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: 50% calc(50% + var(--ryvo-h) * 0.107086);
+  animation: ryvo-streak-vertical 420ms linear 420ms forwards;
+}
+
+.ryvo-streak {
+  position: absolute;
+  top: calc(50% + var(--ryvo-h) * 0.107086);
+  left: 0;
+  right: 0;
+  height: 1px;
+  margin-top: -0.5px;
+  background: #fff;
+  opacity: 0;
+  transform: scaleX(0);
+  animation: ryvo-streak-horizontal 420ms linear 420ms forwards;
+}
+
+/* Entrance animations are dropped as soon as the exit (or a skip) starts. */
+html[data-intro-phase] .ryvo-letters,
+html[data-intro-phase] .ryvo-star,
+html[data-intro-phase] .ryvo-spark,
+html[data-intro-phase] .ryvo-shock,
+html[data-intro-phase] .ryvo-streak {
+  animation: none;
+}
+
+html[data-intro-phase] .ryvo-rays--horizontal {
+  animation: ryvo-retract-horizontal calc(160ms * var(--k)) var(--ease-in-out-expo) both;
+}
+
+html[data-intro-phase] .ryvo-rays--diagonal {
+  animation: ryvo-retract-diagonal calc(160ms * var(--k)) var(--ease-in-out-expo) both;
+}
+
+html[data-intro-phase] .ryvo-rays--vertical {
+  animation: ryvo-fade-out calc(120ms * var(--k)) linear calc(100ms * var(--k)) both;
+}
+
+html[data-intro-phase] .ryvo-seam {
+  animation: ryvo-seam calc(400ms * var(--k)) linear calc(80ms * var(--k)) both;
+}
+
+html[data-intro-phase] .ryvo-panel--left {
+  animation: ryvo-panel-left calc(500ms * var(--k)) var(--ease-in-out-expo) calc(300ms * var(--k)) both;
+}
+
+html[data-intro-phase] .ryvo-panel--right {
+  animation: ryvo-panel-right calc(500ms * var(--k)) var(--ease-in-out-expo) calc(300ms * var(--k)) both;
+}
+
+html[data-intro-phase] .ryvo-panel::after {
+  animation: ryvo-edge calc(300ms * var(--k)) linear calc(300ms * var(--k)) forwards;
+}
+
+html[data-intro-phase] .ryvo-veil {
+  animation: ryvo-veil calc(500ms * var(--k)) linear calc(300ms * var(--k)) both;
+}
+
+@keyframes ryvo-failsafe {
+  to {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@keyframes ryvo-ignite {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes ryvo-streak-vertical {
+  0% {
+    opacity: 0.75;
+    transform: scaleY(0);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  30% {
+    opacity: 0.75;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ryvo-streak-horizontal {
+  0% {
+    opacity: 0.75;
+    transform: scaleX(0);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  30% {
+    opacity: 0.75;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ryvo-reveal-vertical {
+  from {
+    clip-path: inset(60.709% 0 39.291% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes ryvo-reveal-horizontal {
+  from {
+    clip-path: inset(0 50.117% 0 49.883%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes ryvo-reveal-diagonal {
+  from {
+    clip-path: inset(60.709% 50.117% 39.291% 49.883%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes ryvo-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(0.7);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@keyframes ryvo-shock {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(5.5);
+  }
+}
+
+@keyframes ryvo-cut-right {
+  from {
+    clip-path: polygon(-50% 0%, 49.883% 0%, 20.253% 100%, -50% 100%);
+    transform: translateX(-1.5%);
+  }
+  to {
+    clip-path: polygon(-50% 0%, 107% 0%, 77.37% 100%, -50% 100%);
+    transform: translateX(0);
+  }
+}
+
+@keyframes ryvo-cut-left {
+  from {
+    clip-path: polygon(150% 0%, 49.883% 0%, 79.513% 100%, 150% 100%);
+    transform: translateX(1.5%);
+  }
+  to {
+    clip-path: polygon(150% 0%, -7.234% 0%, 22.396% 100%, 150% 100%);
+    transform: translateX(0);
+  }
+}
+
+@keyframes ryvo-retract-horizontal {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 50.117% 0 49.883%);
+  }
+}
+
+@keyframes ryvo-retract-diagonal {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(60.709% 50.117% 39.291% 49.883%);
+  }
+}
+
+@keyframes ryvo-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ryvo-seam {
+  0% {
+    opacity: 1;
+    transform: scaleY(0);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  55% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  75% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ryvo-panel-left {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes ryvo-panel-right {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes ryvo-edge {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ryvo-veil {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ryvo-intro {
+    display: none !important;
+  }
+}

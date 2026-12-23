@@ -1,11 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
-import { useCartStore } from "@/stores/cart-store";
-import { createOrder } from "@/lib/api";
+import { useCartStore, type CartItem } from "@/stores/cart-store";
+import { ApiError, createOrder } from "@/lib/api";
+import { buildOrderPayload, cartTotal, missingVariantItems, orderFailureMessage } from "@/lib/order";
+import { forgetOrderKey, orderKeyFor } from "@/lib/order-key";
+import { useOrderStore } from "@/stores/order-store";
+import { GOVERNORATES } from "@/lib/governorates";
+import { normalizeTunisianPhone } from "@/lib/phone";
+import { SHIPPING_FIELDS, validateShipping, type ShippingErrors, type ShippingField } from "@/lib/shipping";
+import CheckoutField from "./CheckoutField";
 
 const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
 
@@ -13,6 +20,7 @@ export default function CheckoutForm() {
   const router = useRouter();
   const cartItems = useCartStore((s) => s.cartItems);
   const removeItem = useCartStore((s) => s.removeItem);
+  const setLastOrder = useOrderStore((s) => s.setLastOrder);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -22,148 +30,147 @@ export default function CheckoutForm() {
     address: "",
     note: "",
   });
-  const [errors, setErrors] = useState<Record<string, boolean>>({});
+  const [errors, setErrors] = useState<ShippingErrors>({});
   const [apiError, setApiError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
+  const [placedItems, setPlacedItems] = useState<CartItem[]>([]);
+  // The mobile and desktop trees each render this form, so field ids must differ between them.
+  const formId = useId();
 
-  const validate = () => {
-    const errs: Record<string, boolean> = {};
-    if (!formData.fullName.trim()) errs.fullName = true;
-    if (!formData.phone.trim() || !/\d/.test(formData.phone)) errs.phone = true;
-    if (!formData.governorate) errs.governorate = true;
-    if (!formData.city.trim()) errs.city = true;
-    if (!formData.address.trim()) errs.address = true;
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
+  // Emptying the bag while this page is still shown would flash its empty state, so ordered lines go when it is left,
+  // including by closing or reloading the tab, which would otherwise keep them in the saved bag.
+  useEffect(() => {
+    const dropOrdered = () => placedItems.forEach((item) => removeItem(item.id, item.color, item.size));
+    window.addEventListener("pagehide", dropOrdered);
+    return () => {
+      window.removeEventListener("pagehide", dropOrdered);
+      dropOrdered();
+    };
+  }, [placedItems, removeItem]);
 
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: false }));
+    if (field in errors) setErrors((prev) => ({ ...prev, [field]: undefined }));
     if (apiError) setApiError(null);
+  };
+
+  const focusField = (form: EventTarget, field: ShippingField) => {
+    const control = (form as HTMLFormElement).elements.namedItem(field) as HTMLElement | null;
+    control?.focus({ preventScroll: true });
+    control?.scrollIntoView({ block: "center" });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate() || processing) return;
+    if (processing) return;
+
+    const found = validateShipping(formData);
+    setErrors(found);
+    const firstInvalid = SHIPPING_FIELDS.find((field) => found[field]);
+    const phone = normalizeTunisianPhone(formData.phone);
+    if (firstInvalid || !phone) {
+      focusField(e.currentTarget, firstInvalid ?? "phone");
+      return;
+    }
     if (cartItems.length === 0) {
       setApiError("Your cart is empty.");
+      return;
+    }
+
+    const unorderable = missingVariantItems(cartItems);
+    if (unorderable.length > 0) {
+      const names = unorderable.map((item) => item.name).join(", ");
+      setApiError(`Some items can't be ordered because no colour or size is set: ${names}. Remove them from your bag to continue.`);
       return;
     }
 
     setProcessing(true);
     setApiError(null);
 
-    const result = await createOrder({
-      ...formData,
-      cartItems: cartItems.map((item) => ({
-        id: item.id,
-        color: item.color,
-        size: item.size,
-        quantity: item.quantity,
-        price: item.price,
-      })),
-    });
+    const order = buildOrderPayload({ ...formData, phone }, cartItems);
+    const result = await createOrder({ ...order, orderKey: orderKeyFor(order) });
 
-    if (result.success) {
-      cartItems.forEach((item) => removeItem(item.id, item.color, item.size));
+    if (result.success && result.orderId !== undefined) {
+      forgetOrderKey();
+      setLastOrder({ orderId: result.orderId, items: cartItems, total: result.total ?? cartTotal(cartItems), phone });
+      setPlacedItems(cartItems);
       router.push("/order-confirmed");
-    } else {
-      setProcessing(false);
-      const msg =
-        typeof result.error === "string"
-          ? result.error
-          : "An error occurred. Please try again.";
-      setApiError(msg);
+      return;
     }
+
+    setProcessing(false);
+    setApiError(orderFailureMessage(result.error instanceof ApiError ? result.error.details : []));
   };
 
-  const inputClass = (field: string) =>
-    `input-underline w-full font-body-md text-body-md text-primary placeholder-outline-variant ${
-      errors[field] ? "error" : ""
+  // styled-jsx only scopes a className written on the element, not one that arrives through a spread.
+  const inputClass = (field: ShippingField | "note") =>
+    `input-underline w-full font-body-md text-body-md text-primary placeholder-outline ${
+      field !== "note" && errors[field] ? "error" : ""
     }`;
 
+  const controlProps = (field: ShippingField | "note") => {
+    const invalid = field !== "note" && Boolean(errors[field]);
+    return {
+      id: `${formId}-${field}`,
+      name: field,
+      value: formData[field],
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => handleChange(field, e.target.value),
+      disabled: processing,
+      "aria-invalid": invalid || undefined,
+      "aria-describedby": invalid ? `${formId}-${field}-error` : undefined,
+    };
+  };
+
+  const fieldProps = (field: ShippingField | "note", label: string) => ({
+    id: `${formId}-${field}`,
+    label,
+    error: field === "note" ? undefined : errors[field],
+  });
+
   return (
-    <form className="space-y-8" onSubmit={handleSubmit}>
+    <form className="space-y-8" onSubmit={handleSubmit} noValidate>
       <section className="space-y-6">
         <h2 className="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-4">Shipping Details</h2>
-        <div className="relative">
+        <CheckoutField {...fieldProps("fullName", "Full name")}>
+          <input {...controlProps("fullName")} className={inputClass("fullName")} autoComplete="name" maxLength={100} aria-required />
+        </CheckoutField>
+        <CheckoutField {...fieldProps("phone", "Phone number")}>
           <input
-            className={inputClass("fullName")}
-            placeholder="Full Name"
-            value={formData.fullName}
-            onChange={(e) => handleChange("fullName", e.target.value)}
-            disabled={processing}
-          />
-          {errors.fullName && <span className="text-error font-label-sm text-[10px] absolute -bottom-4 left-0">Name is required</span>}
-        </div>
-        <div className="relative">
-          <input
-            className={inputClass("phone")}
-            placeholder="Phone Number"
+            {...controlProps("phone")} className={inputClass("phone")}
             type="tel"
-            value={formData.phone}
-            onChange={(e) => handleChange("phone", e.target.value)}
-            disabled={processing}
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="98 123 456"
+            maxLength={30}
+            aria-required
           />
-          {errors.phone && <span className="text-error font-label-sm text-[10px] absolute -bottom-4 left-0">Valid phone number required</span>}
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="relative">
-            <select
-              className={inputClass("governorate")}
-              value={formData.governorate}
-              onChange={(e) => handleChange("governorate", e.target.value)}
-              disabled={processing}
-            >
-              <option value="">Governorate</option>
-              <option value="Alger">Alger</option>
-              <option value="Oran">Oran</option>
-              <option value="Constantine">Constantine</option>
-              <option value="Annaba">Annaba</option>
-              <option value="Blida">Blida</option>
-              <option value="Tlemcen">Tlemcen</option>
-              <option value="Sétif">Sétif</option>
-              <option value="Béjaïa">Béjaïa</option>
-              <option value="Tizi Ouzou">Tizi Ouzou</option>
-              <option value="Batna">Batna</option>
+        </CheckoutField>
+        <div className="grid grid-cols-2 gap-4 items-start">
+          <CheckoutField {...fieldProps("governorate", "Governorate")}>
+            <select {...controlProps("governorate")} className={inputClass("governorate")} autoComplete="address-level1" aria-required>
+              <option value="">Choose</option>
+              {GOVERNORATES.map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
             </select>
-            {errors.governorate && <span className="text-error font-label-sm text-[10px] absolute -bottom-4 left-0">Select region</span>}
-          </div>
-          <div className="relative">
-            <input
-              className={inputClass("city")}
-              placeholder="City"
-              value={formData.city}
-              onChange={(e) => handleChange("city", e.target.value)}
-              disabled={processing}
-            />
-            {errors.city && <span className="text-error font-label-sm text-[10px] absolute -bottom-4 left-0">City required</span>}
-          </div>
+          </CheckoutField>
+          <CheckoutField {...fieldProps("city", "City")}>
+            <input {...controlProps("city")} className={inputClass("city")} autoComplete="address-level2" maxLength={60} aria-required />
+          </CheckoutField>
         </div>
-        <div className="relative">
-          <input
-            className={inputClass("address")}
-            placeholder="Street Address &amp; Apt/Suite"
-            value={formData.address}
-            onChange={(e) => handleChange("address", e.target.value)}
-            disabled={processing}
-          />
-          {errors.address && <span className="text-error font-label-sm text-[10px] absolute -bottom-4 left-0">Address required</span>}
-        </div>
-        <div className="relative">
-          <input
-            className="input-underline w-full font-body-md text-body-md text-primary placeholder-outline-variant"
-            placeholder="Delivery Note (Optional)"
-            value={formData.note}
-            onChange={(e) => handleChange("note", e.target.value)}
-            disabled={processing}
-          />
-        </div>
+        <CheckoutField {...fieldProps("address", "Street address")}>
+          <input {...controlProps("address")} className={inputClass("address")} autoComplete="street-address" maxLength={255} aria-required />
+        </CheckoutField>
+        <CheckoutField {...fieldProps("note", "Delivery note (optional)")}>
+          <input {...controlProps("note")} className={inputClass("note")} />
+        </CheckoutField>
       </section>
       {apiError && (
-        <p className="text-error font-body-md text-body-md text-sm">{apiError}</p>
+        <p role="alert" className="text-error font-body-md text-body-md text-sm">{apiError}</p>
       )}
+      <p className="font-label-sm text-label-sm text-secondary text-center">
+        We&apos;ll call you to confirm your order. You pay on delivery.
+      </p>
       <button
         type="submit"
         disabled={processing}
@@ -200,7 +207,7 @@ export default function CheckoutForm() {
       <style jsx>{`
         .input-underline {
           border: none;
-          border-bottom: 1px solid #eeeeee;
+          border-bottom: 1px solid #cfc4c5;
           background-color: transparent;
           padding: 12px 0;
           transition: border-color 0.2s ease;

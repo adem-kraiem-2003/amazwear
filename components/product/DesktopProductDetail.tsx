@@ -3,12 +3,16 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Product } from "@/lib/types";
+import { keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
 import DesktopImageGallery from "./DesktopImageGallery";
 import ColorSelector from "./ColorSelector";
 import SizeSelector from "./SizeSelector";
+import ShareButton from "./ShareButton";
 import AddToCartButton from "./AddToCartButton";
+import SoldOutBadge from "@/components/shared/SoldOutBadge";
 import DesktopRelatedProducts from "./DesktopRelatedProducts";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import { priceLabel } from "@/lib/price";
 
 type Props = {
   product: Product;
@@ -20,11 +24,13 @@ const accordionSections = [
   { id: "shipping", label: "Shipping & Returns" },
 ];
 
-const shippingContent = "Free standard shipping on orders over $150. Returns accepted within 30 days of delivery — items must be unworn and in original packaging.";
+const shippingContent = "Payment on delivery. Returns accepted within 30 days of delivery — items must be unworn and in original packaging.";
 
 export default function DesktopProductDetail({ product, relatedProducts }: Props) {
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]?.name ?? "");
-  const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "");
+  const [selectedColor, setSelectedColor] = useState(() => openingColor(product));
+  const [chosenSize, setChosenSize] = useState(() => openingSize(product));
+  const inStock = sizesInStock(product, selectedColor);
+  const selectedSize = keepSize(inStock, chosenSize);
   const [imageIndexState, setImageIndexState] = useState(0);
   const [expanded, setExpanded] = useState<string[]>(["description"]);
 
@@ -58,14 +64,18 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
         <div className="col-span-12 md:col-span-5 md:pl-12 lg:pl-16 relative">
           <div className="sticky top-32 flex flex-col pt-8 md:pt-0">
             <div className="mb-8">
-              <h1 className="font-headline-md text-headline-md text-primary mb-2">{product.name}</h1>
-              <p className="font-body-lg text-body-lg text-secondary">{product.currency}{product.price.toFixed(2)}</p>
+              <div className="flex justify-between items-start gap-4 mb-2">
+                <h1 className="font-headline-md text-headline-md text-primary">{product.name}</h1>
+                <ShareButton name={product.name} />
+              </div>
+              <p className="font-body-lg text-body-lg text-secondary">{priceLabel(product.price, product.currency)}</p>
+              {product.soldOut && <SoldOutBadge className="inline-block mt-3" />}
             </div>
             <div className="mb-8">
-              <ColorSelector colors={product.colors} selectedColor={selectedColor} onChange={setSelectedColor} />
+              <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onChange={setSelectedColor} />
             </div>
             <div className="mb-10">
-              <SizeSelector sizes={product.sizes ?? []} selectedSize={selectedSize} onChange={setSelectedSize} />
+              <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} />
             </div>
             <AddToCartButton
               productId={product.id}
@@ -75,6 +85,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
               selectedColor={selectedColor}
               selectedColorHex={product.colors.find((c) => c.name === selectedColor)?.hex}
               selectedSize={selectedSize}
+              soldOut={product.soldOut || (Boolean(selectedColor) && inStock.length === 0)}
             />
 
             <div className="mt-8">

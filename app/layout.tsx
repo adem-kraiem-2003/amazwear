@@ -5,10 +5,17 @@ import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "@/styles/globals.css";
 import Drawers from "@/components/layout/Drawers";
+import BrandIntro from "@/components/intro/BrandIntro";
+import { INTRO_BOOT_SCRIPT } from "@/components/intro/intro-boot";
+import { FILM_BOOT_SCRIPT } from "@/components/film/film-boot";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "LUXE",
-  description: "Luxury fashion e-commerce",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s — ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  openGraph: { siteName: SITE_NAME, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -17,8 +24,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="light h-full antialiased">
+    <html lang="en" className="light h-full antialiased" suppressHydrationWarning>
+      <head>
+        {/* Static constant, no user input: must run before first paint to decide whether the intro plays. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
+        {/* Static constant, no user input: picks the film or its still before first paint (kept across client navigations). */}
+        <script dangerouslySetInnerHTML={{ __html: FILM_BOOT_SCRIPT }} />
+      </head>
       <body className="bg-background text-on-background font-body-md min-h-screen flex flex-col">
+        <BrandIntro />
         {children}
         <Drawers />
       </body>

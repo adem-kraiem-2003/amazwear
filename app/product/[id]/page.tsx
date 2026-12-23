@@ -3,9 +3,11 @@ import DesktopHeader from "@/components/layout/DesktopHeader";
 import DesktopFooter from "@/components/layout/DesktopFooter";
 import MobileProductDetail from "@/components/product/MobileProductDetail";
 import DesktopProductDetail from "@/components/product/DesktopProductDetail";
-import { getProduct, getProducts, getProductsBySlugs } from "@/lib/api";
+import { ApiError, getProduct, getProducts, getProductsBySlugs } from "@/lib/api";
 import type { Product } from "@/lib/types";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "@/styles/mobile.css";
 import "@/styles/desktop.css";
 
@@ -24,14 +26,37 @@ export async function generateStaticParams() {
   }
 }
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const product = await getProduct(id).catch(() => null);
+  if (!product) return { title: "Product" };
+
+  const description = product.description || SITE_DESCRIPTION;
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: `/product/${product.id}` },
+    openGraph: {
+      title: product.name,
+      description,
+      siteName: SITE_NAME,
+      type: "website",
+      url: `/product/${product.id}`,
+      ...(product.images[0] && { images: [{ url: product.images[0], alt: product.name }] }),
+    },
+  };
+}
+
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
 
   let product: Product;
   try {
     product = await getProduct(id);
-  } catch {
-    notFound();
+  } catch (error) {
+    // Only an unknown product is a 404: a server failure shows the error page, which offers to retry.
+    if (error instanceof ApiError && error.status === 404) notFound();
+    throw error;
   }
 
   const relatedProducts = product.relatedIds?.length

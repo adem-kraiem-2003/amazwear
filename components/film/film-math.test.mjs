@@ -1,0 +1,89 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loadTs } from "../../scripts/load-ts.mjs";
+
+const math = await loadTs(new URL("./film-math.ts", import.meta.url));
+const TIMELINE = { hold: 0.04, filmEnd: 0.84 };
+
+test("section progress stays between 0 and 1 and survives an empty travel", () => {
+  assert.equal(math.sectionProgress(-50, 1000), 0);
+  assert.equal(math.sectionProgress(250, 1000), 0.25);
+  assert.equal(math.sectionProgress(4000, 1000), 1);
+  assert.equal(math.sectionProgress(10, 0), 0);
+});
+
+test("the first frame holds, then frames follow the scroll up to the last one", () => {
+  assert.equal(math.filmPosition(0, TIMELINE, 146), 0);
+  assert.equal(math.filmPosition(0.04, TIMELINE, 146), 0);
+  assert.ok(Math.abs(math.filmPosition(0.44, TIMELINE, 146) - 72.5) < 1e-9);
+  assert.equal(math.filmPosition(0.84, TIMELINE, 146), 145);
+  assert.equal(math.filmPosition(1, TIMELINE, 146), 145);
+});
+
+test("scrolling back up returns the same frame as on the way down", () => {
+  const down = math.filmPosition(0.3, TIMELINE, 146);
+  const up = math.filmPosition(0.3, TIMELINE, 146);
+  assert.equal(down, up);
+});
+
+test("film time maps onto the film part of the section", () => {
+  assert.equal(math.progressAtTime(0, 14.6, TIMELINE), 0.04);
+  assert.equal(math.progressAtTime(14.6, 14.6, TIMELINE), 0.84);
+  assert.ok(Math.abs(math.progressAtTime(7.3, 14.6, TIMELINE) - 0.44) < 1e-9);
+  assert.equal(math.progressAtTime(99, 14.6, TIMELINE), 0.84);
+});
+
+test("a caption range is ordered and its fades never cross", () => {
+  const [a, b, c, d] = math.cueRange(1, 4, 14.6, TIMELINE, 0.6);
+  assert.ok(a < b && b < c && c < d);
+  const [e, f, g, h] = math.cueRange(1, 1.4, 14.6, TIMELINE, 0.6);
+  assert.ok(e < f && f <= g && g < h);
+});
+
+test("loading starts with the opening frames, then covers the whole film sparsely", () => {
+  const order = math.loadOrder(146, 16, 8);
+  assert.deepEqual(order.slice(0, 16), Array.from({ length: 16 }, (_, index) => index));
+  assert.deepEqual(order.slice(16, 20), [16, 24, 32, 40]);
+  assert.equal(order.at(-1), 145);
+  assert.equal(new Set(order).size, order.length);
+  assert.ok(order.every((index) => index >= 0 && index < 146));
+});
+
+test("the decode window is centred, clamped and nearest first", () => {
+  assert.deepEqual(math.windowIndices(10, 2, 146), [10, 11, 9, 12, 8]);
+  assert.deepEqual(math.windowIndices(0, 2, 146), [0, 1, 2]);
+  assert.deepEqual(math.windowIndices(145.4, 2, 146), [145, 144, 143]);
+  assert.deepEqual(math.windowIndices(3, 2, 0), []);
+});
+
+test("the nearest available frame is found on either side, or -1", () => {
+  const available = new Set([8, 40]);
+  assert.equal(math.nearestIndex(12, 146, (index) => available.has(index)), 8);
+  assert.equal(math.nearestIndex(30, 146, (index) => available.has(index)), 40);
+  assert.equal(math.nearestIndex(30, 146, () => false), -1);
+});
+
+test("cover placement fills the box and keeps the centre", () => {
+  const wide = math.coverRect(1280, 720, 1440, 900);
+  assert.ok(wide.width >= 1440 && wide.height >= 900);
+  assert.ok(Math.abs(wide.x + wide.width / 2 - 720) < 1e-9);
+  assert.ok(Math.abs(wide.y + wide.height / 2 - 450) < 1e-9);
+  const tall = math.coverRect(720, 1280, 390, 780);
+  assert.equal(tall.height, 780);
+  assert.ok(tall.width >= 390);
+});
+
+test("the displayed frame eases towards the target and then lands on it exactly", () => {
+  const halfway = math.approach(0, 100, 70, 70);
+  assert.ok(halfway > 50 && halfway < 100);
+  assert.equal(math.approach(99.995, 100, 16, 70), 100);
+  assert.equal(math.approach(40, 40, 16, 70), 40);
+  assert.equal(math.approach(10, 20, -5, 70), 10);
+});
+
+test("the slanted wipe hides everything at 0 and shows everything at 1", () => {
+  const slant = 0.2963;
+  assert.equal(math.slantedWipe(0, slant), "polygon(0% 0%, 0.00% 0%, -29.63% 100%, 0% 100%)");
+  assert.equal(math.slantedWipe(1, slant), "polygon(0% 0%, 129.63% 0%, 100.00% 100%, 0% 100%)");
+  assert.equal(math.slantedWipe(2, slant), math.slantedWipe(1, slant));
+});

@@ -13,6 +13,7 @@ type Props = {
   selectedColor?: string;
   selectedColorHex?: string;
   selectedSize?: string;
+  soldOut?: boolean;
 };
 
 export default function AddToCartButton({
@@ -23,10 +24,13 @@ export default function AddToCartButton({
   selectedColor,
   selectedColorHex,
   selectedSize,
+  soldOut,
 }: Props) {
   const [added, setAdded] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
   const setCartOpen = useCartStore((s) => s.setCartOpen);
+  const unavailable = soldOut || !selectedColor || !selectedSize;
+  const idleLabel = soldOut ? "Sold out" : !selectedColor ? "Unavailable" : !selectedSize ? "Choose a size" : "Add to Cart";
 
   const handleClick = () => {
     if (productId && productName) {
@@ -47,8 +51,10 @@ export default function AddToCartButton({
 
   return (
     <button
+      type="button"
       onClick={handleClick}
-      className={`w-full h-12 rounded-DEFAULT font-label-sm text-label-sm uppercase tracking-widest flex items-center justify-center gap-2 transition-[background-color,transform] duration-200 active:scale-[0.97] overflow-hidden relative ${
+      disabled={unavailable}
+      className={`w-full h-12 rounded-DEFAULT font-label-sm text-label-sm uppercase tracking-widest flex items-center justify-center gap-2 transition-[background-color,transform] duration-200 active:scale-[0.97] overflow-hidden relative disabled:bg-surface-container disabled:text-secondary disabled:cursor-not-allowed disabled:active:scale-100 ${
         added ? "bg-tertiary-container text-on-tertiary" : "bg-primary text-on-primary"
       }`}
     >
@@ -74,7 +80,7 @@ export default function AddToCartButton({
             exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
           >
-            <span>Add to Cart</span>
+            <span>{idleLabel}</span>
           </motion.span>
         )}
       </AnimatePresence>

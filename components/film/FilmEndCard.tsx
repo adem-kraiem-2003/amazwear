@@ -1,0 +1,53 @@
+"use client";
+
+import type { CSSProperties } from "react";
+import Link from "next/link";
+import { motion, useTransform, type MotionValue } from "framer-motion";
+import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import { RYVO_STAR, RYVO_VIEWBOX } from "@/components/intro/ryvo-logo-data";
+import { clamp, slantedWipe } from "./film-math";
+import { COLLECTION_HREF, END_CARD, LOGO_SLANT } from "./film-manifest";
+import FilmLogo, { LOGO_LETTERS, LOGO_RAYS } from "./FilmLogo";
+
+type Props = {
+  progress: MotionValue<number>;
+  burst: { x: number; y: number };
+};
+
+const STAR_ORIGIN = `${((RYVO_STAR.cx / RYVO_VIEWBOX.width) * 100).toFixed(2)}% ${((RYVO_STAR.cy / RYVO_VIEWBOX.height) * 100).toFixed(2)}%`;
+
+function rangeShare(value: number, [start, end]: readonly [number, number]): number {
+  return clamp((value - start) / (end - start), 0, 1);
+}
+
+export default function FilmEndCard({ progress, burst }: Props) {
+  const wash = useTransform(progress, [...END_CARD.wash], [0, 1]);
+  const starOpacity = useTransform(progress, [...END_CARD.star], [0, 1]);
+  const starScale = useTransform(progress, [...END_CARD.star], [2.6, 1]);
+  const lettersClip = useTransform(progress, (value) => slantedWipe(rangeShare(value, END_CARD.letters), LOGO_SLANT));
+  const ctaOpacity = useTransform(progress, [...END_CARD.cta], [0, 1]);
+  const ctaY = useTransform(progress, [...END_CARD.cta], [14, 0]);
+  const ctaVisibility = useTransform(ctaOpacity, (value) => (value > 0.02 ? "visible" : "hidden"));
+
+  const position = { "--burst-x": `${burst.x * 100}%`, "--burst-y": `${burst.y * 100}%` } as CSSProperties;
+
+  return (
+    <div className="film-end" style={position}>
+      <motion.div className="film-end-wash" style={{ opacity: wash }} />
+      <div className="film-end-logo" aria-hidden="true">
+        <motion.div className="film-end-layer" style={{ opacity: starOpacity, scale: starScale, transformOrigin: STAR_ORIGIN }}>
+          <FilmLogo shapes={LOGO_RAYS} />
+        </motion.div>
+        <motion.div className="film-end-layer" style={{ clipPath: lettersClip }}>
+          <FilmLogo shapes={LOGO_LETTERS} />
+        </motion.div>
+      </div>
+      <motion.div className="film-end-cta" style={{ opacity: ctaOpacity, y: ctaY, visibility: ctaVisibility }}>
+        <Link href={COLLECTION_HREF} className="film-end-link">
+          Discover the collection
+          <PhosphorIcon icon="arrow_forward" size={18} />
+        </Link>
+      </motion.div>
+    </div>
+  );
+}

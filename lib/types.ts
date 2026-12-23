@@ -3,6 +3,12 @@ export type Color = {
   hex: string;
 };
 
+export type Variant = {
+  color: string;
+  colorHex: string;
+  size: string;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -13,10 +19,13 @@ export type Product = {
   category: string;
   colors: Color[];
   images: string[];
+  onlyVariant?: Variant | null;
+  soldOut?: boolean;
   // Detail-only fields
   description?: string;
   details?: string[];
   sizes?: string[];
+  availableSizes?: Record<string, string[]>;
   colorImages?: Record<string, string[]>;
   relatedIds?: string[];
 };
@@ -42,10 +51,12 @@ export type OrderPayload = {
   address: string;
   note?: string;
   cartItems: OrderCartItem[];
+  orderKey?: string;
 };
 
 export type OrderResult = {
   success: boolean;
   orderId?: number;
+  total?: number;
   error?: unknown;
 };

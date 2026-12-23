@@ -1,4 +1,7 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { restoreCartItems } from "@/lib/cart";
+import { safeLocalStorage } from "./safe-storage";
 
 export type CartItem = {
   id: string;
@@ -20,51 +23,68 @@ type CartStore = {
   updateQuantity: (id: string, color: string, size: string, delta: number) => void;
   setCartOpen: (open: boolean) => void;
   setMenuOpen: (open: boolean) => void;
-  itemCount: () => number;
 };
 
-export const useCartStore = create<CartStore>((set, get) => ({
-  cartItems: [],
-  cartOpen: false,
-  menuOpen: false,
+const STORAGE_KEY = "ryvo-cart";
 
-  addItem: (item) =>
-    set((state) => {
-      const existing = state.cartItems.find(
-        (i) => i.id === item.id && i.color === item.color && i.size === item.size
-      );
-      if (existing) {
-        return {
-          cartItems: state.cartItems.map((i) =>
-            i.id === item.id && i.color === item.color && i.size === item.size
-              ? { ...i, quantity: i.quantity + 1 }
-              : i
+export const useCartStore = create<CartStore>()(
+  persist(
+    (set) => ({
+      cartItems: [],
+      cartOpen: false,
+      menuOpen: false,
+
+      addItem: (item) =>
+        set((state) => {
+          const existing = state.cartItems.find(
+            (i) => i.id === item.id && i.color === item.color && i.size === item.size
+          );
+          if (existing) {
+            return {
+              cartItems: state.cartItems.map((i) =>
+                i.id === item.id && i.color === item.color && i.size === item.size
+                  ? { ...i, quantity: i.quantity + 1 }
+                  : i
+              ),
+            };
+          }
+          return { cartItems: [...state.cartItems, { ...item, quantity: 1 }] };
+        }),
+
+      removeItem: (id, color, size) =>
+        set((state) => ({
+          cartItems: state.cartItems.filter(
+            (i) => !(i.id === id && i.color === color && i.size === size)
           ),
-        };
-      }
-      return { cartItems: [...state.cartItems, { ...item, quantity: 1 }] };
+        })),
+
+      updateQuantity: (id, color, size, delta) =>
+        set((state) => ({
+          cartItems: state.cartItems
+            .map((i) =>
+              i.id === id && i.color === color && i.size === size
+                ? { ...i, quantity: Math.max(0, i.quantity + delta) }
+                : i
+            )
+            .filter((i) => i.quantity > 0),
+        })),
+
+      setCartOpen: (open) => set({ cartOpen: open }),
+      setMenuOpen: (open) => set({ menuOpen: open }),
     }),
+    {
+      name: STORAGE_KEY,
+      storage: createJSONStorage(() => safeLocalStorage),
+      // Only the lines are kept: a drawer must not reopen by itself on the next visit.
+      partialize: ({ cartItems }) => ({ cartItems }),
+      merge: (saved, current) => (saved ? { ...current, cartItems: restoreCartItems(saved) } : current),
+    }
+  )
+);
 
-  removeItem: (id, color, size) =>
-    set((state) => ({
-      cartItems: state.cartItems.filter(
-        (i) => !(i.id === id && i.color === color && i.size === size)
-      ),
-    })),
-
-  updateQuantity: (id, color, size, delta) =>
-    set((state) => ({
-      cartItems: state.cartItems
-        .map((i) =>
-          i.id === id && i.color === color && i.size === size
-            ? { ...i, quantity: Math.max(0, i.quantity + delta) }
-            : i
-        )
-        .filter((i) => i.quantity > 0),
-    })),
-
-  setCartOpen: (open) => set({ cartOpen: open }),
-  setMenuOpen: (open) => set({ menuOpen: open }),
-
-  itemCount: () => get().cartItems.reduce((sum, i) => sum + i.quantity, 0),
-}));
+// A second tab must not overwrite what this one added.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORAGE_KEY) void useCartStore.persist.rehydrate();
+  });
+}

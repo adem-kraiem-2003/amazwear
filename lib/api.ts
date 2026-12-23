@@ -1,4 +1,11 @@
 import type { Product, Category, OrderPayload, OrderResult } from "./types";
+import { describeErrors } from "./order";
+
+export class ApiError extends Error {
+  constructor(readonly details: string[], readonly status: number) {
+    super(details.join(" ") || `API error ${status}`);
+  }
+}
 
 const API_URL =
   typeof window === "undefined"
@@ -12,7 +19,7 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body?.error ?? `API error ${res.status}`);
+    throw new ApiError(describeErrors(body?.error), res.status);
   }
   return res.json() as Promise<T>;
 }
@@ -41,14 +48,6 @@ export async function getProduct(slug: string): Promise<Product> {
 
 export async function getCategories(): Promise<Category[]> {
   return apiFetch<Category[]>("/categories/", { next: { revalidate: 300 } });
-}
-
-export async function searchProducts(q: string): Promise<Product[]> {
-  const data = await apiFetch<{ results: Product[] }>(
-    `/search/?q=${encodeURIComponent(q)}`,
-    { next: { revalidate: 30 } }
-  );
-  return data.results;
 }
 
 export async function createOrder(payload: OrderPayload): Promise<OrderResult> {

@@ -10,8 +10,7 @@ export default function Loading() {
           <div className="w-6 h-6 shimmer rounded" />
         </header>
         <main className="px-margin-mobile pt-24 pb-24 flex flex-col gap-8">
-          <div className="w-full h-12 shimmer rounded-lg" />
-          <div className="flex flex-col gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10">
             {[1, 2, 3].map((i) => (
               <article key={i} className="flex flex-col gap-4 animate-pulse">
                 <div className="relative w-full aspect-4-5 bg-surface-container-high rounded-lg shimmer" />
@@ -23,11 +22,6 @@ export default function Loading() {
             ))}
           </div>
         </main>
-        <nav className="fixed bottom-0 left-0 w-full flex justify-around items-center h-16 bg-background border-t border-surface-container z-50 px-margin-mobile">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="w-6 h-6 shimmer rounded-full" />
-          ))}
-        </nav>
       </div>
       <div className="hidden lg:block">
         <header className="w-full bg-surface z-50 sticky top-0">

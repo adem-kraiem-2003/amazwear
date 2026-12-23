@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useCartStore } from "@/stores/cart-store";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import { useDialogKeys } from "./useDialogKeys";
+import ProductImage from "@/components/shared/ProductImage";
+import { COLLECTION_PATH } from "@/lib/routes";
+import { cartTotal } from "@/lib/order";
+import { cartUnits } from "@/lib/cart";
+import { formatPrice } from "@/lib/price";
 
 function useAnimatedOpen(open: boolean, onClose: () => void, duration = 350) {
   const [mounted, setMounted] = useState(false);
@@ -39,7 +45,9 @@ export default function CartDrawer() {
   const updateQuantity = useCartStore((s) => s.updateQuantity);
 
   const { mounted, visible, triggerClose } = useAnimatedOpen(cartOpen, () => setCartOpen(false));
-  const subtotal = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const subtotal = cartTotal(cartItems);
+  const panel = useRef<HTMLDivElement>(null);
+  useDialogKeys(mounted, panel, triggerClose);
 
   if (!mounted) return null;
 
@@ -57,7 +65,9 @@ export default function CartDrawer() {
         onClick={triggerClose}
       />
       <div
-        className={`relative w-full max-w-[90%] md:max-w-md h-full bg-background flex flex-col border-l border-surface-container shadow-2xl transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+        ref={panel}
+        tabIndex={-1}
+        className={`outline-none relative w-full max-w-[90%] md:max-w-md h-full bg-background flex flex-col border-l border-surface-container shadow-2xl transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
           visible ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -66,7 +76,7 @@ export default function CartDrawer() {
             className="font-headline-md text-headline-md text-primary tracking-tight"
             id="cart-title"
           >
-            Shopping Bag ({cartItems.length})
+            Shopping Bag ({cartUnits(cartItems)})
           </h2>
           <button
             aria-label="Close cart"
@@ -103,16 +113,12 @@ export default function CartDrawer() {
               </div>
 
               <Link
-                href="/"
+                href={COLLECTION_PATH}
                 onClick={triggerClose}
                 className="font-label-sm text-label-sm uppercase tracking-widest border border-primary text-primary px-8 py-3 hover:bg-primary hover:text-on-primary transition-[background-color,color,transform] duration-200 active:scale-[0.97]"
               >
                 Explore Collection
               </Link>
-
-              <p className="font-label-sm text-label-sm text-secondary/60 mt-4">
-                Free shipping on orders over $150
-              </p>
             </motion.div>
           ) : (
           <div className="p-margin-mobile flex flex-col gap-8">
@@ -127,10 +133,11 @@ export default function CartDrawer() {
               }}
             >
               <div className="w-28 shrink-0 aspect-[4/5] bg-surface-container rounded-DEFAULT overflow-hidden">
-                <img
+                <ProductImage
                   alt={item.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                   src={item.image}
+                  size="thumbnail"
                 />
               </div>
               <div className="flex-1 flex flex-col justify-between py-1">
@@ -140,7 +147,7 @@ export default function CartDrawer() {
                       {item.name}
                     </h3>
                     <span className="font-body-md text-body-md text-primary shrink-0">
-                      ${item.price}
+                      {formatPrice(item.price)}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-2">
@@ -205,10 +212,10 @@ export default function CartDrawer() {
             <div className="flex flex-col gap-1 mb-6">
               <div className="flex justify-between items-baseline">
                 <span className="font-body-md text-body-md text-secondary">Subtotal</span>
-                <span className="font-headline-md text-headline-md text-primary">${subtotal}</span>
+                <span className="font-headline-md text-headline-md text-primary">{formatPrice(subtotal)}</span>
               </div>
               <p className="font-label-sm text-label-sm text-secondary">
-                Taxes and shipping calculated at checkout.
+                Payment on delivery.
               </p>
             </div>
             <Link

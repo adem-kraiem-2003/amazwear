@@ -9,24 +9,26 @@ A knowledge graph for the full workspace lives at `../graphify-out/`. Use it bef
 cd ..
 graphify query "how does CartStore connect to the checkout flow"
 graphify explain "DelayedRender"
-graphify path "products.json" "CheckoutForm"
+graphify path "lib/api.ts" "CheckoutForm"
 ```
-God nodes (highest impact when changed): `CartStore` (15 edges), `PhosphorIcon` (18), `AuthStore` (13).
-**Security note:** `stores/auth-store.ts` stores plaintext passwords in localStorage with hardcoded credentials — do not ship to production.
+God nodes (highest impact when changed): `CartStore` (15 edges), `PhosphorIcon` (18).
+
+There are no customer accounts: the storefront has no sign-in and orders are placed as a guest.
 
 ## Project Overview
 
-**LUXE** is a static luxury fashion e-commerce storefront built with Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, and Zustand. There is no backend — all product and category data is served from local JSON files in `data/`.
+Fashion e-commerce storefront built with Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, and Zustand. Fetches all product and category data from the Django REST API at `http://localhost:8000` (configurable via `NEXT_PUBLIC_API_URL` in `.env.local`).
 
 ## Development Commands
 
 ```bash
-npm run dev      # Start dev server with Turbopack
+npm run dev      # Start dev server with Turbopack on :3000
 npm run build    # Production build
-npm run start    # Serve production build
 npm run lint     # ESLint
-npx tsc --noEmit # Type-check
+npm run typecheck # Type-check (tsc --noEmit)
 ```
+
+The Django backend must be running on `:8000` for data to load. Pages fall back gracefully when the API is down.
 
 ## Architecture
 
@@ -34,10 +36,15 @@ npx tsc --noEmit # Type-check
 
 | Route | Description |
 |-------|-------------|
-| `/` | Catalogue (product listing with search, filter, pagination) |
-| `/product/[id]` | Product detail — static params generated from `data/products.json` |
+| `/` | RYVO scroll film (`components/film/`): the site's first page, full screen, no site header; leads to `/collection` |
+| `/collection` | Catalogue — product listing with search, filter, pagination (`COLLECTION_PATH` in `lib/routes.ts`, used by every shop link) |
+| `/product/[id]` | Product detail |
 | `/checkout` | Checkout form |
 | `/order-confirmed` | Order success page |
+
+### Data Layer
+
+`lib/api.ts` is the sole API client — all `fetch()` calls go through it. It reads `NEXT_PUBLIC_API_URL` (default: `http://localhost:8000`). All responses use Next.js ISR (`next: { revalidate: N }`). `lib/types.ts` defines the shared TypeScript types (`Product`, `Category`, `OrderPayload`, `OrderResult`).
 
 ### Dual Mobile/Desktop Component Pattern
 
@@ -52,11 +59,23 @@ Every page renders two separate component trees, toggled by Tailwind breakpoint:
 </div>
 ```
 
-Components in `components/` are organized by feature (`catalogue/`, `product/`, `checkout/`, `success/`) and each feature has separate `Mobile*` and `Desktop*` implementations. There are no shared responsive components — when adding new UI, always add both variants.
+Components in `components/` are organized by feature (`catalogue/`, `product/`, `checkout/`, `success/`) — each feature has separate `Mobile*` and `Desktop*` files. Never merge them; always create both variants when adding UI.
 
 ### Skeleton Loading Pattern
 
-`components/shared/DelayedRender` is a client component that shows a `fallback` skeleton for a configurable `delay` (default 4000ms), then renders `children`. This simulates async loading on the static site. Every page wraps its heavy components in `<DelayedRender fallback={<XxxSkeleton />}>`.
+`components/shared/DelayedRender` is a client component that shows a `fallback` skeleton for a configurable `delay` (default 4000ms), then renders `children`. Every page wraps its heavy components in `<DelayedRender fallback={<XxxSkeleton />}>`.
+
+### Brand Intro (RYVO)
+
+`components/intro/` is an isolated one-time homepage intro, mounted by `app/layout.tsx` (`<BrandIntro />` plus an inline `<head>` script). The script (`intro-boot.ts`) sets `html[data-intro]` to `play` or `skip` before first paint: it plays on `/` only (`INTRO_PATHS`), before the film, once per browser session (`sessionStorage` key `ryvo-intro-seen`), never under `prefers-reduced-motion`, and `?intro=1` forces a replay. The animation is pure CSS (`intro.css`, compositor properties only). `intro-controller.ts` only starts the exit (at 2.0s once `<HomeReady />` from `app/page.tsx` has set `html[data-home-ready]`, at the latest 2.4s, or on any user input) and removes the overlay; a CSS failsafe fades it at 3.2s even if JS never loads. The logo geometry in `ryvo-logo-data.ts` is generated from `public/brand/ryvo-logo.svg` (traced from a raster reference); replace both if an official vector is supplied. Tests: `node --test components/intro/`.
+
+### Film homepage (RYVO "36°")
+
+`app/page.tsx` is the site's first page: a full-screen scroll film with no site header (`DesktopFilm` / `MobileFilm`, both wrapping `FilmScene`). Native scrolling only: a tall section (520vh desktop, 440svh mobile) holds a sticky full-viewport stage; scroll progress goes through a framer-motion spring (`useSpring`, no overshoot) so a wheel notch glides, and that one smoothed value drives the canvas, the captions and the closing card. The canvas (`FilmCanvas`, `frame-store.ts`: blobs for every frame, only ±6 frames decoded at a time, at most 3 decodes in flight, 8 s fetch timeout with retry) draws a pre-rendered image sequence and only cross-fades two frames while moving. Captions, the progress rail, "Skip film" and the closing card (the real SVG logo from `components/intro/ryvo-logo-data.ts`, then "Discover the collection") are HTML driven by `useTransform`; both links go to the collection (`COLLECTION_HREF`). Timings, caption cues and the burst point live in `film-manifest.ts`; pure maths in `film-math.ts`.
+
+`film-boot.ts` runs before first paint (inline script in `app/layout.tsx`, so the choice survives client navigations back to `/`) and sets `html[data-film]`: `scrub` (the film) or `static` (reduced motion, Save-Data or 2G). `?film=1` forces the film. `static` shows `FilmStill` (one frame, the logo, "Discover the collection", "Play the film"); if the opening frames fail or nothing arrives within 12 s the film falls back to `static`. The intro plays first; a swipe skips it instead of scrolling the film underneath. Breakpoints in JS and `<source media>` use `64rem` (Tailwind's `lg`), never px.
+
+Frames are generated, not hand-made: `python scripts/film/build_film.py --v1-wide … --v1-tall … --v2-wide … --v2-tall …` (ffmpeg + numpy + Pillow) cuts and joins the two scenes per format with a dip to black, grades them black and white except the red of the eagle wing, and writes `public/media/film/{desktop,mobile}/f_###.webp` (1280×720 and 720×1280, 15 fps) plus the generated `components/film/film-frames.ts`. Set `NEXT_PUBLIC_FILM_BASE_URL` to serve the frames from a CDN instead of `/media/film`; `next.config.ts` serves `/media/film/*` as immutable (URLs carry `?v=<hash>`). Tests: `node --test components/film/` (`scripts/load-ts.mjs` transpiles a module and its relative imports; `@/` aliases are not supported in tested modules).
 
 ### Global Layout
 
@@ -64,28 +83,19 @@ Components in `components/` are organized by feature (`catalogue/`, `product/`, 
 
 ### State Management
 
-`stores/cart-store.ts` is the single Zustand store. It holds:
-- `cartItems: CartItem[]` — cart line items; cart item identity is the composite key `(id, color, size)`
+`stores/cart-store.ts` (Zustand) holds:
+- `cartItems: CartItem[]` — cart line items; item identity is the composite key `(id, color, size)`
 - `cartOpen / menuOpen` — drawer visibility flags
-- `itemCount()` — computed via `get()` (not derived state)
+- `itemCount()` — computed via `get()`, not derived state
 
-Cart state is **not persisted** — it resets on page reload.
-
-### Data Layer
-
-All data lives in `data/`:
-- `products.json` — product catalog; each product has `colors` (name + hex), `sizes`, `images`, `colorImages` (per-color image arrays), `category`, `isNew`
-- `categories.json` — filter categories
-- `user.json` — static user/address data used by checkout
-
-No API calls are made; components import JSON directly.
+Cart state is **not persisted** — resets on page reload.
 
 ### Styling System
 
 Tailwind v4 with `@theme inline` tokens defined in `styles/globals.css`:
-- **Color system**: Material Design 3 role names (`--color-primary`, `--color-on-surface`, `--color-surface-container`, etc.)
-- **Typography tokens**: `font-body-md`, `text-display-lg`, `text-display-lg-mobile` etc. — used as Tailwind utility classes
-- **Spacing token**: `px-margin-mobile` for consistent horizontal padding on mobile
-- Font: Inter only; icons via Material Symbols Outlined (`<MaterialIcon>` shared component)
+- **Colors**: Material Design 3 role names (`--color-primary`, `--color-surface-container`, etc.)
+- **Typography**: `font-body-md`, `text-display-lg`, `text-display-lg-mobile` etc. — used as Tailwind utility classes
+- **Spacing**: `px-margin-mobile` for consistent horizontal padding on mobile
+- **Font**: Inter only; icons via `<PhosphorIcon>` (Phosphor Icons, `components/shared/PhosphorIcon.tsx`)
 
-Use these tokens (`bg-surface`, `text-on-surface`, `font-body-md`) rather than raw Tailwind color/size utilities to stay consistent with the design system.
+Use design tokens (`bg-surface`, `text-on-surface`, `font-body-md`) rather than raw Tailwind color/size utilities.

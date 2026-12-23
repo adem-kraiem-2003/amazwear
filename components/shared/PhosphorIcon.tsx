@@ -3,6 +3,7 @@ import {
   CaretLeft, CaretRight, Lock, Heart, House, User, Leaf,
   CaretDown, Check, Spinner, SquaresFour, MapPin, ShieldCheck,
   SignOut, Storefront, Receipt, Package, CreditCard, Gear,
+  ArrowDown, ArrowCounterClockwise, Play, ShareNetwork,
 } from "@phosphor-icons/react";
 import type { IconProps } from "@phosphor-icons/react";
 
@@ -35,6 +36,10 @@ const iconMap: Record<string, React.ComponentType<IconProps>> = {
   package_2: Package,
   credit_card: CreditCard,
   settings: Gear,
+  arrow_downward: ArrowDown,
+  replay: ArrowCounterClockwise,
+  play_arrow: Play,
+  share: ShareNetwork,
 };
 
 type Props = {

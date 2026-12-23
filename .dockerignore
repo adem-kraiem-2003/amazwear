@@ -7,3 +7,5 @@ node_modules/
 *.md
 docs/
 coverage/
+# any copy of the build cache: Tailwind scans what git does not ignore
+.next*/
