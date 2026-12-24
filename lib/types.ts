@@ -10,9 +10,7 @@ export type Variant = {
 };
 
 export type SizeGuide = {
-  garment: string;
-  tolerance: number | null;
-  chestRoom: { min: number; max: number } | null;
+  fit: { size: string; height: [number, number]; weight: [number, number] }[];
   measures: string[];
   sizes: { size: string; values: Record<string, number> }[];
 };

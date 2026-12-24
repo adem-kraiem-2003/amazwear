@@ -2,46 +2,35 @@
 
 import { useState } from "react";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
-import { closestToOwned, matchKeys, sizeForChest } from "@/lib/size-check";
-import FindMySize, { type Method } from "./FindMySize";
-import MeasurementsView from "./MeasurementsView";
-import { recall, remember, type Remembered } from "./remembered";
+import { adviseSize, type SizeAdvice } from "@/lib/size-check";
+import BodyField from "./BodyField";
+import { keepBody, recallBody, type Body } from "./bodyMemory";
+import SizeTable from "./SizeTable";
 import type { SizeCheckProps } from "./types";
 
 type Props = SizeCheckProps & { titleId: string; onClose: () => void };
-type View = "measurements" | "find";
 
-const VIEWS: { id: View; label: string }[] = [
-  { id: "measurements", label: "Measurements" },
-  { id: "find", label: "Find my size" },
-];
+const HEIGHT = { min: 100, max: 230 };
+const WEIGHT = { min: 30, max: 200 };
 
-export default function SizeCheck({ guide, selectedSize, inStock, color, onChoose, titleId, onClose }: Props) {
-  const sizes = guide.sizes.map((entry) => entry.size);
-  const [view, setView] = useState<View>("measurements");
-  const [shownSize, setShownSize] = useState(() =>
-    sizes.includes(selectedSize) ? selectedSize : sizes[Math.floor((sizes.length - 1) / 2)],
-  );
-  const [mine, setMine] = useState<Remembered>(recall);
-  const [method, setMethod] = useState<Method>(matchKeys(guide) ? "owned" : "chest");
+function reason({ basis, size, byHeight, byWeight }: SizeAdvice): string {
+  if (basis === "split") return `${byHeight} for your height, ${byWeight} for your weight. ${size} gives more room.`;
+  if (basis === "both") return "Your recommended size";
+  return `Your recommended size, based on ${basis} only`;
+}
 
-  const canFind = Boolean(matchKeys(guide) || guide.chestRoom);
-  const update = (change: Partial<Remembered>) => {
-    const next = { ...mine, ...change };
-    setMine(next);
-    remember(next);
+export default function SizeCheck({ guide, inStock, color, onChoose, titleId, onClose }: Props) {
+  const [body, setBody] = useState<Body>(recallBody);
+  const update = (change: Partial<Body>) => {
+    const next = { ...body, ...change };
+    setBody(next);
+    keepBody(next);
   };
 
-  const match = closestToOwned(guide, mine.owned);
-  const found = method === "owned" ? (match?.close ? match.size : "") : mine.body ? sizeForChest(guide, mine.body) : "";
-  const candidate = view === "measurements" ? shownSize : found;
-  const available = inStock.includes(candidate);
-
-  const action = !candidate
-    ? "No size to choose yet"
-    : available
-      ? `Choose size ${candidate}`
-      : `${candidate} is sold out${color ? ` in ${color}` : ""}`;
+  const { height, weight } = body;
+  const isComplete = height !== null && weight !== null;
+  const advice = isComplete ? adviseSize(guide.fit, height, weight) : null;
+  const isAvailable = advice !== null && inStock.includes(advice.size);
 
   return (
     <>
@@ -57,60 +46,45 @@ export default function SizeCheck({ guide, selectedSize, inStock, color, onChoos
         </button>
       </header>
 
-      {canFind && (
-        <div role="group" aria-label="View" className="flex shrink-0 gap-6 border-b border-outline-variant px-margin-mobile">
-          {VIEWS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={view === id}
-              onClick={() => setView(id)}
-              className={`-mb-px min-h-11 border-b-2 font-body-md text-body-md transition-colors ${
-                view === id ? "border-primary text-primary" : "border-transparent text-secondary hover:text-primary"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="flex-1 overflow-y-auto overscroll-contain px-margin-mobile pt-4 pb-6">
-        {view === "measurements" ? (
-          <MeasurementsView
-            guide={guide}
-            size={shownSize}
-            inStock={inStock}
-            unit={mine.unit}
-            onSize={setShownSize}
-            onUnit={(unit) => update({ unit })}
-          />
-        ) : (
-          <FindMySize
-            guide={guide}
-            method={method}
-            mine={mine}
-            match={match}
-            found={found}
-            onMethod={setMethod}
-            onChange={update}
-          />
+      <div className="flex-1 overflow-y-auto overscroll-contain px-margin-mobile pt-3 pb-6">
+        {guide.fit.length > 0 && (
+          <>
+            <div className="grid grid-cols-2 items-start gap-4">
+              <BodyField label="Your height" unit="cm" value={height} range={HEIGHT} onChange={(value) => update({ height: value })} />
+              <BodyField label="Your weight" unit="kg" value={weight} range={WEIGHT} onChange={(value) => update({ weight: value })} />
+            </div>
+            <div aria-live="polite" className="flex min-h-24 items-center gap-4 py-4 font-body-md text-body-md text-primary">
+              {advice ? (
+                <>
+                  <span className="font-display-lg text-display-lg">{advice.size}</span>
+                  <p>{reason(advice)}</p>
+                </>
+              ) : (
+                <p className="text-secondary">
+                  {isComplete ? "No size matches. Compare with the table below." : "Fill in both to see your size."}
+                </p>
+              )}
+            </div>
+          </>
         )}
+        <SizeTable guide={guide} highlighted={advice?.size ?? ""} />
       </div>
 
-      <footer className="shrink-0 border-t border-outline-variant bg-background px-margin-mobile pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          disabled={!available}
-          onClick={() => {
-            onChoose(candidate);
-            onClose();
-          }}
-          className="h-12 w-full rounded-DEFAULT bg-primary font-label-sm text-label-sm uppercase tracking-widest text-on-primary transition-transform duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-surface-container disabled:text-secondary disabled:active:scale-100"
-        >
-          {action}
-        </button>
-      </footer>
+      {advice && (
+        <footer className="shrink-0 px-margin-mobile pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            disabled={!isAvailable}
+            onClick={() => {
+              onChoose(advice.size);
+              onClose();
+            }}
+            className="h-12 w-full rounded-DEFAULT bg-primary font-label-sm text-label-sm uppercase tracking-widest text-on-primary transition-transform duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-surface-container disabled:text-secondary disabled:active:scale-100"
+          >
+            {isAvailable ? `Choose size ${advice.size}` : `${advice.size} is sold out${color ? ` in ${color}` : ""}`}
+          </button>
+        </footer>
+      )}
     </>
   );
 }

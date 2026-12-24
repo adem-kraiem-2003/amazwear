@@ -7,6 +7,7 @@ import SizeCheck from "./SizeCheck";
 import type { SizeCheckPanelProps } from "./types";
 
 export default function MobileSizeCheck({ open, onClose, onChoose, ...check }: SizeCheckPanelProps) {
+  // Always tall, so the fields and the answer stay above the phone's keyboard.
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const slide = useReducedMotion() ? 0 : "100%";

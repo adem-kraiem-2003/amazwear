@@ -27,7 +27,7 @@ export default function DesktopSizeCheck({ open, onClose, onChoose, ...check }: 
           <motion.div
             ref={panel}
             tabIndex={-1}
-            className="relative flex h-full w-[520px] flex-col border-l border-outline-variant bg-background outline-none"
+            className="relative flex h-full w-[460px] flex-col border-l border-outline-variant bg-background outline-none"
             initial={{ x: slide, opacity: slide ? 1 : 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: slide, opacity: slide ? 1 : 0 }}

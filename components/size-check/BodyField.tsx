@@ -1,0 +1,44 @@
+import { useId, useState } from "react";
+import { parseNumber } from "@/lib/size-check";
+
+type Props = {
+  label: string;
+  unit: string;
+  value: number | null;
+  range: { min: number; max: number };
+  onChange: (value: number | null) => void;
+};
+
+export default function BodyField({ label, unit, value, range, onChange }: Props) {
+  const id = useId();
+  const [text, setText] = useState(value === null ? "" : String(value));
+  const [refused, setRefused] = useState(false);
+
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className="block pb-2 font-body-md text-body-md text-primary">{label}</label>
+      <div className="relative">
+        <input
+          id={id}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={text}
+          aria-invalid={refused}
+          aria-describedby={refused ? `${id}-help` : `${id}-unit`}
+          onChange={(event) => {
+            setText(event.target.value);
+            setRefused(false);
+            onChange(parseNumber(event.target.value, range));
+          }}
+          onBlur={() => setRefused(text.trim() !== "" && value === null)}
+          className={`h-14 w-full rounded-DEFAULT border bg-surface-container-lowest pr-12 pl-4 text-xl tabular-nums text-primary ${
+            refused ? "border-error" : "border-outline-variant"
+          }`}
+        />
+        <span id={`${id}-unit`} className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-secondary">{unit}</span>
+      </div>
+      {refused && <p id={`${id}-help`} className="pt-1 text-sm text-error">Between {range.min} and {range.max} {unit}</p>}
+    </div>
+  );
+}

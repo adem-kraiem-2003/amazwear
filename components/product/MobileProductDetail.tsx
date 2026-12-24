@@ -92,7 +92,6 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
           open={sizeCheck === "open"}
           onClose={() => setSizeCheck("closed")}
           guide={guide}
-          selectedSize={selectedSize}
           inStock={inStock}
           color={product.soldOut ? "" : selectedColor}
           onChoose={setChosenSize}
