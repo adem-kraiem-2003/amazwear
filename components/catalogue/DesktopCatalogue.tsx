@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { Category, Product } from "@/lib/types";
 import FilterSidebar, { FilterState, DEFAULT_FILTERS } from "./FilterSidebar";
 import Pagination from "./Pagination";
@@ -25,21 +25,18 @@ const itemVariants = {
 };
 
 function DesktopProductGrid({ products }: { products: Product[] }) {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
     <motion.section
       className="grid grid-cols-2 lg:grid-cols-3 gap-x-gutter gap-y-12"
-      variants={shouldReduceMotion ? undefined : containerVariants}
-      initial={shouldReduceMotion ? undefined : "hidden"}
-      whileInView={shouldReduceMotion ? undefined : "visible"}
-      viewport={{ once: true, margin: "-80px" }}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
     >
       {products.map((p, idx) => (
         <motion.article
           key={p.id}
-          className="group flex flex-col gap-4"
-          variants={shouldReduceMotion ? undefined : itemVariants}
+          className="group flex flex-col gap-4 motion-reduce:opacity-100! motion-reduce:transform-none!"
+          variants={itemVariants}
         >
           <CardCarousel
             images={cardImages(p)}
