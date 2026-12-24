@@ -21,12 +21,9 @@ export default function SizeTable({ guide, highlighted }: Props) {
               <tr
                 key={size}
                 aria-current={isMine || undefined}
-                className={`relative isolate h-11 border-b ${isMine ? "border-primary text-on-primary" : "border-outline-variant"}`}
+                className={`h-11 border-b border-outline-variant ${isMine ? "bg-surface-container font-semibold" : ""}`}
               >
-                <th scope="row" className="pl-3 text-left font-semibold">
-                  {isMine && <span aria-hidden="true" className="absolute inset-0 -z-10 bg-primary" />}
-                  {size}
-                </th>
+                <th scope="row" className="pl-3 text-left font-semibold">{size}</th>
                 {guide.measures.map((key) => <td key={key} className="px-1">{values[key] ?? "–"}</td>)}
               </tr>
             );

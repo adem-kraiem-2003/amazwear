@@ -25,8 +25,8 @@ export type Fit = SizeGuide["fit"][number];
 
 export type SizeAdvice = {
   size: string;
-  // "both": height and weight agree. "split": they point to two sizes. One name: the other is off the table.
-  basis: "both" | "split" | "height" | "weight";
+  // "both": height and weight agree. "split": they point to two sizes.
+  basis: "both" | "split";
   byHeight: string;
   byWeight: string;
 };
@@ -44,31 +44,30 @@ function distance([min, max]: [number, number], value: number): number {
   return Math.abs(value - (min + max) / 2) / Math.max(1, max - min);
 }
 
+// Outside every range nothing fits; between two ranges the size above does.
+function sizesFor(fit: Fit[], body: "height" | "weight", value: number): Fit[] {
+  const holding = fit.filter((entry) => holds(entry[body], value));
+  if (holding.length > 0 || fit.every((entry) => entry[body][0] > value)) return holding;
+  const above = fit.find((entry) => entry[body][0] > value);
+  return above ? [above] : [];
+}
+
 // Sizes come smallest first. When ranges overlap, the best centred one wins and a tie goes to the larger.
 export function adviseSize(fit: Fit[], height: number, weight: number): SizeAdvice | null {
-  const tall = fit.filter((entry) => holds(entry.height, height));
-  const heavy = fit.filter((entry) => holds(entry.weight, weight));
-  const shared = tall.filter((entry) => heavy.includes(entry));
+  const tall = sizesFor(fit, "height", height);
+  const heavy = sizesFor(fit, "weight", weight);
+  // One number alone would be a guess, and a wrong size comes back as a return.
+  if (tall.length === 0 || heavy.length === 0) return null;
 
+  const shared = tall.filter((entry) => heavy.includes(entry));
   if (shared.length > 0) {
     const score = (entry: Fit) => distance(entry.height, height) + distance(entry.weight, weight);
     const best = shared.reduce((kept, entry) => (score(entry) <= score(kept) ? entry : kept));
     return { size: best.size, basis: "both", byHeight: best.size, byWeight: best.size };
   }
-  if (tall.length > 0 && heavy.length > 0) {
-    // They disagree: the larger of the two leaves room, taken at its nearest to the other.
-    const weightIsLarger = fit.indexOf(heavy[0]) > fit.indexOf(tall[0]);
-    const byHeight = (weightIsLarger ? tall[tall.length - 1] : tall[0]).size;
-    const byWeight = (weightIsLarger ? heavy[0] : heavy[heavy.length - 1]).size;
-    return { size: weightIsLarger ? byWeight : byHeight, basis: "split", byHeight, byWeight };
-  }
-  if (heavy.length > 0) {
-    const size = heavy[heavy.length - 1].size;
-    return { size, basis: "weight", byHeight: "", byWeight: size };
-  }
-  if (tall.length > 0) {
-    const size = tall[tall.length - 1].size;
-    return { size, basis: "height", byHeight: size, byWeight: "" };
-  }
-  return null;
+  // They disagree: the larger of the two leaves room, taken at its nearest to the other.
+  const weightIsLarger = fit.indexOf(heavy[0]) > fit.indexOf(tall[0]);
+  const byHeight = (weightIsLarger ? tall[tall.length - 1] : tall[0]).size;
+  const byWeight = (weightIsLarger ? heavy[0] : heavy[heavy.length - 1]).size;
+  return { size: weightIsLarger ? byWeight : byHeight, basis: "split", byHeight, byWeight };
 }

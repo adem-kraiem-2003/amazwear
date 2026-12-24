@@ -1,4 +1,4 @@
-import type { Product } from "./types";
+import type { Color, Product } from "./types";
 
 // An older API sends no availability: every size then stays selectable and the order API remains the judge.
 export function sizesInStock(product: Product, color: string): string[] {
@@ -7,6 +7,10 @@ export function sizesInStock(product: Product, color: string): string[] {
   if (!product.availableSizes) return sizes;
   const inStock = product.availableSizes[color] ?? [];
   return sizes.filter((size) => inStock.includes(size));
+}
+
+export function colorsInStock(product: Product, size: string): Color[] {
+  return product.colors.filter((color) => sizesInStock(product, color.name).includes(size));
 }
 
 export function openingColor(product: Product): string {

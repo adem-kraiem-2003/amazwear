@@ -3,7 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { Product } from "@/lib/types";
-import { keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
+import { colorsInStock, keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
 import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
 import { scrollToTop } from "@/lib/scroll";
 import { usableGuide } from "@/lib/size-check";
@@ -94,7 +94,11 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
           guide={guide}
           inStock={inStock}
           color={product.soldOut ? "" : selectedColor}
-          onChoose={setChosenSize}
+          colorsWith={(size) => colorsInStock(product, size)}
+          onChoose={(size, color) => {
+            setChosenSize(size);
+            if (color) chooseColor(color);
+          }}
         />
       )}
     </main>

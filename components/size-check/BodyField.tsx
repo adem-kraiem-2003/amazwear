@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type Ref } from "react";
 import { parseNumber } from "@/lib/size-check";
 
 type Props = {
@@ -6,10 +6,13 @@ type Props = {
   unit: string;
   value: number | null;
   range: { min: number; max: number };
+  enterKey: "next" | "done";
+  inputRef?: Ref<HTMLInputElement>;
   onChange: (value: number | null) => void;
+  onEnter: () => void;
 };
 
-export default function BodyField({ label, unit, value, range, onChange }: Props) {
+export default function BodyField({ label, unit, value, range, enterKey, inputRef, onChange, onEnter }: Props) {
   const id = useId();
   const [text, setText] = useState(value === null ? "" : String(value));
   const [refused, setRefused] = useState(false);
@@ -19,9 +22,11 @@ export default function BodyField({ label, unit, value, range, onChange }: Props
       <label htmlFor={id} className="block pb-2 font-body-md text-body-md text-primary">{label}</label>
       <div className="relative">
         <input
+          ref={inputRef}
           id={id}
           type="text"
           inputMode="decimal"
+          enterKeyHint={enterKey}
           autoComplete="off"
           value={text}
           aria-invalid={refused}
@@ -30,6 +35,11 @@ export default function BodyField({ label, unit, value, range, onChange }: Props
             setText(event.target.value);
             setRefused(false);
             onChange(parseNumber(event.target.value, range));
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            onEnter();
           }}
           onBlur={() => setRefused(text.trim() !== "" && value === null)}
           className={`h-14 w-full rounded-DEFAULT border bg-surface-container-lowest pr-12 pl-4 text-xl tabular-nums text-primary ${
