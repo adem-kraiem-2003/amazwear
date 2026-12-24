@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { adviseSize } from "@/lib/size-check";
 import BodyField from "./BodyField";
 import { keepBody, recallBody, type Body } from "./bodyMemory";
+import Mannequin from "./Mannequin";
+import SizeAction from "./SizeAction";
 import SizeAnswer from "./SizeAnswer";
 import SizeTable from "./SizeTable";
 import type { SizeCheckProps } from "./types";
@@ -22,16 +24,20 @@ export default function SizeCheck({ guide, inStock, color, colorsWith, onChoose,
     keepBody(next);
   };
 
+  // Without WebGL the panel is simply the two fields side by side.
+  const [hasMannequin, setHasMannequin] = useState(true);
+  const hideMannequin = useCallback(() => setHasMannequin(false), []);
+
   const { height, weight } = body;
   const isComplete = height !== null && weight !== null;
   const advice = isComplete ? adviseSize(guide.fit, height, weight) : null;
 
   const weightInput = useRef<HTMLInputElement>(null);
-  const answer = useRef<HTMLDivElement>(null);
+  const action = useRef<HTMLDivElement>(null);
   // Leaving the field folds the phone's keyboard, so the answer and its button are in full view.
   const goToAnswer = () => {
-    const action = answer.current?.querySelector<HTMLElement>("button:not([disabled])");
-    if (action) action.focus();
+    const button = action.current?.querySelector<HTMLElement>("button:not([disabled])");
+    if (button) button.focus();
     else weightInput.current?.blur();
   };
 
@@ -52,47 +58,57 @@ export default function SizeCheck({ guide, inStock, color, colorsWith, onChoose,
       <div className="flex-1 overflow-y-auto overscroll-contain px-margin-mobile pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {guide.fit.length > 0 && (
           <>
-            <div className="grid grid-cols-2 items-start gap-4">
-              <BodyField
-                label="Your height"
-                unit="cm"
-                value={height}
-                range={HEIGHT}
-                enterKey="next"
-                onChange={(value) => update({ height: value })}
-                onEnter={() => weightInput.current?.focus()}
-              />
-              <BodyField
-                label="Your weight"
-                unit="kg"
-                value={weight}
-                range={WEIGHT}
-                enterKey="done"
-                inputRef={weightInput}
-                onChange={(value) => update({ weight: value })}
-                onEnter={goToAnswer}
-              />
+            <div className={hasMannequin ? "grid grid-cols-[minmax(0,1fr)_42%] gap-4" : ""}>
+              <div>
+                <div className={hasMannequin ? "grid gap-3" : "grid grid-cols-2 items-start gap-4"}>
+                  <BodyField
+                    label="Your height"
+                    unit="cm"
+                    value={height}
+                    range={HEIGHT}
+                    enterKey="next"
+                    onChange={(value) => update({ height: value })}
+                    onEnter={() => weightInput.current?.focus()}
+                  />
+                  <BodyField
+                    label="Your weight"
+                    unit="kg"
+                    value={weight}
+                    range={WEIGHT}
+                    enterKey="done"
+                    inputRef={weightInput}
+                    onChange={(value) => update({ weight: value })}
+                    onEnter={goToAnswer}
+                  />
+                </div>
+                <div aria-live="polite" className="min-h-28 pt-5 font-body-md text-body-md text-primary">
+                  {advice ? (
+                    <SizeAnswer advice={advice} />
+                  ) : (
+                    <p className="text-secondary">
+                      {isComplete
+                        ? "We can't advise a size for these numbers. Compare with the table below."
+                        : "Fill in both to see your size."}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {hasMannequin && <Mannequin height={height} weight={weight} onUnavailable={hideMannequin} />}
             </div>
-            <div ref={answer} aria-live="polite" className="pb-6 font-body-md text-body-md text-primary">
-              {advice ? (
-                <SizeAnswer
-                  advice={advice}
-                  isAvailable={inStock.includes(advice.size)}
-                  color={color}
-                  otherColors={colorsWith(advice.size)}
-                  onChoose={(size, otherColor) => {
-                    onChoose(size, otherColor);
-                    onClose();
-                  }}
-                />
-              ) : (
-                <p className="pt-5 text-secondary">
-                  {isComplete
-                    ? "We can't advise a size for these numbers. Compare with the table below."
-                    : "Fill in both to see your size."}
-                </p>
-              )}
-            </div>
+            {advice && (
+              <SizeAction
+                size={advice.size}
+                isAvailable={inStock.includes(advice.size)}
+                color={color}
+                otherColors={colorsWith(advice.size)}
+                containerRef={action}
+                onChoose={(size, otherColor) => {
+                  onChoose(size, otherColor);
+                  onClose();
+                }}
+              />
+            )}
+            <div className="h-6" />
           </>
         )}
         <SizeTable guide={guide} highlighted={advice?.size ?? ""} />
