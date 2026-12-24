@@ -5,15 +5,27 @@ type Props = {
   inStock: string[];
   selectedSize: string;
   onChange: (size: string) => void;
+  onSizeCheck?: () => void;
 };
 
-export default function SizeSelector({ sizes, inStock, selectedSize, onChange }: Props) {
+export default function SizeSelector({ sizes, inStock, selectedSize, onChange, onSizeCheck }: Props) {
   // The page renders a mobile and a desktop copy: each needs its own radio group.
   const groupId = useId();
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="font-label-sm text-label-sm uppercase text-secondary">Size</span>
+      <div className="flex items-center justify-between">
+        <span className="font-label-sm text-label-sm uppercase text-secondary">Size</span>
+        {onSizeCheck && (
+          <button
+            type="button"
+            onClick={onSizeCheck}
+            className="-my-3 min-h-11 font-body-md text-body-md text-primary underline underline-offset-4 decoration-outline-variant hover:decoration-primary transition-colors"
+          >
+            Size Check
+          </button>
+        )}
+      </div>
       <div className="grid grid-cols-4 gap-3">
         {sizes.map((s) => {
           const soldOut = !inStock.includes(s);

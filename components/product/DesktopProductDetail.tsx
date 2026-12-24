@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Product } from "@/lib/types";
 import { keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
 import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
 import { scrollToTop } from "@/lib/scroll";
+import { usableGuide } from "@/lib/size-check";
 import DesktopImageGallery from "./DesktopImageGallery";
 import ColorSelector from "./ColorSelector";
 import SizeSelector from "./SizeSelector";
@@ -15,6 +17,9 @@ import SoldOutBadge from "@/components/shared/SoldOutBadge";
 import DesktopRelatedProducts from "./DesktopRelatedProducts";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { priceLabel } from "@/lib/price";
+
+// `loading` gives the panel its own boundary: without it the whole page hides while the panel loads.
+const DesktopSizeCheck = dynamic(() => import("@/components/size-check/DesktopSizeCheck"), { loading: () => null });
 
 type Props = {
   product: Product;
@@ -48,6 +53,9 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
     scrollToTop();
   };
 
+  const guide = usableGuide(product.sizeGuide);
+  const [sizeCheck, setSizeCheck] = useState<"unused" | "open" | "closed">("unused");
+
   const cartImage = product.colorImages?.[selectedColor]?.[0] ?? product.images[0];
 
   const toggle = (id: string) => {
@@ -80,7 +88,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
               <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onChange={chooseColor} />
             </div>
             <div className="mb-10">
-              <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} />
+              <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} onSizeCheck={guide ? () => setSizeCheck("open") : undefined} />
             </div>
             <AddToCartButton
               productId={product.id}
@@ -140,6 +148,17 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
         </div>
       </div>
       <DesktopRelatedProducts relatedProducts={relatedProducts} />
+      {guide && sizeCheck !== "unused" && (
+        <DesktopSizeCheck
+          open={sizeCheck === "open"}
+          onClose={() => setSizeCheck("closed")}
+          guide={guide}
+          selectedSize={selectedSize}
+          inStock={inStock}
+          color={product.soldOut ? "" : selectedColor}
+          onChoose={setChosenSize}
+        />
+      )}
     </main>
   );
 }

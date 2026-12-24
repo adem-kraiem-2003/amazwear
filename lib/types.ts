@@ -9,6 +9,14 @@ export type Variant = {
   size: string;
 };
 
+export type SizeGuide = {
+  garment: string;
+  tolerance: number | null;
+  chestRoom: { min: number; max: number } | null;
+  measures: string[];
+  sizes: { size: string; values: Record<string, number> }[];
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -28,6 +36,7 @@ export type Product = {
   availableSizes?: Record<string, string[]>;
   colorImages?: Record<string, string[]>;
   relatedIds?: string[];
+  sizeGuide?: SizeGuide | null;
 };
 
 export type Category = {
