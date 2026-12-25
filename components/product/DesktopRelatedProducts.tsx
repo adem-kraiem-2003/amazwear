@@ -3,7 +3,8 @@ import type { Product } from "@/lib/types";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import ProductImage from "@/components/shared/ProductImage";
 import { priceLabel } from "@/lib/price";
-import SoldOutBadge from "@/components/shared/SoldOutBadge";
+import OldPrice from "@/components/shared/OldPrice";
+import ProductBadge from "@/components/shared/ProductBadge";
 
 type Props = {
   relatedProducts: Product[];
@@ -31,8 +32,11 @@ export default function DesktopRelatedProducts({ relatedProducts }: Props) {
               </span>
             </div>
             <h3 className="font-body-md text-body-md text-primary">{p.name}</h3>
-            <p className="font-body-md text-body-md text-secondary mt-1">{priceLabel(p.price, p.currency)}</p>
-            {p.soldOut && <SoldOutBadge className="inline-block mt-2" />}
+            <p className="flex items-baseline gap-2 font-body-md text-body-md text-secondary mt-1">
+              {priceLabel(p.price, p.currency)}
+              <OldPrice price={p.price} originalPrice={p.originalPrice} currency={p.currency} />
+            </p>
+            <ProductBadge soldOut={p.soldOut} isNew={p.isNew} className="inline-block mt-2" />
           </Link>
         ))}
       </div>

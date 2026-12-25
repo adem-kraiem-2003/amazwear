@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
@@ -8,18 +8,33 @@ import { useCartStore, type CartItem } from "@/stores/cart-store";
 import { ApiError, createOrder } from "@/lib/api";
 import { buildOrderPayload, cartTotal, missingVariantItems, orderFailureMessage } from "@/lib/order";
 import { forgetOrderKey, orderKeyFor } from "@/lib/order-key";
+import { formatPrice } from "@/lib/price";
 import { useOrderStore } from "@/stores/order-store";
 import { GOVERNORATES } from "@/lib/governorates";
-import { normalizeTunisianPhone } from "@/lib/phone";
+import { normalizeTunisianPhone, typedPhone } from "@/lib/phone";
 import { SHIPPING_FIELDS, validateShipping, type ShippingErrors, type ShippingField } from "@/lib/shipping";
 import CheckoutField from "./CheckoutField";
 
 const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
 
-export default function CheckoutForm() {
+export type DirectOrder = {
+  line: CartItem;
+  blockedLabel?: string;
+  // The page puts the order button where its main action sits, away from the fields.
+  placeSubmit: (submit: ReactNode) => ReactNode;
+  belowFields?: (submit: ReactNode) => ReactNode;
+};
+
+type Props = {
+  // Set on a product page: this line is ordered on its own and the bag is left as it is.
+  direct?: DirectOrder;
+};
+
+export default function CheckoutForm({ direct }: Props) {
   const router = useRouter();
   const cartItems = useCartStore((s) => s.cartItems);
   const removeItem = useCartStore((s) => s.removeItem);
+  const lines = direct ? [direct.line] : cartItems;
   const setLastOrder = useOrderStore((s) => s.setLastOrder);
 
   const [formData, setFormData] = useState({
@@ -34,6 +49,7 @@ export default function CheckoutForm() {
   const [apiError, setApiError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [placedItems, setPlacedItems] = useState<CartItem[]>([]);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   // The mobile and desktop trees each render this form, so field ids must differ between them.
   const formId = useId();
 
@@ -48,8 +64,13 @@ export default function CheckoutForm() {
     };
   }, [placedItems, removeItem]);
 
+  // On a product page the button that failed can be far from this message.
+  useEffect(() => {
+    if (apiError) errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [apiError]);
+
   const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: field === "phone" ? typedPhone(value, prev.phone) : value }));
     if (field in errors) setErrors((prev) => ({ ...prev, [field]: undefined }));
     if (apiError) setApiError(null);
   };
@@ -62,7 +83,7 @@ export default function CheckoutForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (processing) return;
+    if (processing || direct?.blockedLabel) return;
 
     const found = validateShipping(formData);
     setErrors(found);
@@ -72,12 +93,12 @@ export default function CheckoutForm() {
       focusField(e.currentTarget, firstInvalid ?? "phone");
       return;
     }
-    if (cartItems.length === 0) {
+    if (lines.length === 0) {
       setApiError("Your cart is empty.");
       return;
     }
 
-    const unorderable = missingVariantItems(cartItems);
+    const unorderable = missingVariantItems(lines);
     if (unorderable.length > 0) {
       const names = unorderable.map((item) => item.name).join(", ");
       setApiError(`Some items can't be ordered because no colour or size is set: ${names}. Remove them from your bag to continue.`);
@@ -87,13 +108,13 @@ export default function CheckoutForm() {
     setProcessing(true);
     setApiError(null);
 
-    const order = buildOrderPayload({ ...formData, phone }, cartItems);
+    const order = buildOrderPayload({ ...formData, phone }, lines);
     const result = await createOrder({ ...order, orderKey: orderKeyFor(order) });
 
     if (result.success && result.orderId !== undefined) {
       forgetOrderKey();
-      setLastOrder({ orderId: result.orderId, items: cartItems, total: result.total ?? cartTotal(cartItems), phone });
-      setPlacedItems(cartItems);
+      setLastOrder({ orderId: result.orderId, items: lines, total: result.total ?? cartTotal(lines), phone });
+      if (!direct) setPlacedItems(lines);
       router.push("/order-confirmed");
       return;
     }
@@ -127,83 +148,104 @@ export default function CheckoutForm() {
     error: field === "note" ? undefined : errors[field],
   });
 
+  const submit = (
+    <button
+      type="submit"
+      disabled={processing || Boolean(direct?.blockedLabel)}
+      className={`w-full h-12 flex items-center justify-center overflow-hidden transition-[background-color,transform] duration-200 active:scale-[0.98] ${
+        direct ? "rounded-DEFAULT font-label-sm text-label-sm uppercase tracking-widest" : "rounded font-body-md text-body-md font-medium"
+      } ${
+        processing
+          ? "processing-bg text-on-primary"
+          : "bg-primary text-on-primary disabled:bg-surface-container disabled:text-secondary disabled:cursor-not-allowed disabled:active:scale-100"
+      }`}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {processing ? (
+          <motion.span
+            key="processing"
+            className="flex items-center gap-2"
+            initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
+            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+            exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
+            transition={{ duration: 0.2, ease: EASE }}
+          >
+            Processing
+            <PhosphorIcon icon="progress_activity" className="animate-spin" size={16} />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="submit"
+            initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
+            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+            exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
+            transition={{ duration: 0.2, ease: EASE }}
+          >
+            {direct ? direct.blockedLabel ?? "Order now" : "Complete Order"}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </button>
+  );
+
   return (
-    <form className="space-y-8" onSubmit={handleSubmit} noValidate>
-      <section className="space-y-6">
-        <h2 className="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-4">Shipping Details</h2>
-        <CheckoutField {...fieldProps("fullName", "Full name")}>
-          <input {...controlProps("fullName")} className={inputClass("fullName")} autoComplete="name" maxLength={100} aria-required />
-        </CheckoutField>
-        <CheckoutField {...fieldProps("phone", "Phone number")}>
-          <input
-            {...controlProps("phone")} className={inputClass("phone")}
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="98 123 456"
-            maxLength={30}
-            aria-required
-          />
-        </CheckoutField>
-        <div className="grid grid-cols-2 gap-4 items-start">
-          <CheckoutField {...fieldProps("governorate", "Governorate")}>
-            <select {...controlProps("governorate")} className={inputClass("governorate")} autoComplete="address-level1" aria-required>
-              <option value="">Choose</option>
-              {GOVERNORATES.map((name) => (
-                <option key={name} value={name}>{name}</option>
-              ))}
-            </select>
+    <form onSubmit={handleSubmit} noValidate>
+      {direct?.placeSubmit(submit)}
+      <div className="space-y-8">
+        <section className="space-y-6">
+          <h2 className="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-4">{direct ? "Order directly" : "Shipping Details"}</h2>
+          <CheckoutField {...fieldProps("fullName", "Full name")}>
+            <input {...controlProps("fullName")} className={inputClass("fullName")} autoComplete="name" maxLength={100} aria-required />
           </CheckoutField>
-          <CheckoutField {...fieldProps("city", "City")}>
-            <input {...controlProps("city")} className={inputClass("city")} autoComplete="address-level2" maxLength={60} aria-required />
+          <CheckoutField {...fieldProps("phone", "Phone number")}>
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pointer-events-none font-body-md text-body-md text-secondary">+216</span>
+              <input
+                {...controlProps("phone")} className={`${inputClass("phone")} with-prefix`}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                placeholder="98123456"
+                aria-required
+              />
+            </div>
           </CheckoutField>
-        </div>
-        <CheckoutField {...fieldProps("address", "Street address")}>
-          <input {...controlProps("address")} className={inputClass("address")} autoComplete="street-address" maxLength={255} aria-required />
-        </CheckoutField>
-        <CheckoutField {...fieldProps("note", "Delivery note (optional)")}>
-          <input {...controlProps("note")} className={inputClass("note")} />
-        </CheckoutField>
-      </section>
-      {apiError && (
-        <p role="alert" className="text-error font-body-md text-body-md text-sm">{apiError}</p>
-      )}
-      <p className="font-label-sm text-label-sm text-secondary text-center">
-        We&apos;ll call you to confirm your order. You pay on delivery.
-      </p>
-      <button
-        type="submit"
-        disabled={processing}
-        className={`w-full h-12 rounded font-body-md text-body-md font-medium flex items-center justify-center overflow-hidden transition-[background-color,transform] duration-200 active:scale-[0.98] ${
-          processing ? "processing-bg text-on-primary" : "bg-primary text-on-primary"
-        }`}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          {processing ? (
-            <motion.span
-              key="processing"
-              className="flex items-center gap-2"
-              initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
-              animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-              exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
-              transition={{ duration: 0.2, ease: EASE }}
-            >
-              Processing
-              <PhosphorIcon icon="progress_activity" className="animate-spin" size={16} />
-            </motion.span>
-          ) : (
-            <motion.span
-              key="submit"
-              initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
-              animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-              exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
-              transition={{ duration: 0.2, ease: EASE }}
-            >
-              Complete Order
-            </motion.span>
+          <div className="grid grid-cols-2 gap-4 items-start">
+            <CheckoutField {...fieldProps("governorate", "Governorate")}>
+              <select {...controlProps("governorate")} className={inputClass("governorate")} autoComplete="address-level1" aria-required>
+                <option value="">Choose</option>
+                {GOVERNORATES.map((name) => (
+                  <option key={name} value={name}>{name}</option>
+                ))}
+              </select>
+            </CheckoutField>
+            <CheckoutField {...fieldProps("city", "City")}>
+              <input {...controlProps("city")} className={inputClass("city")} autoComplete="address-level2" maxLength={60} aria-required />
+            </CheckoutField>
+          </div>
+          <CheckoutField {...fieldProps("address", "Street address")}>
+            <input {...controlProps("address")} className={inputClass("address")} autoComplete="street-address" maxLength={255} aria-required />
+          </CheckoutField>
+          {!direct && (
+            <CheckoutField {...fieldProps("note", "Delivery note (optional)")}>
+              <input {...controlProps("note")} className={inputClass("note")} />
+            </CheckoutField>
           )}
-        </AnimatePresence>
-      </button>
+        </section>
+        {apiError && (
+          <p ref={errorRef} role="alert" className="scroll-mt-32 scroll-mb-28 text-error font-body-md text-body-md text-sm">{apiError}</p>
+        )}
+        {direct && (
+          <p className="flex justify-between gap-4 font-body-md text-body-md text-primary">
+            <span>{[direct.line.color, direct.line.size && `size ${direct.line.size}`].filter(Boolean).join(", ")}</span>
+            <span>{formatPrice(direct.line.price)}</span>
+          </p>
+        )}
+        <p className="font-label-sm text-label-sm text-secondary text-center">
+          We&apos;ll call you to confirm your order. You pay on delivery.
+        </p>
+        {direct ? direct.belowFields?.(submit) : submit}
+      </div>
       <style jsx>{`
         .input-underline {
           border: none;
@@ -211,6 +253,9 @@ export default function CheckoutForm() {
           background-color: transparent;
           padding: 12px 0;
           transition: border-color 0.2s ease;
+        }
+        .input-underline.with-prefix {
+          padding-left: 3rem;
         }
         .input-underline:focus {
           outline: none;
@@ -232,7 +277,8 @@ export default function CheckoutForm() {
           0% { background-position: -1000px 0; }
           100% { background-position: 1000px 0; }
         }
-        .processing-bg {
+        /* Global: the button is built outside the tree that styled-jsx scopes. */
+        :global(.processing-bg) {
           animation: shimmer 2s infinite linear;
           background: linear-gradient(to right, #000 4%, #333 25%, #000 36%);
           background-size: 1000px 100%;

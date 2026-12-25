@@ -1,9 +1,10 @@
 import Link from "next/link";
 import ProductImage from "@/components/shared/ProductImage";
-import SoldOutBadge from "@/components/shared/SoldOutBadge";
+import ProductBadge from "@/components/shared/ProductBadge";
 import type { Product } from "@/lib/types";
 import "@/styles/mobile.css";
 import { priceLabel } from "@/lib/price";
+import OldPrice from "@/components/shared/OldPrice";
 
 type Props = {
   relatedProducts: Product[];
@@ -23,8 +24,11 @@ export default function RelatedProducts({ relatedProducts }: Props) {
             </div>
             <div className="flex flex-col">
               <span className="font-body-md text-body-md text-primary truncate">{p.name}</span>
-              <span className="font-body-md text-body-md text-secondary">{priceLabel(p.price, p.currency)}</span>
-              {p.soldOut && <SoldOutBadge className="mt-1" />}
+              <span className="flex items-baseline gap-2 font-body-md text-body-md text-secondary">
+                {priceLabel(p.price, p.currency)}
+                <OldPrice price={p.price} originalPrice={p.originalPrice} currency={p.currency} />
+              </span>
+              <ProductBadge soldOut={p.soldOut} isNew={p.isNew} className="mt-1" />
             </div>
           </Link>
         ))}

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import CardCarousel from "@/components/catalogue/CardCarousel";
 import QuickAddButton from "@/components/catalogue/QuickAddButton";
-import SoldOutBadge from "@/components/shared/SoldOutBadge";
+import ProductBadge from "@/components/shared/ProductBadge";
 import type { Product } from "@/lib/types";
 import { cardImages } from "@/lib/card-images";
-import { formatPrice, priceLabel } from "@/lib/price";
+import { priceLabel } from "@/lib/price";
+import OldPrice from "@/components/shared/OldPrice";
 
 type Props = {
   product: Product;
@@ -26,13 +27,7 @@ export default function ProductCard({ product, isPriority = false }: Props) {
         isLinkHidden
         isPriority={isPriority}
       >
-        {product.soldOut ? (
-          <SoldOutBadge className="absolute top-3 left-3 z-10 pointer-events-none" />
-        ) : product.isNew ? (
-          <span className="absolute top-3 left-3 z-10 bg-primary text-on-primary font-label-sm text-label-sm px-2 py-0.5 pointer-events-none">
-            NEW
-          </span>
-        ) : null}
+        <ProductBadge soldOut={product.soldOut} isNew={product.isNew} className="absolute top-3 left-3 z-10 pointer-events-none" />
         <QuickAddButton
           product={product}
           iconSize={22}
@@ -47,11 +42,7 @@ export default function ProductCard({ product, isPriority = false }: Props) {
           <span className="text-primary">
             {priceLabel(product.price, product.currency)}
           </span>
-          {product.originalPrice != null && (
-            <span className="text-secondary line-through text-sm">
-              {formatPrice(product.originalPrice, product.currency)}
-            </span>
-          )}
+          <OldPrice price={product.price} originalPrice={product.originalPrice} currency={product.currency} />
         </div>
         {product.colors.length > 0 && (
           <div className="flex gap-1.5 mt-0.5">

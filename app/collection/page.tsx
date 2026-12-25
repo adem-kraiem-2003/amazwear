@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import MobileHeader from "@/components/layout/MobileHeader";
-import DesktopHeader from "@/components/layout/DesktopHeader";
 import DesktopFooter from "@/components/layout/DesktopFooter";
 import MobileCatalogue from "@/components/catalogue/MobileCatalogue";
 import DesktopCatalogue from "@/components/catalogue/DesktopCatalogue";
@@ -29,7 +28,6 @@ export default async function CollectionPage() {
         </div>
       </div>
       <div className="hidden lg:block">
-        <DesktopHeader />
         <DesktopCatalogue products={products} categories={categories} />
         <DesktopFooter />
       </div>

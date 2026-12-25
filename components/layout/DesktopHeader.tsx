@@ -2,11 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import CartButton from "./CartButton";
 import { COLLECTION_PATH } from "@/lib/routes";
 import RyvoLogo from "@/components/shared/RyvoLogo";
 
-export default function DesktopHeader() {
+type Props = {
+  search?: {
+    value: string;
+    onChange: (value: string) => void;
+  };
+};
+
+export default function DesktopHeader({ search }: Props) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -23,7 +31,23 @@ export default function DesktopHeader() {
       }`}
     >
       <div className="flex justify-between items-center w-full px-margin-desktop py-6 max-w-[1440px] mx-auto">
-        <div className="flex-1" />
+        <div className="flex-1 flex items-center">
+          {search && (
+            <form role="search" onSubmit={(e) => e.preventDefault()} className="w-full max-w-64">
+              <label className="flex items-center pb-1 border-b border-transparent focus-within:border-primary transition-colors duration-200 cursor-text">
+                <PhosphorIcon icon="search" className="text-secondary mr-2 flex-shrink-0" />
+                <input
+                  type="search"
+                  value={search.value}
+                  onChange={(e) => search.onChange(e.target.value)}
+                  aria-label="Search collection"
+                  placeholder="Search"
+                  className="bg-transparent border-none outline-none text-body-md font-body-md w-full placeholder-secondary focus:ring-0"
+                />
+              </label>
+            </form>
+          )}
+        </div>
         <div className="flex-1 flex justify-center">
           <Link href={COLLECTION_PATH} className="flex items-center text-primary">
             <RyvoLogo className="h-16 w-auto" title="RYVO" />

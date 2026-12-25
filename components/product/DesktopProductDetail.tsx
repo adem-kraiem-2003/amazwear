@@ -13,10 +13,12 @@ import ColorSelector from "./ColorSelector";
 import SizeSelector from "./SizeSelector";
 import ShareButton from "./ShareButton";
 import AddToCartButton from "./AddToCartButton";
-import SoldOutBadge from "@/components/shared/SoldOutBadge";
+import QuickOrder from "./QuickOrder";
+import ProductBadge from "@/components/shared/ProductBadge";
 import DesktopRelatedProducts from "./DesktopRelatedProducts";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { priceLabel } from "@/lib/price";
+import OldPrice from "@/components/shared/OldPrice";
 
 // `loading` gives the panel its own boundary: without it the whole page hides while the panel loads.
 const DesktopSizeCheck = dynamic(() => import("@/components/size-check/DesktopSizeCheck"), { loading: () => null });
@@ -57,6 +59,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
   const [sizeCheck, setSizeCheck] = useState<"unused" | "open" | "closed">("unused");
 
   const cartImage = product.colorImages?.[selectedColor]?.[0] ?? product.images[0];
+  const choiceSoldOut = product.soldOut || (Boolean(selectedColor) && inStock.length === 0);
 
   const toggle = (id: string) => {
     setExpanded((prev) =>
@@ -70,6 +73,20 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
     return "";
   };
 
+  const addToCart = (
+    <AddToCartButton
+      productId={product.id}
+      productName={product.name}
+      productPrice={product.price}
+      productImage={cartImage}
+      selectedColor={selectedColor}
+      selectedColorHex={product.colors.find((c) => c.name === selectedColor)?.hex}
+      selectedSize={selectedSize}
+      soldOut={choiceSoldOut}
+      outline={!product.soldOut}
+    />
+  );
+
   return (
     <main className="flex-grow w-full max-w-[1280px] mx-auto px-margin-desktop py-12">
       <div className="grid grid-cols-12 gap-gutter">
@@ -81,8 +98,11 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
                 <h1 className="font-headline-md text-headline-md text-primary">{product.name}</h1>
                 <ShareButton name={product.name} />
               </div>
-              <p className="font-body-lg text-body-lg text-secondary">{priceLabel(product.price, product.currency)}</p>
-              {product.soldOut && <SoldOutBadge className="inline-block mt-3" />}
+              <p className="flex items-baseline gap-2 font-body-lg text-body-lg text-secondary">
+                {priceLabel(product.price, product.currency)}
+                <OldPrice price={product.price} originalPrice={product.originalPrice} currency={product.currency} />
+              </p>
+              <ProductBadge soldOut={product.soldOut} isNew={product.isNew} className="inline-block mt-3" />
             </div>
             <div className="mb-8">
               <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onChange={chooseColor} />
@@ -90,16 +110,19 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
             <div className="mb-10">
               <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} onSizeCheck={guide ? () => setSizeCheck("open") : undefined} />
             </div>
-            <AddToCartButton
-              productId={product.id}
-              productName={product.name}
-              productPrice={product.price}
-              productImage={cartImage}
-              selectedColor={selectedColor}
-              selectedColorHex={product.colors.find((c) => c.name === selectedColor)?.hex}
-              selectedSize={selectedSize}
-              soldOut={product.soldOut || (Boolean(selectedColor) && inStock.length === 0)}
-            />
+            {product.soldOut ? (
+              addToCart
+            ) : (
+              <QuickOrder
+                product={product}
+                color={selectedColor}
+                size={selectedSize}
+                image={cartImage}
+                soldOut={choiceSoldOut}
+                placeSubmit={(submit) => <div className="mb-8 pb-8 border-b border-outline-variant">{submit}</div>}
+                belowFields={(submit) => <div className="space-y-3">{submit}{addToCart}</div>}
+              />
+            )}
 
             <div className="mt-8">
               {accordionSections.map((section, idx) => {

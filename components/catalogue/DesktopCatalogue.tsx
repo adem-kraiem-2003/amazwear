@@ -8,9 +8,12 @@ import FilterSidebar, { FilterState, DEFAULT_FILTERS } from "./FilterSidebar";
 import Pagination from "./Pagination";
 import CardCarousel from "./CardCarousel";
 import QuickAddButton from "./QuickAddButton";
-import SoldOutBadge from "@/components/shared/SoldOutBadge";
+import ProductBadge from "@/components/shared/ProductBadge";
 import { cardImages } from "@/lib/card-images";
-import { formatPrice, priceLabel } from "@/lib/price";
+import { priceLabel } from "@/lib/price";
+import OldPrice from "@/components/shared/OldPrice";
+import DesktopHeader from "@/components/layout/DesktopHeader";
+import { searchProducts } from "@/lib/search";
 
 const containerVariants = {
   hidden: {},
@@ -45,13 +48,7 @@ function DesktopProductGrid({ products }: { products: Product[] }) {
             imageClassName="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-hover:scale-105"
             isPriority={idx === 0}
           >
-            {p.soldOut ? (
-              <SoldOutBadge className="absolute top-3 left-3 z-10 pointer-events-none" />
-            ) : p.isNew ? (
-              <span className="absolute top-3 left-3 z-10 bg-primary text-on-primary font-label-sm text-label-sm px-2 py-0.5">
-                NEW
-              </span>
-            ) : null}
+            <ProductBadge soldOut={p.soldOut} isNew={p.isNew} className="absolute top-3 left-3 z-10 pointer-events-none" />
             <div className="absolute inset-0 bg-black/10 opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             <div className="absolute bottom-4 left-0 right-0 px-4 flex items-center justify-between opacity-0 [@media(hover:hover)]:group-hover:opacity-100 pointer-events-none [@media(hover:hover)]:group-hover:pointer-events-auto transition-[opacity,transform] duration-300 translate-y-1 [@media(hover:hover)]:group-hover:translate-y-0">
               <Link
@@ -74,11 +71,7 @@ function DesktopProductGrid({ products }: { products: Product[] }) {
             </h3>
             <div className="flex items-center gap-2 font-body-md text-body-md">
               <span className="text-primary">{priceLabel(p.price, p.currency)}</span>
-              {p.originalPrice != null && (
-                <span className="text-secondary line-through text-sm">
-                  {formatPrice(p.originalPrice, p.currency)}
-                </span>
-              )}
+              <OldPrice price={p.price} originalPrice={p.originalPrice} currency={p.currency} />
             </div>
             {p.colors.length > 0 && (
               <div className="flex gap-1.5 mt-1">
@@ -108,6 +101,7 @@ const ITEMS_PER_PAGE = 12;
 
 export default function DesktopCatalogue({ products, categories }: Props) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+  const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
 
   const availableSizes = useMemo(() => {
@@ -131,7 +125,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
   }, [products]);
 
   const filtered = useMemo(() => {
-    let result = [...products];
+    let result = searchProducts(products, query);
 
     if (filters.category) {
       result = result.filter((p) => p.category === filters.category);
@@ -157,7 +151,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
       default:
         return result;
     }
-  }, [products, filters]);
+  }, [products, filters, query]);
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
   const start = (page - 1) * ITEMS_PER_PAGE;
@@ -168,7 +162,15 @@ export default function DesktopCatalogue({ products, categories }: Props) {
     setPage(1);
   };
 
+  const handleSearch = (next: string) => {
+    setQuery(next);
+    setPage(1);
+  };
+  const searched = query.trim();
+
   return (
+    <>
+    <DesktopHeader search={{ value: query, onChange: handleSearch }} />
     <main className="flex-grow w-full max-w-[1280px] mx-auto px-margin-desktop py-12">
       <h1 className="font-display-lg text-display-lg mb-10">Ready to Wear</h1>
       <div className="flex gap-12 items-start">
@@ -187,14 +189,17 @@ export default function DesktopCatalogue({ products, categories }: Props) {
           {visible.length === 0 && (
             <div className="py-24 text-center">
               <p className="font-body-md text-body-md text-secondary">
-                No products match your filters.
+                {searched ? `No products match “${searched}”.` : "No products match your filters."}
               </p>
               <button
                 type="button"
-                onClick={() => handleFiltersChange(DEFAULT_FILTERS)}
+                onClick={() => {
+                  handleSearch("");
+                  handleFiltersChange(DEFAULT_FILTERS);
+                }}
                 className="mt-4 font-label-sm text-label-sm text-primary underline underline-offset-2 hover:text-secondary transition-colors"
               >
-                Clear filters
+                {searched ? "Show all products" : "Clear filters"}
               </button>
             </div>
           )}
@@ -205,5 +210,6 @@ export default function DesktopCatalogue({ products, categories }: Props) {
         </div>
       </div>
     </main>
+    </>
   );
 }

@@ -32,3 +32,10 @@ export function soldOutColors(product: Product): string[] {
   if (product.soldOut) return [];
   return product.colors.map((color) => color.name).filter((name) => sizesInStock(product, name).length === 0);
 }
+
+export function blockedLabel(soldOut: boolean, color: string, size: string): string | undefined {
+  if (soldOut) return "Sold out";
+  if (!color) return "Unavailable";
+  if (!size) return "Choose a size";
+  return undefined;
+}

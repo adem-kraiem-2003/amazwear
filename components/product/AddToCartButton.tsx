@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCartStore } from "@/stores/cart-store";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import { blockedLabel } from "@/lib/stock";
 
 type Props = {
   productId?: string;
@@ -14,6 +15,7 @@ type Props = {
   selectedColorHex?: string;
   selectedSize?: string;
   soldOut?: boolean;
+  outline?: boolean;
 };
 
 export default function AddToCartButton({
@@ -25,12 +27,13 @@ export default function AddToCartButton({
   selectedColorHex,
   selectedSize,
   soldOut,
+  outline,
 }: Props) {
   const [added, setAdded] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
   const setCartOpen = useCartStore((s) => s.setCartOpen);
-  const unavailable = soldOut || !selectedColor || !selectedSize;
-  const idleLabel = soldOut ? "Sold out" : !selectedColor ? "Unavailable" : !selectedSize ? "Choose a size" : "Add to Cart";
+  const blocked = blockedLabel(Boolean(soldOut), selectedColor ?? "", selectedSize ?? "");
+  const idleLabel = blocked ?? "Add to Cart";
 
   const handleClick = () => {
     if (productId && productName) {
@@ -53,9 +56,13 @@ export default function AddToCartButton({
     <button
       type="button"
       onClick={handleClick}
-      disabled={unavailable}
+      disabled={Boolean(blocked)}
       className={`w-full h-12 rounded-DEFAULT font-label-sm text-label-sm uppercase tracking-widest flex items-center justify-center gap-2 transition-[background-color,transform] duration-200 active:scale-[0.97] overflow-hidden relative disabled:bg-surface-container disabled:text-secondary disabled:cursor-not-allowed disabled:active:scale-100 ${
-        added ? "bg-tertiary-container text-on-tertiary" : "bg-primary text-on-primary"
+        added
+          ? "bg-tertiary-container text-on-tertiary"
+          : outline
+            ? "border border-primary text-primary disabled:border-transparent"
+            : "bg-primary text-on-primary"
       }`}
     >
       <AnimatePresence mode="wait" initial={false}>

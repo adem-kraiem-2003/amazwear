@@ -4,21 +4,24 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import ShareButton from "./ShareButton";
-import SoldOutBadge from "@/components/shared/SoldOutBadge";
+import ProductBadge from "@/components/shared/ProductBadge";
 import { priceLabel } from "@/lib/price";
+import OldPrice from "@/components/shared/OldPrice";
 
 type Props = {
   name: string;
   price: number;
+  originalPrice: number | null;
   currency: string;
   description?: string;
   details?: string[];
   soldOut?: boolean;
+  isNew?: boolean;
 };
 
 const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
 
-export default function ProductInfo({ name, price, currency, description, details, soldOut }: Props) {
+export default function ProductInfo({ name, price, originalPrice, currency, description, details, soldOut, isNew }: Props) {
   const [expanded, setExpanded] = useState<string[]>(["details"]);
 
   const toggle = (id: string) =>
@@ -35,8 +38,11 @@ export default function ProductInfo({ name, price, currency, description, detail
           <h1 className="font-headline-md text-headline-md text-primary">{name}</h1>
           <ShareButton name={name} />
         </div>
-        <p className="font-body-lg text-body-lg text-secondary">{priceLabel(price, currency)}</p>
-        {soldOut && <SoldOutBadge />}
+        <p className="flex items-baseline gap-2 font-body-lg text-body-lg text-secondary">
+          {priceLabel(price, currency)}
+          <OldPrice price={price} originalPrice={originalPrice} currency={currency} />
+        </p>
+        <ProductBadge soldOut={soldOut} isNew={isNew} />
       </div>
 
       <div className="w-full h-px bg-surface-container" />

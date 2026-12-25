@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import type { Product } from "@/lib/types";
-import { colorsInStock, keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
+import { blockedLabel, colorsInStock, keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
 import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
 import { scrollToTop } from "@/lib/scroll";
 import { usableGuide } from "@/lib/size-check";
@@ -13,6 +13,7 @@ import ColorSelector from "./ColorSelector";
 import SizeSelector from "./SizeSelector";
 import AddToCartButton from "./AddToCartButton";
 import ProductInfo from "./ProductInfo";
+import QuickOrder from "./QuickOrder";
 import RelatedProducts from "./RelatedProducts";
 
 // `loading` gives the panel its own boundary: without it the whole page hides while the panel loads.
@@ -22,6 +23,14 @@ type Props = {
   product: Product;
   relatedProducts: Product[];
 };
+
+function BottomBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed bottom-0 left-0 w-full grid grid-flow-col auto-cols-fr gap-3 bg-background/95 backdrop-blur-md border-t border-surface-container p-4 pb-6 z-50">
+      {children}
+    </div>
+  );
+}
 
 export default function MobileProductDetail({ product, relatedProducts }: Props) {
   const [colorState, setColorState] = useState({ productId: product.id, color: openingColor(product) });
@@ -50,6 +59,22 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
   const [sizeCheck, setSizeCheck] = useState<"unused" | "open" | "closed">("unused");
 
   const cartImage = product.colorImages?.[selectedColor]?.[0] ?? product.images[0];
+  const choiceSoldOut = product.soldOut || (Boolean(selectedColor) && inStock.length === 0);
+
+  const blocked = blockedLabel(choiceSoldOut, selectedColor, selectedSize);
+  const addToCart = (
+    <AddToCartButton
+      productId={product.id}
+      productName={product.name}
+      productPrice={product.price}
+      productImage={cartImage}
+      selectedColor={selectedColor}
+      selectedColorHex={product.colors.find((c) => c.name === selectedColor)?.hex}
+      selectedSize={selectedSize}
+      soldOut={choiceSoldOut}
+      outline={!product.soldOut}
+    />
+  );
 
   return (
     <main className="flex-grow pt-16 pb-24">
@@ -65,28 +90,36 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
       <ProductInfo
         name={product.name}
         price={product.price}
+        originalPrice={product.originalPrice}
         currency={product.currency}
         description={product.description ?? ""}
         details={product.details ?? []}
         soldOut={product.soldOut}
+        isNew={product.isNew}
       />
       <section className="px-margin-mobile py-6 flex flex-col gap-6">
         <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onChange={chooseColor} />
         <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} onSizeCheck={guide ? () => setSizeCheck("open") : undefined} />
       </section>
+      {!product.soldOut && (
+        <section className="px-margin-mobile py-6 border-t border-surface-container">
+          <QuickOrder
+            product={product}
+            color={selectedColor}
+            size={selectedSize}
+            image={cartImage}
+            soldOut={choiceSoldOut}
+            placeSubmit={(submit) => (
+              <BottomBar>
+                {!blocked && addToCart}
+                {submit}
+              </BottomBar>
+            )}
+          />
+        </section>
+      )}
       <RelatedProducts relatedProducts={relatedProducts} />
-      <div className="fixed bottom-0 left-0 w-full bg-background/95 backdrop-blur-md border-t border-surface-container p-4 pb-6 z-50">
-        <AddToCartButton
-          productId={product.id}
-          productName={product.name}
-          productPrice={product.price}
-          productImage={cartImage}
-          selectedColor={selectedColor}
-          selectedColorHex={product.colors.find((c) => c.name === selectedColor)?.hex}
-          selectedSize={selectedSize}
-          soldOut={product.soldOut || (Boolean(selectedColor) && inStock.length === 0)}
-        />
-      </div>
+      {product.soldOut && <BottomBar>{addToCart}</BottomBar>}
       {guide && sizeCheck !== "unused" && (
         <MobileSizeCheck
           open={sizeCheck === "open"}
