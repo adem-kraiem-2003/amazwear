@@ -58,7 +58,7 @@ DesktopHeader, DesktopCheckout, DesktopCatalogue, MobileCatalogue, DesktopProduc
 - Responsive via `block lg:hidden` / `hidden lg:block`
 - Original HTML preserved in `mobile/` and `desktop/` (reference only, not in build)
 
-## ECC Plugin (`.agents/`)
+## ECC Plugin (`.agents/`, local only, not tracked)
 V2.0.0-rc.1 — 63 agents, 249 skills, 79 commands. Relevant skills: `web-design-guidelines`, `ui-styling`, `code-tour`, `security-review`.
 
 <!-- BEGIN:nextjs-agent-rules -->

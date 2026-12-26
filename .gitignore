@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 # any copy of the build cache: Tailwind scans what git does not ignore
 .next*/
+
+# local agent tooling, not part of the shop
+/.agents/
