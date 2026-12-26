@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { useCartStore, type CartItem } from "@/stores/cart-store";
 import { ApiError, createOrder } from "@/lib/api";
-import { buildOrderPayload, cartTotal, missingVariantItems, orderFailureMessage } from "@/lib/order";
+import { buildOrderPayload, cartTotal, missingVariantItems, orderFailureMessage, tooManyItemsMessage } from "@/lib/order";
 import { forgetOrderKey, orderKeyFor } from "@/lib/order-key";
 import { formatPrice } from "@/lib/price";
 import { useOrderStore } from "@/stores/order-store";
@@ -102,6 +102,12 @@ export default function CheckoutForm({ direct }: Props) {
     if (unorderable.length > 0) {
       const names = unorderable.map((item) => item.name).join(", ");
       setApiError(`Some items can't be ordered because no colour or size is set: ${names}. Remove them from your bag to continue.`);
+      return;
+    }
+
+    const tooMany = tooManyItemsMessage(lines);
+    if (tooMany) {
+      setApiError(tooMany);
       return;
     }
 
@@ -228,7 +234,7 @@ export default function CheckoutForm({ direct }: Props) {
           </CheckoutField>
           {!direct && (
             <CheckoutField {...fieldProps("note", "Delivery note (optional)")}>
-              <input {...controlProps("note")} className={inputClass("note")} />
+              <input {...controlProps("note")} className={inputClass("note")} maxLength={500} />
             </CheckoutField>
           )}
         </section>

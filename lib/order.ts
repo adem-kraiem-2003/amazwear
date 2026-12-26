@@ -1,8 +1,19 @@
+import { cartUnits } from "./cart";
 import { formatPhone } from "./phone";
 import type { CartItem } from "../stores/cart-store";
 import type { OrderPayload } from "./types";
 
 export type ShippingForm = Omit<OrderPayload, "cartItems" | "orderKey">;
+
+// The order API refuses more: see MAX_UNITS_PER_ORDER in django_ecomerce/api/serializers/commande.py.
+export const MAX_ITEMS_PER_ORDER = 10;
+
+export function tooManyItemsMessage(items: ReadonlyArray<Pick<CartItem, "quantity">>): string | null {
+  const excess = cartUnits(items) - MAX_ITEMS_PER_ORDER;
+  return excess > 0
+    ? `An order is limited to ${MAX_ITEMS_PER_ORDER} items. Remove ${excess} from your bag to continue.`
+    : null;
+}
 
 export function cartTotal(items: ReadonlyArray<Pick<CartItem, "price" | "quantity">>): number {
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
