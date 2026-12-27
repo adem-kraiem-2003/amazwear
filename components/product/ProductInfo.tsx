@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as m from "framer-motion/m";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import ShareButton from "./ShareButton";
 import ProductBadge from "@/components/shared/ProductBadge";
@@ -57,17 +58,17 @@ export default function ProductInfo({ name, price, originalPrice, currency, desc
             <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">
               Details
             </span>
-            <motion.span
+            <m.span
               animate={{ rotate: expanded.includes("details") ? 45 : 0 }}
               transition={{ duration: 0.2, ease: EASE }}
               className="text-secondary"
             >
               <PhosphorIcon icon="add" size={20} />
-            </motion.span>
+            </m.span>
           </button>
           <AnimatePresence initial={false}>
             {expanded.includes("details") && (
-              <motion.div
+              <m.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
@@ -84,7 +85,7 @@ export default function ProductInfo({ name, price, originalPrice, currency, desc
                     </ul>
                   )}
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -99,17 +100,17 @@ export default function ProductInfo({ name, price, originalPrice, currency, desc
           <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">
             Shipping &amp; Returns
           </span>
-          <motion.span
+          <m.span
             animate={{ rotate: expanded.includes("shipping") ? 45 : 0 }}
             transition={{ duration: 0.2, ease: EASE }}
             className="text-secondary"
           >
             <PhosphorIcon icon="add" size={20} />
-          </motion.span>
+          </m.span>
         </button>
         <AnimatePresence initial={false}>
           {expanded.includes("shipping") && (
-            <motion.div
+            <m.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
@@ -119,7 +120,7 @@ export default function ProductInfo({ name, price, originalPrice, currency, desc
               <p className="px-margin-mobile pb-6 font-body-md text-body-md text-secondary">
                 Payment on delivery. Returns accepted within 30 days — items must be unworn and in original packaging.
               </p>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

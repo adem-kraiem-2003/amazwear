@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as m from "framer-motion/m";
 import type { Product } from "@/lib/types";
 import { colorsInStock, keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
 import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
@@ -140,17 +141,17 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
                       <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">
                         {section.label}
                       </span>
-                      <motion.span
+                      <m.span
                         animate={{ rotate: isOpen ? 45 : 0 }}
                         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
                         className="text-secondary"
                       >
                         <PhosphorIcon icon="add" className="group-hover:text-primary transition-colors duration-150" />
-                      </motion.span>
+                      </m.span>
                     </button>
                     <AnimatePresence initial={false}>
                       {isOpen && (
-                        <motion.div
+                        <m.div
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
@@ -160,7 +161,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
                           <p className="pb-4 text-secondary font-body-md text-body-md">
                             {getContent(section.id)}
                           </p>
-                        </motion.div>
+                        </m.div>
                       )}
                     </AnimatePresence>
                   </div>

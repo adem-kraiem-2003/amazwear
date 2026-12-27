@@ -41,7 +41,7 @@ export default function MobileCatalogue({ products, categories: _categories }: P
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10">
         {visible.map((p, idx) => (
-          <FadeInSection key={p.id} delay={idx * 0.04} once={false}>
+          <FadeInSection key={p.id} delay={idx * 0.04} once={false} isFirstScreen={idx === 0}>
             <ProductCard product={p} isPriority={idx === 0} />
           </FadeInSection>
         ))}

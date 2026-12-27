@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as m from "framer-motion/m";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { useCartStore, type CartItem } from "@/stores/cart-store";
 import { ApiError, createOrder } from "@/lib/api";
@@ -168,7 +169,7 @@ export default function CheckoutForm({ direct }: Props) {
     >
       <AnimatePresence mode="wait" initial={false}>
         {processing ? (
-          <motion.span
+          <m.span
             key="processing"
             className="flex items-center gap-2"
             initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
@@ -178,9 +179,9 @@ export default function CheckoutForm({ direct }: Props) {
           >
             Processing
             <PhosphorIcon icon="progress_activity" className="animate-spin" size={16} />
-          </motion.span>
+          </m.span>
         ) : (
-          <motion.span
+          <m.span
             key="submit"
             initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
             animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
@@ -188,7 +189,7 @@ export default function CheckoutForm({ direct }: Props) {
             transition={{ duration: 0.2, ease: EASE }}
           >
             {direct ? direct.blockedLabel ?? "Order now" : "Complete Order"}
-          </motion.span>
+          </m.span>
         )}
       </AnimatePresence>
     </button>

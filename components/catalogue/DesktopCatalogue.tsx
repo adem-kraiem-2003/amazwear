@@ -2,7 +2,6 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import type { Category, Product } from "@/lib/types";
 import FilterSidebar, { FilterState, DEFAULT_FILTERS } from "./FilterSidebar";
 import Pagination from "./Pagination";
@@ -14,32 +13,20 @@ import { priceLabel } from "@/lib/price";
 import OldPrice from "@/components/shared/OldPrice";
 import DesktopHeader from "@/components/layout/DesktopHeader";
 import { searchProducts } from "@/lib/search";
+import { keepShown, revealStyle } from "@/components/shared/reveal";
 
-const containerVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.055 } },
-};
+// The cards follow one another when the page opens, not after a filter, a sort or a page change.
+const STAGGER = 0.055;
 
-const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as [number, number, number, number];
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE_OUT_EXPO } },
-};
-
-function DesktopProductGrid({ products }: { products: Product[] }) {
+function DesktopProductGrid({ products, isOpening }: { products: Product[]; isOpening: boolean }) {
   return (
-    <motion.section
-      className="grid grid-cols-2 lg:grid-cols-3 gap-x-gutter gap-y-12"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
+    <section className="grid grid-cols-2 lg:grid-cols-3 gap-x-gutter gap-y-12">
       {products.map((p, idx) => (
-        <motion.article
+        <article
           key={p.id}
-          className="group flex flex-col gap-4 motion-reduce:opacity-100! motion-reduce:transform-none!"
-          variants={itemVariants}
+          ref={keepShown}
+          className="reveal group flex flex-col gap-4"
+          style={revealStyle(isOpening ? idx * STAGGER : 0, { shift: 14, duration: 0.45 })}
         >
           <CardCarousel
             images={cardImages(p)}
@@ -66,9 +53,9 @@ function DesktopProductGrid({ products }: { products: Product[] }) {
           </CardCarousel>
 
           <Link href={`/product/${p.id}`} className="flex flex-col gap-1">
-            <h3 className="font-body-md text-body-md text-primary font-medium leading-snug">
+            <h2 className="font-body-md text-body-md text-primary font-medium leading-snug">
               {p.name}
-            </h3>
+            </h2>
             <div className="flex items-center gap-2 font-body-md text-body-md">
               <span className="text-primary">{priceLabel(p.price, p.currency)}</span>
               <OldPrice price={p.price} originalPrice={p.originalPrice} currency={p.currency} />
@@ -86,9 +73,9 @@ function DesktopProductGrid({ products }: { products: Product[] }) {
               </div>
             )}
           </Link>
-        </motion.article>
+        </article>
       ))}
-    </motion.section>
+    </section>
   );
 }
 
@@ -103,6 +90,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [isOpening, setIsOpening] = useState(true);
 
   const availableSizes = useMemo(() => {
     const seen = new Set<string>();
@@ -157,14 +145,19 @@ export default function DesktopCatalogue({ products, categories }: Props) {
   const start = (page - 1) * ITEMS_PER_PAGE;
   const visible = filtered.slice(start, start + ITEMS_PER_PAGE);
 
+  const showPage = (next: number) => {
+    setPage(next);
+    setIsOpening(false);
+  };
+
   const handleFiltersChange = (next: FilterState) => {
     setFilters(next);
-    setPage(1);
+    showPage(1);
   };
 
   const handleSearch = (next: string) => {
     setQuery(next);
-    setPage(1);
+    showPage(1);
   };
   const searched = query.trim();
 
@@ -184,7 +177,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
         />
 
         <div className="flex-1 min-w-0 flex flex-col gap-12">
-          <DesktopProductGrid products={visible} />
+          <DesktopProductGrid products={visible} isOpening={isOpening} />
 
           {visible.length === 0 && (
             <div className="py-24 text-center">
@@ -205,7 +198,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
           )}
 
           {totalPages > 1 && (
-            <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+            <Pagination page={page} totalPages={totalPages} onChange={showPage} />
           )}
         </div>
       </div>

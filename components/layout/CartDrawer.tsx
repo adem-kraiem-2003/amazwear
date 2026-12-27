@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { useCartStore } from "@/stores/cart-store";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { useDialogKeys } from "./useDialogKeys";
@@ -11,6 +10,7 @@ import { COLLECTION_PATH } from "@/lib/routes";
 import { cartTotal } from "@/lib/order";
 import { cartUnits } from "@/lib/cart";
 import { formatPrice } from "@/lib/price";
+import { revealStyle } from "@/components/shared/reveal";
 
 function useAnimatedOpen(open: boolean, onClose: () => void, duration = 350) {
   const [mounted, setMounted] = useState(false);
@@ -88,11 +88,9 @@ export default function CartDrawer() {
         </header>
         <main className="flex-1 overflow-y-auto no-scrollbar flex flex-col">
           {cartItems.length === 0 ? (
-            <motion.div
-              className="flex-1 flex flex-col items-center justify-center gap-7 px-8 py-16 text-center"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+            <div
+              className="reveal flex-1 flex flex-col items-center justify-center gap-7 px-8 py-16 text-center"
+              style={revealStyle(0, { shift: 20, duration: 0.45 })}
             >
               <div className="relative">
                 <div className="w-24 h-24 rounded-full bg-surface-container flex items-center justify-center">
@@ -119,7 +117,7 @@ export default function CartDrawer() {
               >
                 Explore Collection
               </Link>
-            </motion.div>
+            </div>
           ) : (
           <div className="p-margin-mobile flex flex-col gap-8">
           {cartItems.map((item, idx) => (

@@ -109,6 +109,48 @@ html {
   100% { background-position: 1000px 0; }
 }
 
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(var(--reveal-shift, 16px)); }
+}
+
+@keyframes reveal-out {
+  from { opacity: 1; transform: none; }
+}
+
+/* "backwards" only: once over, no transform or opacity is left on the card. */
+.reveal {
+  animation: reveal-in var(--reveal-duration, 0.5s) cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s) backwards;
+}
+
+.reveal[data-reveal] {
+  opacity: 0;
+  transform: translateY(var(--reveal-shift, 16px));
+  animation-name: reveal-out;
+}
+
+.reveal[data-reveal="wait"],
+.reveal[data-shown] {
+  animation: none;
+}
+
+/* Two columns: the second card is on the first screen too. */
+@media (min-width: 640px) {
+  .reveal[data-reveal="wait"]:nth-child(2) {
+    opacity: 1;
+    transform: none;
+    animation: reveal-in var(--reveal-duration, 0.5s) cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal[data-reveal] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
 .aspect-4-5 {
   aspect-ratio: 4 / 5;
 }

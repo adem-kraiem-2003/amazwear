@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as m from "framer-motion/m";
 import { useCartStore } from "@/stores/cart-store";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { blockedLabel } from "@/lib/stock";
@@ -67,7 +68,7 @@ export default function AddToCartButton({
     >
       <AnimatePresence mode="wait" initial={false}>
         {added ? (
-          <motion.span
+          <m.span
             key="added"
             className="flex items-center gap-2"
             initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
@@ -77,9 +78,9 @@ export default function AddToCartButton({
           >
             <span>Added</span>
             <PhosphorIcon icon="check" />
-          </motion.span>
+          </m.span>
         ) : (
-          <motion.span
+          <m.span
             key="add"
             className="flex items-center gap-2"
             initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
@@ -88,7 +89,7 @@ export default function AddToCartButton({
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
           >
             <span>{idleLabel}</span>
-          </motion.span>
+          </m.span>
         )}
       </AnimatePresence>
     </button>

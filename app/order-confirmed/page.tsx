@@ -4,6 +4,7 @@ import DesktopFooter from "@/components/layout/DesktopFooter";
 import MobileSuccess from "@/components/success/MobileSuccess";
 import DesktopSuccess from "@/components/success/DesktopSuccess";
 import DelayedRender from "@/components/shared/DelayedRender";
+import MotionFeatures from "@/components/shared/MotionFeatures";
 import "@/styles/mobile.css";
 
 function SuccessSkeleton() {
@@ -20,7 +21,7 @@ function SuccessSkeleton() {
 
 export default function OrderConfirmedPage() {
   return (
-    <>
+    <MotionFeatures>
       <div className="block lg:hidden">
         <MobileHeader />
         <DelayedRender fallback={<SuccessSkeleton />}>
@@ -34,6 +35,6 @@ export default function OrderConfirmedPage() {
         </DelayedRender>
         <DesktopFooter />
       </div>
-    </>
+    </MotionFeatures>
   );
 }
