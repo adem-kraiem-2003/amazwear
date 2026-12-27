@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { imageUrl, type ImageSize } from "@/lib/image";
+import { imageSource, type ImageSize } from "@/lib/image";
 
 type Props = {
   src?: string;
@@ -9,23 +9,37 @@ type Props = {
   size: ImageSize;
   className?: string;
   loading?: "eager" | "lazy";
+  fetchPriority?: "high";
 };
 
-export default function ProductImage({ src, alt, size, className, loading }: Props) {
+type Failure = { src: string; isOriginal: boolean };
+
+export default function ProductImage({ src, alt, size, className, loading, fetchPriority }: Props) {
+  const [failure, setFailure] = useState<Failure>();
+
+  if (!src) return null;
+
+  const failed = failure?.src === src ? failure : undefined;
   // A photo whose file no longer exists (deleted bucket, dead project) shows the same empty frame as a product without photo.
-  const [failedSrc, setFailedSrc] = useState<string>();
+  if (failed?.isOriginal) return null;
 
-  if (!src || failedSrc === src) return null;
-
-  const markFailed = () => setFailedSrc(src);
+  // The host stops resizing new photos once its monthly quota is used: the original file still shows the product.
+  const source = failed ? { src } : imageSource(src, size);
+  const markFailed = () => setFailure({ src, isOriginal: source.src === src });
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- imageUrl already points to a resized, converted file
+    // eslint-disable-next-line @next/next/no-img-element -- imageSource already points to resized, converted files
     <img
+      // A new element for the original file: the old one would still report the failure of the resized one.
+      key={failed ? "original" : "resized"}
       alt={alt}
       className={className}
-      src={imageUrl(src, size)}
+      // Before src, so that the browser never starts on the largest file first.
+      sizes={source.sizes}
+      srcSet={source.srcSet}
+      src={source.src}
       loading={loading}
+      fetchPriority={fetchPriority}
       onError={markFailed}
       // A server-rendered image can fail before hydration, when onError is not listening yet.
       ref={(image) => {

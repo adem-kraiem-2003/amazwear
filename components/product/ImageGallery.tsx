@@ -41,7 +41,8 @@ export default function ImageGallery({ images, alt, index, onIndexChange }: Prop
             className="w-full h-full object-cover snap-center flex-shrink-0"
             src={img}
             size="gallery"
-            loading={i === 0 ? "eager" : "lazy"}
+            loading={i === index ? "eager" : "lazy"}
+            fetchPriority={i === index ? "high" : undefined}
           />
         ))}
       </div>

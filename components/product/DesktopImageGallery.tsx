@@ -28,7 +28,7 @@ export default function DesktopImageGallery({ images, alt, selectedIndex, onSele
       </div>
       </div>
       <div className="flex-grow aspect-4-5 relative bg-surface-container-low overflow-hidden">
-        <ProductImage alt={alt} className="w-full h-full object-cover" src={images[selectedIndex]} size="gallery" />
+        <ProductImage alt={alt} className="w-full h-full object-cover" src={images[selectedIndex]} size="gallery" fetchPriority="high" />
       </div>
     </div>
   );
