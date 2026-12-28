@@ -20,6 +20,34 @@ export function restoreCartItems(saved: unknown): CartItem[] {
   return Array.isArray(items) ? items.filter(isCartItem) : [];
 }
 
+type LineIdentity = Pick<CartItem, "id" | "color" | "size">;
+
+export function lineKey({ id, color, size }: LineIdentity): string {
+  return `${id}-${color}-${size}`;
+}
+
+/** Puts a line at `index`, or adds its pieces to the line of the same variant. */
+export function withLine(items: ReadonlyArray<CartItem>, line: CartItem, index: number): CartItem[] {
+  const existing = items.find((item) => lineKey(item) === lineKey(line));
+  if (existing) {
+    return items.map((item) => (item === existing ? { ...item, quantity: item.quantity + line.quantity } : item));
+  }
+  return [...items.slice(0, index), line, ...items.slice(index)];
+}
+
+export type RemovedLine = { item: CartItem; index: number };
+export type BagRow = { item: CartItem; isRemoved: boolean };
+
+/** What the open bag shows: its lines, and the ones just removed, still at their place. */
+export function bagRows(items: ReadonlyArray<CartItem>, removed: ReadonlyArray<RemovedLine>): BagRow[] {
+  const present = new Set(items.map(lineKey));
+  const gone = removed.filter(({ item }) => !present.has(lineKey(item))).sort((a, b) => a.index - b.index);
+  return gone.reduce<BagRow[]>(
+    (rows, { item, index }) => [...rows.slice(0, index), { item, isRemoved: true }, ...rows.slice(index)],
+    items.map((item) => ({ item, isRemoved: false })),
+  );
+}
+
 export function cartUnits(items: ReadonlyArray<Pick<CartItem, "quantity">>): number {
   return items.reduce((sum, item) => sum + item.quantity, 0);
 }

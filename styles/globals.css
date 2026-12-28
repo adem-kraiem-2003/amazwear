@@ -203,13 +203,41 @@ html[data-locked] {
   scrollbar-gutter: stable;
 }
 
+.appear {
+  animation: appear var(--motion-move) var(--ease-out-expo);
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+/* A photo that comes out from under a slab cut like the logo. It waits for the drawer around it to settle. */
+.cut-reveal {
+  position: relative;
+}
+
+.cut-reveal::after {
+  content: "";
+  position: absolute;
+  inset: 0 -50%;
+  background: var(--color-surface-container);
+  animation: slab-leaves 420ms var(--ease-cut) 260ms both;
+}
+
+@keyframes slab-leaves {
+  from { transform: skewX(-36deg); }
+  to { transform: translateX(100%) skewX(-36deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

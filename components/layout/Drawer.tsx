@@ -62,7 +62,7 @@ export default function Drawer({ open, onClose, side, label, className, still, c
       tabIndex={-1}
       inert={phase === "leaving"}
       data-shown={phase === "open" ? "" : undefined}
-      className="group/drawer fixed inset-0 z-50 overflow-hidden outline-none"
+      className="group/drawer fixed inset-0 z-50 overflow-clip outline-none"
     >
       <div
         className="absolute inset-0 touch-none bg-primary/35 opacity-0 transition-opacity duration-panel group-data-shown/drawer:opacity-100"

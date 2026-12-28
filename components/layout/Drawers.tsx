@@ -11,7 +11,9 @@ export default function Drawers() {
 
   // The browser's Back button changes the page without touching the drawers: they must not stay over the next one.
   useEffect(() => {
-    useCartStore.setState({ cartOpen: false, menuOpen: false });
+    const { setCartOpen, setMenuOpen } = useCartStore.getState();
+    setCartOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
 
   return (
