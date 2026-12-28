@@ -3,3 +3,16 @@ export function scrollToTop(): void {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: 0, behavior: still ? "instant" : "smooth" });
 }
+
+let locks = 0;
+
+/** Holds the page still behind a dialog. Returns what releases it. */
+export function lockPage(): () => void {
+  const root = document.documentElement;
+  locks += 1;
+  root.dataset.locked = "";
+  return () => {
+    locks -= 1;
+    if (locks === 0) delete root.dataset.locked;
+  };
+}

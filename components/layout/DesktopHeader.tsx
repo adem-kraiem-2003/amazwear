@@ -58,7 +58,7 @@ export default function DesktopHeader({ search }: Props) {
             <Link href={COLLECTION_PATH} className="font-label-sm text-label-sm uppercase tracking-widest text-secondary pb-1 hover:text-primary transition-colors duration-200">New In</Link>
             <Link href={COLLECTION_PATH} className="font-label-sm text-label-sm uppercase tracking-widest text-primary border-b border-primary pb-1 hover:text-primary transition-colors duration-200">Ready to Wear</Link>
           </nav>
-          <CartButton className="text-primary hover:opacity-70 scale-98 active:scale-95 transition-transform" />
+          <CartButton className="-mx-2.5 flex size-11 items-center justify-center text-primary transition-[transform,opacity] hover:opacity-70 active:scale-90" />
         </div>
       </div>
     </header>

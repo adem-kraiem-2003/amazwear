@@ -7,13 +7,11 @@ import RyvoLogo from "@/components/shared/RyvoLogo";
 export default function MobileHeader() {
   return (
     <header className="bg-background/80 backdrop-blur-md fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 max-w-7xl mx-auto">
-      <MenuButton className="text-secondary hover:opacity-70 transition-opacity scale-98 active:scale-95 duration-200" />
+      <MenuButton className="-ml-2.5 flex size-11 items-center justify-center text-primary transition-transform active:scale-90" />
       <Link href={COLLECTION_PATH} className="flex items-center text-primary">
         <RyvoLogo className="h-12 w-auto" title="RYVO" />
       </Link>
-      <div className="flex items-center gap-4">
-        <CartButton className="text-secondary hover:opacity-70 transition-opacity scale-98 active:scale-95 duration-200" />
-      </div>
+      <CartButton className="-mr-2.5 flex size-11 items-center justify-center text-primary transition-transform active:scale-90" />
     </header>
   );
 }

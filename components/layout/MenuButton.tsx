@@ -1,7 +1,7 @@
 "use client";
 
 import { useCartStore } from "@/stores/cart-store";
-import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import MenuIcon from "./MenuIcon";
 
 type Props = {
   className?: string;
@@ -12,11 +12,11 @@ export default function MenuButton({ className = "" }: Props) {
 
   return (
     <button
-      aria-label="menu"
+      aria-label="Menu"
       className={className}
       onClick={() => setMenuOpen(true)}
     >
-      <PhosphorIcon icon="menu" />
+      <MenuIcon />
     </button>
   );
 }

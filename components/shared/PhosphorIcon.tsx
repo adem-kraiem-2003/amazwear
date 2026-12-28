@@ -1,12 +1,11 @@
 import {
-  ShoppingBag, List, X, Minus, Plus, ArrowRight, MagnifyingGlass,
+  ShoppingBag, X, Minus, Plus, ArrowRight, MagnifyingGlass,
   CaretLeft, CaretRight, Lock, House, Check, Spinner, Play, ShareNetwork,
 } from "@phosphor-icons/react";
 import type { IconProps } from "@phosphor-icons/react";
 
 const iconMap: Record<string, React.ComponentType<IconProps>> = {
   shopping_bag: ShoppingBag,
-  menu: List,
   close: X,
   remove: Minus,
   add: Plus,

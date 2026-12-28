@@ -197,6 +197,12 @@ html {
   scroll-behavior: smooth;
 }
 
+html[data-locked] {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -3,7 +3,7 @@
 import { useId, useRef } from "react";
 import { AnimatePresence, useReducedMotion } from "framer-motion";
 import * as m from "framer-motion/m";
-import { useDialogKeys } from "@/components/layout/useDialogKeys";
+import { useDialog } from "@/components/layout/useDialog";
 import SizeCheck from "./SizeCheck";
 import type { SizeCheckPanelProps } from "./types";
 
@@ -12,7 +12,7 @@ export default function MobileSizeCheck({ open, onClose, onChoose, ...check }: S
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const slide = useReducedMotion() ? 0 : "100%";
-  useDialogKeys(open, panel, onClose);
+  useDialog(open, panel, onClose);
 
   return (
     <AnimatePresence>
