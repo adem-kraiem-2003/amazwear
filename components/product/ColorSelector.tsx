@@ -32,7 +32,7 @@ export default function ColorSelector({ colors, selectedColor, soldOut, onChange
             />
             <label
               htmlFor={`${groupId}-color-${c.name}`}
-              className="color-swatch relative block w-8 h-8 rounded-full cursor-pointer border transition-all hover:scale-110 flex items-center justify-center p-0.5"
+              className="color-swatch hit-44 block w-8 h-8 rounded-full cursor-pointer border transition-transform hover:scale-110 flex items-center justify-center p-0.5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
               style={{
                 borderColor: selectedColor === c.name ? "#000000" : "transparent",
               }}

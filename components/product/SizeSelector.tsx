@@ -48,7 +48,7 @@ export default function SizeSelector({ sizes, inStock, selectedSize, onChange, o
               />
               <label
                 htmlFor={`${groupId}-size-${s}`}
-                className={`size-swatch block w-full py-3 text-center border font-body-md text-body-md transition-colors ${look}`}
+                className={`size-swatch block w-full py-3 text-center border font-body-md text-body-md transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${look}`}
               >
                 {s}
                 {soldOut && <span className="sr-only"> (sold out)</span>}

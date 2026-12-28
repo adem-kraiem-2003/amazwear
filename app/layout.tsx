@@ -24,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="light h-full antialiased" suppressHydrationWarning>
+    <html lang="en" className="light h-full antialiased" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Static constant, no user input: must run before first paint to decide whether the intro plays. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />

@@ -4,10 +4,38 @@ html {
   font-family: 'Inter', system-ui, sans-serif;
 }
 
-:root {
+/* Every duration and curve of the shop. The film and the intro keep their own timings. */
+@theme static {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-expo: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-cut: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --motion-press: 120ms;
+  --motion-quick: 180ms;
+  --motion-move: 260ms;
+  --motion-panel: 350ms;
+  --default-transition-duration: var(--motion-quick);
+  --default-transition-timing-function: var(--ease-out-expo);
+}
+
+@utility duration-* {
+  --tw-duration: --value(--motion-*);
+  transition-duration: --value(--motion-*);
+}
+
+/* A finger needs 44px. This widens the touch area of a small control without changing its drawing. */
+@utility hit-44 {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 @theme inline {
@@ -96,6 +124,12 @@ html {
   --spacing-margin-desktop: 64px;
   --spacing-unit: 8px;
   --spacing-gutter: 16px;
+}
+
+@layer base {
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
 }
 
 .shimmer {
