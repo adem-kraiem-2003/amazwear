@@ -5,3 +5,8 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* What a scroll or the Tab key brings never stops under the purchase bar. */
+main:has(.purchase-bar) :is(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-bottom: 10rem;
+}

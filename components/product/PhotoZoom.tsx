@@ -72,7 +72,14 @@ export default function PhotoZoom({ src, alt, origin, finger, onClose }: Props) 
       className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-clip bg-transparent backdrop:bg-transparent"
     >
       <div ref={veil} className="appear absolute inset-0 bg-surface" />
-      <div ref={area} onClick={leave} className="absolute inset-0 overflow-auto overscroll-contain">
+      <div
+        ref={area}
+        role="group"
+        aria-label="Move the photo with the arrow keys"
+        tabIndex={0}
+        onClick={leave}
+        className="absolute inset-0 overflow-auto overscroll-contain focus-visible:-outline-offset-2"
+      >
         <div
           ref={photo}
           className="w-[240vw] md:w-[170vw] aspect-4-5 origin-top-left bg-cover"

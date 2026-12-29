@@ -36,7 +36,7 @@ export default function Bag({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <header className="flex items-center justify-between px-margin-mobile py-6 border-b border-surface-container shrink-0">
+      <div className="flex items-center justify-between px-margin-mobile py-6 border-b border-surface-container shrink-0">
         <h2 className="font-headline-md text-headline-md text-primary tracking-tight">Shopping Bag ({cartUnits(cartItems)})</h2>
         <button
           type="button"
@@ -46,7 +46,7 @@ export default function Bag({ onClose }: { onClose: () => void }) {
         >
           <PhosphorIcon icon="close" />
         </button>
-      </header>
+      </div>
       <div className="flex-1 overflow-y-auto overscroll-contain no-scrollbar flex flex-col">
         {rows.length > 0 && (
           <ul className="py-1">
@@ -66,7 +66,7 @@ export default function Bag({ onClose }: { onClose: () => void }) {
         {cartItems.length === 0 && <EmptyBag onLeave={onClose} />}
       </div>
       {cartItems.length > 0 && (
-        <footer className="border-t border-surface-container bg-background p-margin-mobile shrink-0 pb-10">
+        <div className="border-t border-surface-container bg-background p-margin-mobile shrink-0 pb-10">
           <div className="flex flex-col gap-1 mb-6">
             <div aria-live="polite" aria-atomic="true" className="flex justify-between items-baseline">
               <span className="font-body-md text-body-md text-secondary">Subtotal</span>
@@ -86,7 +86,7 @@ export default function Bag({ onClose }: { onClose: () => void }) {
             <span>Continue to Checkout</span>
             <PhosphorIcon icon="arrow_forward" size={18} />
           </Link>
-        </footer>
+        </div>
       )}
     </>
   );

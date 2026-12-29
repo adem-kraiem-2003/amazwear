@@ -1,13 +1,27 @@
-/*
- * What sticks under the desktop header stops at this height (`below-header` in globals.css). Scrolling gives 32px of
- * the header back to the page: its top slides out of view while what it holds stays in the middle of the part that is
- * left. A browser that can't tie a movement to the scroll keeps the full height.
- */
+/* What sticks under the header stops at this height: `below-header` in globals.css. */
 :root {
-  --header-height: 7rem;
+  --header-height: 4rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (width >= 64rem) {
+  :root {
+    --header-height: 7rem;
+  }
+}
+
+/*
+ * What a scroll or the Tab key brings stops there too. A padding on the page would do the same, but the page would then
+ * jump each time the focus goes to the header itself, as it does when the bag closes.
+ */
+main :is(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+/*
+ * Scrolling gives 32px of the desktop header back to the page: its top slides out of view while what it holds stays in
+ * the middle of the part that is left. A browser that can't tie a movement to the scroll keeps the full height.
+ */
+@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     :root {
       --header-height: 5rem;

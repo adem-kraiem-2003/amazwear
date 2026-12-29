@@ -63,7 +63,10 @@ export default function ImageGallery({ images, alt, index, sharedName, cardPhoto
         <ViewTransition name={sharedName} share="carry" default="none">
           <div
             ref={frame}
-            className="w-full h-full flex overflow-x-auto snap-x snap-mandatory hide-scrollbar"
+            role="group"
+            aria-label={`Photos of ${alt}`}
+            tabIndex={0}
+            className="w-full h-full flex overflow-x-auto snap-x snap-mandatory hide-scrollbar focus-visible:-outline-offset-2"
             onScroll={handleScroll}
             onPointerDown={() => setIsTouched(true)}
             onClick={({ clientX, clientY }) => enlarge({ x: clientX, y: clientY })}
