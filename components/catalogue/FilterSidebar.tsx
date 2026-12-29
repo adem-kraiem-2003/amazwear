@@ -102,7 +102,7 @@ export default function FilterSidebar({
   };
 
   return (
-    <aside className="w-[220px] shrink-0 sticky top-24 self-start">
+    <aside className="w-[220px] shrink-0 sticky top-below-header self-start">
       <div className="flex items-end justify-between mb-1 pb-4 border-b border-outline-variant">
         <div>
           <p className="font-label-sm text-label-sm uppercase tracking-widest text-primary mb-0.5">

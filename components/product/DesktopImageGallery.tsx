@@ -24,7 +24,7 @@ export default function DesktopImageGallery({ images, alt, selectedIndex, shared
   const selected = images[selectedIndex];
 
   return (
-    <div className="col-span-12 md:col-span-7 flex items-start gap-4 md:self-start md:sticky md:top-32">
+    <div className="col-span-12 md:col-span-7 flex items-start gap-4 md:self-start md:sticky md:top-below-header">
       <div className="hidden md:block relative self-stretch w-20 flex-shrink-0">
         <div className="absolute inset-0 flex flex-col gap-2 overflow-y-auto no-scrollbar">
           {images.map((img, i) => (

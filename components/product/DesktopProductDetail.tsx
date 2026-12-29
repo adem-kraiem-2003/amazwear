@@ -83,7 +83,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
           onSelect={showPhoto}
         />
         <div className="col-span-12 md:col-span-5 md:pl-12 lg:pl-16 relative">
-          <div className="sticky top-32 flex flex-col pt-8 md:pt-0">
+          <div className="sticky top-below-header flex flex-col pt-8 md:pt-0">
             <div className="mb-8">
               <div className="flex justify-between items-start gap-4 mb-2">
                 <h1 className="font-headline-md text-headline-md text-primary">{product.name}</h1>

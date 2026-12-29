@@ -171,6 +171,7 @@ html {
   --spacing-margin-desktop: 64px;
   --spacing-unit: 8px;
   --spacing-gutter: 16px;
+  --spacing-below-header: calc(var(--header-height) + 1rem);
 }
 
 @layer base {

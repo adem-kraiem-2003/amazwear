@@ -15,7 +15,7 @@ export default function DesktopCheckout() {
             <CheckoutForm />
           </div>
           <div className="w-full md:w-[40%]">
-            <div className="sticky top-32 flex flex-col gap-4">
+            <div className="sticky top-below-header flex flex-col gap-4">
               <OrderSummary />
               <div className="flex items-center justify-center gap-2 text-secondary font-label-sm text-label-sm">
                 <PhosphorIcon icon="lock" size={16} />

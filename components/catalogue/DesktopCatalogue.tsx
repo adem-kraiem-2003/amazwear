@@ -34,7 +34,7 @@ function DesktopProductGrid({ products, entrance, ref }: GridProps) {
       ref={ref}
       tabIndex={-1}
       aria-label="Products"
-      className="grid grid-cols-2 lg:grid-cols-3 gap-x-gutter gap-y-12 scroll-mt-32 outline-none"
+      className="grid grid-cols-2 lg:grid-cols-3 gap-x-gutter gap-y-12 scroll-mt-below-header outline-none"
     >
       {products.map((p, idx) => (
         <article
