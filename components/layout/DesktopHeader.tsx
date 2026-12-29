@@ -22,7 +22,7 @@ export default function DesktopHeader({ search }: Props) {
         <div className="flex-1 flex items-center">{search && <HeaderSearch {...search} />}</div>
         <div className="flex-1 flex justify-center">
           <Link href={COLLECTION_PATH} className="flex items-center text-primary">
-            <span className="[view-transition-name:ryvo-logo] desktop-header-logo">
+            <span data-header-logo className="[view-transition-name:ryvo-logo] desktop-header-logo">
               <RyvoLogo className="h-16 w-auto" title="RYVO" />
             </span>
           </Link>

@@ -1,9 +1,9 @@
 import { RYVO_SHAPES, RYVO_VIEWBOX, type RyvoShapeId } from "@/components/intro/ryvo-logo-data";
 
 export const RYVO_LETTERS: readonly RyvoShapeId[] = ["r-body", "r-foot", "y", "v", "o"];
-export const RYVO_RAYS: readonly RyvoShapeId[] = [
-  "ray-n", "ray-e", "ray-s", "ray-w", "ray-ne", "ray-se", "ray-sw", "ray-nw",
-];
+export const RYVO_LONG_RAYS: readonly RyvoShapeId[] = ["ray-n", "ray-e", "ray-s", "ray-w"];
+export const RYVO_SHORT_RAYS: readonly RyvoShapeId[] = ["ray-ne", "ray-se", "ray-sw", "ray-nw"];
+export const RYVO_RAYS: readonly RyvoShapeId[] = [...RYVO_LONG_RAYS, ...RYVO_SHORT_RAYS];
 
 const RYVO_MARK: readonly RyvoShapeId[] = [...RYVO_LETTERS, ...RYVO_RAYS];
 

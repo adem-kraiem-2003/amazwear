@@ -1,0 +1,361 @@
+/*
+ * An order is confirmed. The star that was beating in the button rides the black of the button, thinned to a thread, up
+ * to the middle of the screen. There it opens, an impulse comes in along the threads, the letters are cut out at 36
+ * degrees on both sides, and the logo lands on the header of the confirmation. The southern thread stays with the page:
+ * what happens next is written on it (success.css).
+ *
+ * Everything is laid out at its largest and only ever scaled down, so nothing is blurred. The finished logo is the
+ * resting state of the lockup: its proportions come from the logo file alone (departure.ts places its parts). The page
+ * changes behind the veil while this plays, so all of it must run without the main thread: no property has two
+ * animations on one element, and no movement is given in percent. Browsers ignore a curve given by a variable inside
+ * @keyframes: each animation has one curve, set where it is called, and the browser's own `ease` when none is. Times are
+ * counted from the answer.
+ */
+.order-moment {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  contain: strict;
+  color: var(--color-primary);
+}
+
+/* Once the confirmation shows, it can be used, even with the logo still on its way. */
+.order-moment[data-phase="land"] {
+  pointer-events: none;
+}
+
+/* A page change draws what it carries above everything else: nothing is carried while the star is there. */
+:root:has(.order-moment) * {
+  view-transition-name: none !important;
+}
+
+/* The black of the button now belongs to the movement. */
+:root:has(.order-moment) .order-button[data-sending] {
+  visibility: hidden;
+  transition: visibility 0s 60ms;
+}
+
+/* The logo is there but its page is not: the usual sign of a slow page, above the veil. */
+html[data-page-change]:has(.order-moment) body::before,
+html[data-page-change]:has(.order-moment) body::after {
+  z-index: 210;
+  animation-delay: 2.2s;
+}
+
+.om-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--color-background);
+  animation: appear 200ms linear backwards;
+}
+
+/* 0 to 560ms: the button thins into a thread, already on its way up to the middle of the screen. */
+.om-bar {
+  position: absolute;
+  background: currentColor;
+  animation: om-bar-shows 560ms both, om-bar-thins 560ms both, om-bar-rises 360ms 200ms both;
+}
+
+@keyframes om-bar-shows {
+  0%, 100% { opacity: 0; }
+  11%, 99.9% { opacity: 1; }
+}
+
+@keyframes om-bar-thins {
+  0%, 11% { scale: 1 1; }
+  46% { scale: 1 var(--thin); }
+  100% { scale: var(--wide) var(--thin); }
+}
+
+@keyframes om-bar-rises {
+  from { translate: 0 0; }
+  to { translate: var(--rise-x) var(--rise-y); }
+}
+
+.om-line {
+  position: absolute;
+  background: currentColor;
+}
+
+.om-line-across {
+  inset: 50% 0 auto;
+  height: 1px;
+  margin-top: -0.5px;
+  animation: appear 1ms 559ms backwards, om-folds-x 336ms 1364ms forwards;
+}
+
+/* 500 to 884ms: a second thread leaves the star both ways. Its northern half folds back with the first, from 1364ms. */
+.om-line-north,
+.om-line-south {
+  left: 50%;
+  width: 1px;
+  height: 50%;
+  margin-left: -0.5px;
+}
+
+.om-line-north {
+  top: 0;
+  transform-origin: bottom;
+  animation: om-comes-and-goes 1200ms 500ms both;
+}
+
+.om-line-south {
+  top: 50%;
+  transform-origin: top;
+  animation: om-draws-y 384ms 500ms backwards;
+}
+
+@keyframes om-draws-y {
+  from { transform: scaleY(0); }
+}
+
+@keyframes om-comes-and-goes {
+  0%, 100% { transform: scaleY(0); }
+  32%, 72% { transform: scaleY(1); }
+}
+
+@keyframes om-folds-x {
+  to { transform: scaleX(0); }
+}
+
+/* 760 to 1300ms: the instrument around the star. Its marks turn by 36 degrees and lock. */
+.om-dial,
+.om-shock {
+  --size: calc(var(--star) * 1.2);
+  position: absolute;
+  top: calc(50% - var(--size) / 2);
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+}
+
+.om-dial {
+  color: var(--color-outline);
+  animation: om-pushed-away 360ms var(--ease-out-expo) 1320ms forwards;
+}
+
+.om-marks {
+  position: absolute;
+  inset: 0;
+  animation: om-locks 420ms var(--ease-cut) 760ms backwards;
+}
+
+@keyframes om-locks {
+  from { opacity: 0; transform: rotate(-36deg) scale(0.86); }
+}
+
+@keyframes om-pushed-away {
+  to { opacity: 0; transform: scale(1.3); }
+}
+
+/* The four tips of the star, joined one to the next. */
+.om-side {
+  --reach: calc(var(--star) / 2);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--reach) * 1.41421);
+  height: 1px;
+  background: currentColor;
+  transform-origin: 0 50%;
+  transform: rotate(var(--turn)) translateY(calc(var(--reach) * -1)) rotate(45deg) scaleX(1);
+  animation: om-joins 360ms var(--ease-in-out-expo) 820ms backwards;
+}
+
+@keyframes om-joins {
+  from { transform: rotate(var(--turn)) translateY(calc(var(--reach) * -1)) rotate(45deg) scaleX(0); }
+}
+
+/* 1060ms: the impulse, shaped like a ray, comes in from the four edges and strikes the core at 1320ms. */
+.om-pulse {
+  position: absolute;
+  top: calc(50% - 2.5px);
+  left: 50%;
+  width: 34vmin;
+  height: 5px;
+  background: currentColor;
+  clip-path: polygon(0 50%, 6% 0, 100% 50%, 6% 100%);
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: om-strikes 260ms cubic-bezier(0.5, 0, 0.9, 0.5) 1060ms;
+}
+
+@keyframes om-strikes {
+  from { opacity: 1; transform: rotate(var(--turn)) translateX(56vmax); }
+  80% { opacity: 1; }
+  to { opacity: 1; transform: rotate(var(--turn)) translateX(0) scaleX(0.2); }
+}
+
+.om-shock {
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  animation: om-spreads 460ms var(--ease-out-expo) 1310ms;
+}
+
+@keyframes om-spreads {
+  from { opacity: 1; transform: scale(0.1); }
+  to { opacity: 0; transform: scale(1.35); }
+}
+
+/* The logo, the core of its star in the middle of the screen. */
+.om-lockup {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+/* The star of the button, all along: it moves with `translate` and grows with `scale`, each at its own time. */
+.om-star {
+  position: absolute;
+  scale: var(--star-in-logo);
+  animation: appear 60ms linear backwards, om-star-travels 560ms backwards, om-star-grows 1780ms backwards;
+}
+
+/* To the middle of the button while it is still black, then up with the thread. */
+@keyframes om-star-travels {
+  0% { translate: var(--star-x) var(--star-y); }
+  35.7% { translate: calc(var(--rise-x) * -1) calc(var(--rise-y) * -1); }
+  100% { translate: 0 0; }
+}
+
+/* 500ms: opens. 960ms: open. 1380 to 1780ms: closes to its size in the logo. */
+@keyframes om-star-grows {
+  0%, 28.1% { scale: var(--star-small); }
+  54%, 77.5% { scale: 1; }
+  100% { scale: var(--star-in-logo); }
+}
+
+/* White on the button, black once the button is thinner than the star. */
+.om-star-light {
+  color: var(--color-on-primary);
+  opacity: 0;
+  animation: om-turns-black 50ms linear 160ms backwards;
+}
+
+@keyframes om-turns-black {
+  from { opacity: 1; }
+}
+
+.om-star-beat {
+  position: absolute;
+  inset: 0;
+  animation: appear 50ms linear 160ms backwards, om-beats 240ms ease-out 1300ms;
+}
+
+@keyframes om-beats {
+  35% { transform: scale(0.9); }
+}
+
+.om-rays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A quarter turn brings the short rays back where they were: they can turn on the way without ever jumping. */
+.om-rays-short {
+  animation: om-quarter-turn 620ms var(--ease-out-expo) 500ms backwards;
+}
+
+@keyframes om-quarter-turn {
+  from { transform: rotate(-90deg); }
+}
+
+/*
+ * 1480 to 1860ms: a leaning window slides away from the star over each half of the name, while what it holds moves the
+ * other way and stands still. Same construction as the cut of a photo in globals.css.
+ */
+.om-letters {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: clip;
+  transform: skewX(-36deg);
+}
+
+.om-letters-left {
+  --window: calc(var(--axis) + var(--overhang) * 2);
+  left: calc(var(--overhang) * -1);
+  width: var(--window);
+  animation: om-letters-left 380ms var(--ease-cut) 1480ms backwards;
+}
+
+.om-letters-right {
+  --window: calc(var(--axis) - var(--logo-width) - var(--overhang) * 2);
+  left: calc(var(--axis) - var(--overhang));
+  width: calc(var(--window) * -1);
+  animation: om-letters-right 380ms var(--ease-cut) 1480ms backwards;
+}
+
+.om-letters-content {
+  position: absolute;
+  inset: 0;
+  transform: skewX(36deg);
+  animation: om-letters-hold 380ms var(--ease-cut) 1480ms backwards;
+}
+
+.om-letters-content svg {
+  position: absolute;
+  top: 0;
+  width: var(--logo-width);
+  height: 100%;
+}
+
+.om-letters-left svg {
+  left: var(--overhang);
+}
+
+.om-letters-right svg {
+  left: calc(var(--overhang) - var(--axis));
+}
+
+@keyframes om-letters-left {
+  from { transform: translateX(var(--window)) skewX(-36deg); }
+  to { transform: translateX(0) skewX(-36deg); }
+}
+
+@keyframes om-letters-right {
+  from { transform: translateX(var(--window)) skewX(-36deg); }
+  to { transform: translateX(0) skewX(-36deg); }
+}
+
+@keyframes om-letters-hold {
+  from { transform: skewX(36deg) translateX(calc(var(--window) * -1)); }
+  to { transform: skewX(36deg) translateX(0); }
+}
+
+/*
+ * The confirmation is ready behind the veil. The logo joins its header and the thread, still held by the star, takes the
+ * exact place of the page's own: the veil can then leave without anything seeming to change hands.
+ */
+.order-moment[data-phase="land"] .om-lockup {
+  animation: om-lands 520ms var(--ease-in-out-expo) 40ms both;
+}
+
+.order-moment[data-phase="land"] .om-line-south {
+  animation: om-thread-lands 520ms var(--ease-in-out-expo) 40ms both, om-leaves 160ms linear 340ms forwards;
+}
+
+.order-moment[data-phase="land"] .om-veil {
+  animation: om-leaves 160ms linear 340ms forwards;
+}
+
+@keyframes om-lands {
+  to { transform: translate(var(--fly-x), var(--fly-y)) scale(var(--fly-scale)); }
+}
+
+@keyframes om-thread-lands {
+  to { transform: translateY(var(--thread-y)) scaleY(var(--thread-length)); }
+}
+
+@keyframes om-leaves {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-moment {
+    display: none;
+  }
+}
