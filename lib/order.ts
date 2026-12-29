@@ -32,12 +32,24 @@ export function missingVariantItems<T extends Pick<CartItem, "color" | "size">>(
   return items.filter((item) => !item.color || !item.size);
 }
 
-export function confirmationMessage(phone?: string): string {
-  const who = phone ? formatPhone(phone) : "you";
-  return `We'll call ${who} to confirm your order. You pay on delivery.`;
+export type OrderStep = { title: string; text: string };
+
+export function nextSteps(phone?: string): OrderStep[] {
+  return [
+    {
+      title: "Phone confirmation",
+      text: `Our team will call you${phone ? ` on ${formatPhone(phone)}` : ""} to confirm your order.`,
+    },
+    {
+      title: "Preparation and delivery",
+      text: "Once confirmed, your order is prepared and delivered to your address. You pay on delivery.",
+    },
+  ];
 }
 
-export function orderFailureMessage(details: ReadonlyArray<string>): string {
+/** `details` is null when no answer came back: the shop may have the order, and the same key keeps it from being doubled. */
+export function orderFailureMessage(details: ReadonlyArray<string> | null): string {
+  if (!details) return "We couldn't reach the shop. Check your connection and try again: your order won't be placed twice.";
   return details.length
     ? `We couldn't place your order: ${details.join(" ")}`
     : "We couldn't place your order. Please try again in a moment.";

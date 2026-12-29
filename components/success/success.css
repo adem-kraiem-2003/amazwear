@@ -1,29 +1,66 @@
-/* The confirmation's only movement: a slab with the logo's slant fills the tile, then the tick is drawn on it. */
-.order-tile {
+/*
+ * The thread the star leaves behind: the one line that crosses the page, on the same axis as the header's logo. What
+ * is written on it interrupts it.
+ */
+.order-thread {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--color-primary);
+}
+
+/* What is left of the thread between two texts. It gives way on a short screen, to keep the button in view. */
+.on-thread {
+  margin-top: clamp(1.25rem, 5svh, 3rem);
+}
+
+/*
+ * Under the star's veil, then uncovered in reading order as the logo reaches the header (order-moment.css). Each block
+ * hides the thread behind it: it opens for the words only when they come.
+ */
+[data-arrival] {
+  --arrival: 380ms;
+}
+
+[data-arrival="wait"] .arrives {
+  opacity: 0;
+}
+
+[data-arrival="play"] .arrives {
+  animation: appear var(--motion-panel) var(--ease-out-expo) calc(var(--arrival) + var(--rank, 0) * 70ms) backwards;
+}
+
+.arrives-cut {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
 }
 
-.order-tile::before {
+[data-arrival="play"] .arrives-cut::after {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: 0 -40%;
+  inset: 0 -50%;
+  background: var(--color-background);
+  animation: slab-leaves 420ms var(--ease-cut) calc(var(--arrival) + var(--rank, 0) * 70ms) both;
+}
+
+/* On a wide screen each step hangs from the thread by a short one, like a side ray of the star. */
+.order-step::before {
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  right: calc(100% + 1rem);
+  width: 3rem;
+  height: 1px;
   background: var(--color-primary);
-  transform: skewX(-36deg);
-  animation: order-tile-fills var(--motion-panel) var(--ease-cut) backwards;
+  transform-origin: left;
 }
 
-.order-tick {
-  stroke-dasharray: 1;
-  animation: order-tick-draws 240ms var(--ease-out-expo) 200ms backwards;
+[data-arrival="play"] .order-step::before {
+  animation: step-hangs var(--motion-panel) var(--ease-out-expo) calc(var(--arrival) + var(--rank, 0) * 70ms) backwards;
 }
 
-@keyframes order-tile-fills {
-  from { transform: translateX(-100%) skewX(-36deg); }
-}
-
-@keyframes order-tick-draws {
-  from { stroke-dashoffset: 1; }
+@keyframes step-hangs {
+  from { transform: scaleX(0); }
 }

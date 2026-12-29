@@ -1,40 +1,50 @@
 "use client";
 
 import Link from "next/link";
-import OrderLines from "@/components/checkout/OrderLines";
+import { forgetOrderMoment } from "@/components/order-moment/order-moment";
 import { SOLID_BUTTON } from "@/components/shared/button-looks";
-import { confirmationMessage } from "@/lib/order";
-import { formatPrice } from "@/lib/price";
+import { nextSteps } from "@/lib/order";
 import { COLLECTION_PATH } from "@/lib/routes";
-import SuccessAnimation from "./SuccessAnimation";
-import SuccessSkeleton from "./SuccessSkeleton";
+import OrderRecap from "./OrderRecap";
+import { DesktopSuccessSkeleton } from "./SuccessSkeleton";
+import { rank } from "./rank";
+import { useArrival } from "./use-arrival";
 import { useConfirmedOrder } from "./use-confirmed-order";
+import "./success.css";
 
+/** Built like the logo in its header: two halves, one on each side of the star's axis. */
 export default function DesktopSuccess() {
   const order = useConfirmedOrder();
-  if (!order) return <SuccessSkeleton />;
+  const { arrival, heading } = useArrival();
+  if (!order) return <DesktopSuccessSkeleton />;
 
   return (
-    <main className="flex-grow flex flex-col items-center justify-center px-margin-desktop py-24 min-h-[calc(100svh-7rem)]">
-      <div className="w-full max-w-[600px] flex flex-col items-center text-center">
-        <SuccessAnimation className="size-24 mb-12" />
-
-        <h1 className="font-display-lg text-display-lg text-primary mb-4">Order received</h1>
-
-        <p className="font-body-lg text-body-lg text-secondary mb-12">{confirmationMessage(order.phone)}</p>
-
-        <div className="w-full bg-surface rounded-lg border border-surface-container p-8 mb-12 text-left flex flex-col gap-6">
-          <div className="font-label-sm text-label-sm text-secondary uppercase tracking-widest">Order #{order.orderId}</div>
-          <OrderLines items={order.items} />
-          <div className="flex justify-between pt-4 border-t border-surface-container font-headline-md text-headline-md text-primary">
-            <span>Total</span>
-            <span>{formatPrice(order.total)}</span>
+    <main data-arrival={arrival} className="relative min-h-[calc(100svh-7rem)]">
+      <span aria-hidden data-order-thread className="order-thread" />
+      <div className="mx-auto grid max-w-[1280px] grid-cols-2 px-margin-desktop py-20">
+        <div className="flex flex-col items-end pr-16 text-right">
+          <h1 ref={heading} tabIndex={-1} className="font-display-lg text-[clamp(56px,6vw,88px)] leading-none font-semibold tracking-tight uppercase text-primary outline-none">
+            <span className="arrives-cut block">Order</span>{" "}
+            <span className="arrives-cut block" style={rank(1)}>received</span>
+          </h1>
+          <p className="arrives mt-8 max-w-[34ch] text-balance font-body-lg text-body-lg text-secondary" style={rank(2)}>
+            Thank you. Your order #{order.orderId} is registered.
+          </p>
+          <Link href={COLLECTION_PATH} className={`arrives mt-10 px-10 ${SOLID_BUTTON}`} style={rank(5)}>Continue shopping</Link>
+        </div>
+        <div className="pl-16">
+          <ol aria-label="Next steps" className="flex flex-col gap-12">
+            {nextSteps(order.phone).map((step, i) => (
+              <li key={step.title} className="order-step relative" style={rank(3 + i)}>
+                <h2 className="arrives font-label-sm text-label-sm uppercase tracking-widest text-primary">{step.title}</h2>
+                <p className="arrives mt-3 max-w-[40ch] text-balance font-body-md text-body-md text-secondary">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="arrives mt-16 max-w-md" style={rank(6)} onAnimationEnd={forgetOrderMoment}>
+            <OrderRecap order={order} />
           </div>
         </div>
-
-        <Link href={COLLECTION_PATH} className={`px-8 ${SOLID_BUTTON}`}>
-          Return to Catalog
-        </Link>
       </div>
     </main>
   );
