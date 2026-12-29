@@ -4,10 +4,88 @@ html {
   font-family: 'Inter', system-ui, sans-serif;
 }
 
-:root {
+/* Every duration and curve of the shop. The film and the intro keep their own timings. */
+@theme static {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-expo: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-cut: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --motion-press: 120ms;
+  --motion-quick: 180ms;
+  --motion-move: 260ms;
+  --motion-panel: 350ms;
+  --default-transition-duration: var(--motion-quick);
+  --default-transition-timing-function: var(--ease-out-expo);
+}
+
+/* A named parent instead of Tailwind's `group`: with a group, the browser restyles all that the drawer holds. */
+@custom-variant drawer-shown ([role="dialog"][data-shown] &);
+
+@utility duration-* {
+  --tw-duration: --value(--motion-*);
+  transition-duration: --value(--motion-*);
+}
+
+/* A finger needs 44px. This widens the touch area of a small control without changing its drawing. */
+@utility hit-44 {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* A slab with the logo's slant that comes in from the left. The control keeps its own drawing until then. */
+@utility cut-slab {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  /* The label changes colour as the slab passes under it. */
+  transition: color 90ms linear 45ms, border-color var(--motion-quick), scale var(--motion-press) var(--ease-out-expo);
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -40%;
+    background: var(--cut-color, var(--color-primary));
+    transform: translateX(-100%) skewX(-36deg);
+    transition: transform var(--motion-quick) var(--ease-cut);
+  }
+}
+
+/* The slab covers a control that is pointed at, or one marked data-filled. */
+@utility cut-fill {
+  @apply cut-slab;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled)::before {
+      transform: skewX(-36deg);
+      transition-duration: var(--motion-move);
+    }
+  }
+
+  &[data-filled]::before {
+    transform: skewX(-36deg);
+    transition-duration: var(--motion-move);
+  }
+}
+
+/* The slab covers a choice once it is made. */
+@utility cut-choice {
+  @apply cut-slab;
+
+  &[aria-pressed="true"]::before,
+  :checked + &::before {
+    transform: skewX(-36deg);
+    transition-duration: var(--motion-move);
+  }
 }
 
 @theme inline {
@@ -96,6 +174,13 @@ html {
   --spacing-margin-desktop: 64px;
   --spacing-unit: 8px;
   --spacing-gutter: 16px;
+  --spacing-below-header: calc(var(--header-height) + 1rem);
+}
+
+@layer base {
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
 }
 
 .shimmer {
@@ -113,22 +198,17 @@ html {
   from { opacity: 0; transform: translateY(var(--reveal-shift, 16px)); }
 }
 
-@keyframes reveal-out {
-  from { opacity: 1; transform: none; }
-}
-
 /* "backwards" only: once over, no transform or opacity is left on the card. */
 .reveal {
   animation: reveal-in var(--reveal-duration, 0.5s) cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s) backwards;
 }
 
-.reveal[data-reveal] {
+.reveal[data-reveal="wait"] {
   opacity: 0;
   transform: translateY(var(--reveal-shift, 16px));
-  animation-name: reveal-out;
+  animation: none;
 }
 
-.reveal[data-reveal="wait"],
 .reveal[data-shown] {
   animation: none;
 }
@@ -144,7 +224,7 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
-  .reveal[data-reveal] {
+  .reveal[data-reveal="wait"] {
     opacity: 1;
     transform: none;
     animation: none;
@@ -159,8 +239,119 @@ html {
   display: none;
 }
 
-html {
-  scroll-behavior: smooth;
+html[data-locked] {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
+.appear {
+  animation: appear var(--motion-move) var(--ease-out-expo);
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+/* A label whose right edge is cut like the logo: it leans by tan(36°) times the label's height. */
+.cut-edge {
+  padding-right: 1.5em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.97em) 100%, 0 100%);
+}
+
+/*
+ * The old photo of a frame, on top of the new one until that one can be drawn. It then leaves under an edge with the
+ * logo's slant: the window slides away while its content moves the other way, so the photo itself stands still.
+ */
+.photo-cut {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  container-type: size;
+  pointer-events: none;
+}
+
+.photo-cut-window {
+  --overhang: calc(100cqh * 0.3633);
+  position: absolute;
+  inset: 0 calc(var(--overhang) * -1);
+  overflow: clip;
+}
+
+.photo-cut-content {
+  position: absolute;
+  inset: 0;
+}
+
+.photo-cut-content img {
+  position: absolute;
+  top: 0;
+  left: var(--overhang);
+  width: 100cqw;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The old photo fades a little when the new one is slow to come. */
+.photo-cut-content::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface);
+  opacity: 0;
+  animation: photo-waits var(--motion-move) linear 500ms forwards;
+}
+
+.photo-cut[data-leaving] .photo-cut-content::after {
+  animation-play-state: paused;
+}
+
+.photo-cut[data-leaving] .photo-cut-window {
+  animation: cut-window 420ms var(--ease-cut) forwards;
+}
+
+.photo-cut[data-leaving] .photo-cut-content {
+  animation: cut-content 420ms var(--ease-cut) forwards;
+}
+
+.photo-cut[data-leaving="left"] {
+  --cut-side: -1;
+}
+
+.photo-cut[data-leaving="right"] {
+  --cut-side: 1;
+}
+
+@keyframes photo-waits {
+  to { opacity: 0.55; }
+}
+
+@keyframes cut-window {
+  from { transform: translateX(0) skewX(-36deg); }
+  to { transform: translateX(calc(100% * var(--cut-side))) skewX(-36deg); }
+}
+
+@keyframes cut-content {
+  from { transform: skewX(36deg) translateX(0); }
+  to { transform: skewX(36deg) translateX(calc(-100% * var(--cut-side))); }
+}
+
+/* A photo or a word that comes out from under a slab cut like the logo. By default it waits for its drawer to settle. */
+.cut-reveal {
+  position: relative;
+}
+
+.cut-reveal::after {
+  content: "";
+  position: absolute;
+  inset: 0 -50%;
+  background: var(--slab-color, var(--color-surface-container));
+  animation: slab-leaves 420ms var(--ease-cut) var(--slab-wait, 260ms) both;
+}
+
+@keyframes slab-leaves {
+  from { transform: skewX(-36deg); }
+  to { transform: translateX(100%) skewX(-36deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -168,9 +359,15 @@ html {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+
+  .photo-cut-content::after {
+    animation-delay: 500ms !important;
   }
 }
 

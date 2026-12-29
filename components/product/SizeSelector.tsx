@@ -31,9 +31,7 @@ export default function SizeSelector({ sizes, inStock, selectedSize, onChange, o
           const soldOut = !inStock.includes(s);
           const look = soldOut
             ? "border-outline-variant text-outline line-through cursor-not-allowed"
-            : selectedSize === s
-              ? "border-primary bg-primary text-on-primary cursor-pointer"
-              : "border-outline-variant text-primary hover:border-primary cursor-pointer";
+            : "cut-choice border-outline-variant text-primary cursor-pointer hover:border-primary peer-checked:border-primary peer-checked:text-on-primary";
           return (
             <div key={s}>
               <input
@@ -48,7 +46,7 @@ export default function SizeSelector({ sizes, inStock, selectedSize, onChange, o
               />
               <label
                 htmlFor={`${groupId}-size-${s}`}
-                className={`size-swatch block w-full py-3 text-center border font-body-md text-body-md transition-colors ${look}`}
+                className={`block w-full py-3 text-center border font-body-md text-body-md peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${look}`}
               >
                 {s}
                 {soldOut && <span className="sr-only"> (sold out)</span>}

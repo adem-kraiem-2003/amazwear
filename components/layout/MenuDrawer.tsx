@@ -1,106 +1,61 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCartStore } from "@/stores/cart-store";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { COLLECTION_PATH } from "@/lib/routes";
-import { useDialogKeys } from "./useDialogKeys";
 import RyvoLogo from "@/components/shared/RyvoLogo";
+import Drawer from "./Drawer";
+import MenuIcon from "./MenuIcon";
 
 const navLinks = [
   { href: COLLECTION_PATH, label: "New In" },
   { href: COLLECTION_PATH, label: "Ready to Wear" },
 ];
 
-function useAnimatedOpen(open: boolean, onClose: () => void, duration = 350) {
-  const [mounted, setMounted] = useState(false);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      requestAnimationFrame(() => {
-        setMounted(true);
-        requestAnimationFrame(() => setVisible(true));
-      });
-    } else {
-      requestAnimationFrame(() => setVisible(false));
-      const timer = setTimeout(() => setMounted(false), duration);
-      return () => clearTimeout(timer);
-    }
-  }, [open, duration]);
-
-  const triggerClose = () => {
-    setVisible(false);
-    setTimeout(() => onClose(), duration);
-  };
-
-  return { mounted, visible, triggerClose };
-}
-
 export default function MenuDrawer() {
   const menuOpen = useCartStore((s) => s.menuOpen);
   const setMenuOpen = useCartStore((s) => s.setMenuOpen);
-  const { mounted, visible, triggerClose } = useAnimatedOpen(menuOpen, () => setMenuOpen(false));
+  const close = () => setMenuOpen(false);
 
-  const panel = useRef<HTMLElement>(null);
-  useDialogKeys(mounted, panel, triggerClose);
-
-  if (!mounted) return null;
+  // Drawn exactly over the page's own header: the panel slides under it, and the menu button becomes the close button.
+  const header = (
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between px-margin-mobile text-primary">
+      <button
+        type="button"
+        aria-label="Close menu"
+        className="pointer-events-auto -ml-2.5 flex size-11 items-center justify-center transition-transform active:scale-90"
+        onClick={close}
+      >
+        <MenuIcon />
+      </button>
+      <RyvoLogo className="h-12 w-auto" title="RYVO" />
+      <span className="-mr-2.5 size-11" />
+    </div>
+  );
 
   return (
-    <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu">
-      <div
-        className={`absolute inset-0 bg-primary/20 backdrop-blur-md transition-opacity duration-300 ${
-          visible ? "opacity-100" : "opacity-0"
-        }`}
-        onClick={triggerClose}
-      />
-      <nav
-        ref={panel}
-        tabIndex={-1}
-        className={`outline-none relative h-full w-[85%] max-w-[320px] bg-surface-container-lowest z-50 flex flex-col shadow-2xl transition-transform duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
-          visible ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        <div className="flex justify-between items-center px-margin-mobile h-16 w-full">
-          <span
-            className="flex items-center text-primary transition-all duration-500 ease-out"
-            style={{
-              opacity: visible ? 1 : 0,
-              transform: visible ? "translateY(0)" : "translateY(-8px)",
-              transitionDelay: "60ms",
-            }}
+    <Drawer
+      open={menuOpen}
+      onClose={close}
+      side="left"
+      label="Menu"
+      className="w-[85%] max-w-[320px] bg-surface-container-lowest"
+      still={header}
+    >
+      <nav className="mt-16 flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-margin-mobile pt-10">
+        {navLinks.map((link) => (
+          <Link
+            key={link.label}
+            href={link.href}
+            className="group flex items-center justify-between py-1.5 font-display-lg-mobile text-display-lg-mobile text-primary transition-colors hover:text-secondary"
+            onClick={close}
           >
-            <RyvoLogo className="h-12 w-auto" title="RYVO" />
-          </span>
-          <button
-            aria-label="Close menu"
-            className="flex items-center justify-center w-12 h-12 -mr-3 text-primary hover:opacity-70 transition-all active:scale-90 hover:scale-110 duration-200"
-            onClick={triggerClose}
-          >
-            <PhosphorIcon icon="close" size={28} />
-          </button>
-        </div>
-        <div className="flex-1 px-margin-mobile pt-12 flex flex-col gap-8 overflow-y-auto">
-          {navLinks.map((link, idx) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="font-headline-md text-headline-md text-primary hover:text-secondary transition-colors group flex items-center justify-between"
-              onClick={triggerClose}
-              style={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? "translateX(0)" : "translateX(-16px)",
-                transition: `opacity 0.4s cubic-bezier(0.16,1,0.3,1) ${idx * 60 + 80}ms, transform 0.4s cubic-bezier(0.16,1,0.3,1) ${idx * 60 + 80}ms`,
-              }}
-            >
-              <span>{link.label}</span>
-              <PhosphorIcon icon="arrow_forward" className="opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-[opacity,transform] -translate-x-4 [@media(hover:hover)]:group-hover:translate-x-0 duration-300" />
-            </Link>
-          ))}
-        </div>
+            <span>{link.label}</span>
+            <PhosphorIcon icon="arrow_forward" className="hidden -translate-x-4 opacity-0 transition-[opacity,translate] group-hover:translate-x-0 group-hover:opacity-100 [@media(hover:hover)]:block" />
+          </Link>
+        ))}
       </nav>
-    </div>
+    </Drawer>
   );
 }

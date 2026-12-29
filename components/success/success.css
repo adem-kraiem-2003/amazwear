@@ -1,0 +1,29 @@
+/* The confirmation's only movement: a slab with the logo's slant fills the tile, then the tick is drawn on it. */
+.order-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.order-tile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -40%;
+  background: var(--color-primary);
+  transform: skewX(-36deg);
+  animation: order-tile-fills var(--motion-panel) var(--ease-cut) backwards;
+}
+
+.order-tick {
+  stroke-dasharray: 1;
+  animation: order-tick-draws 240ms var(--ease-out-expo) 200ms backwards;
+}
+
+@keyframes order-tile-fills {
+  from { transform: translateX(-100%) skewX(-36deg); }
+}
+
+@keyframes order-tick-draws {
+  from { stroke-dashoffset: 1; }
+}

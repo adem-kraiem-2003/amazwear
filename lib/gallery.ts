@@ -28,3 +28,9 @@ export function colorOf(photo: GalleryPhoto | undefined, current: string): strin
   if (!photo || photo.colors.length === 0 || photo.colors.includes(current)) return current;
   return photo.colors[0];
 }
+
+/** What a product opens on: the photo picked on its card and its colour, otherwise the colour given. */
+export function openingPhoto(photos: GalleryPhoto[], color: string, picked?: string): { index: number; color: string } {
+  const index = photos.findIndex(({ src }) => src === picked);
+  return index < 0 ? { index: 0, color } : { index, color: colorOf(photos[index], color) };
+}

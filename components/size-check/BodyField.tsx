@@ -1,4 +1,5 @@
 import { useId, useState, type Ref } from "react";
+import Fold from "@/components/shared/Fold";
 import { parseNumber } from "@/lib/size-check";
 
 type Props = {
@@ -48,7 +49,9 @@ export default function BodyField({ label, unit, value, range, enterKey, inputRe
         />
         <span id={`${id}-unit`} className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-secondary">{unit}</span>
       </div>
-      {refused && <p id={`${id}-help`} className="pt-1 text-sm text-error">Between {range.min} and {range.max} {unit}</p>}
+      <Fold open={refused}>
+        <p id={`${id}-help`} className="pt-1 text-sm text-error">Between {range.min} and {range.max} {unit}</p>
+      </Fold>
     </div>
   );
 }

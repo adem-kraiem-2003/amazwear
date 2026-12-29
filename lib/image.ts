@@ -3,7 +3,7 @@ const SUPABASE_HOST_SUFFIX = ".supabase.co";
 const IMAGE_QUALITY = 80;
 const NEXT_IMAGE_QUALITY = 75;
 
-export type ImageSize = "thumbnail" | "card" | "gallery";
+export type ImageSize = "thumbnail" | "card" | "gallery" | "zoom";
 
 export type ImageSource = { src: string; srcSet?: string; sizes?: string };
 
@@ -12,6 +12,7 @@ const WIDTHS: Record<ImageSize, readonly number[]> = {
   thumbnail: [256, 384],
   card: [640],
   gallery: [640, 828, 1200, 1920],
+  zoom: [1920],
 };
 
 // The phone and the desktop gallery are both in the page: one shared value makes them ask for the same file.
@@ -42,6 +43,13 @@ function resizerFor(src: string): ((width: number) => string) | null {
   return null;
 }
 
+/** Starts loading the gallery photo a shopper is about to ask for. */
+export function loadPhoto(photo: string | undefined): void {
+  if (!photo) return;
+  const { src, srcSet = "", sizes = "" } = imageSource(photo, "gallery");
+  Object.assign(new Image(), { sizes, srcset: srcSet, src });
+}
+
 export function imageSource(src: string, size: ImageSize): ImageSource {
   const resize = resizerFor(src);
   if (!resize) return { src };
@@ -51,4 +59,9 @@ export function imageSource(src: string, size: ImageSize): ImageSource {
   if (widths.length === 1) return { src: largest };
 
   return { src: largest, srcSet: widths.map((width) => `${resize(width)} ${width}w`).join(", "), sizes: SIZES[size] };
+}
+
+/** The card's file of a photo, as a background: already loaded, it fills the frame until the larger one is there. */
+export function cardBackdrop(src: string): { backgroundImage: string } {
+  return { backgroundImage: `url("${imageSource(src, "card").src}")` };
 }

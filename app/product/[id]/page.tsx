@@ -1,7 +1,6 @@
 import MobileHeader from "@/components/layout/MobileHeader";
 import DesktopHeader from "@/components/layout/DesktopHeader";
 import DesktopFooter from "@/components/layout/DesktopFooter";
-import MotionFeatures from "@/components/shared/MotionFeatures";
 import MobileProductDetail from "@/components/product/MobileProductDetail";
 import DesktopProductDetail from "@/components/product/DesktopProductDetail";
 import { ApiError, getProduct, getProducts, getProductsBySlugs } from "@/lib/api";
@@ -65,7 +64,7 @@ export default async function ProductPage({ params }: Props) {
     : [];
 
   return (
-    <MotionFeatures>
+    <>
       <div className="block lg:hidden">
         <MobileHeader />
         <MobileProductDetail product={product} relatedProducts={relatedProducts} />
@@ -75,6 +74,6 @@ export default async function ProductPage({ params }: Props) {
         <DesktopProductDetail product={product} relatedProducts={relatedProducts} />
         <DesktopFooter />
       </div>
-    </MotionFeatures>
+    </>
   );
 }

@@ -22,7 +22,7 @@ Luxury fashion e-commerce site. Converted from static HTML into **Next.js 16 (Ap
 
 ## Structure
 ```
-app/           — 4 pages (layout, loading.tsx per segment)
+app/           — 5 pages (layout, no loading.tsx: see "Motion" in CLAUDE.md)
 components/    — 7 subdirs (layout, catalogue, product, checkout, success, shared)
 stores/        — cart-store.ts (Zustand: panier, menu, cart-open state; plus de Context Provider)
 components/    — Drawers.tsx client wrapper mounte CartDrawer + MenuDrawer dans layout
@@ -33,7 +33,7 @@ scripts/       — generate-products.mjs (génère les 72 produits mock)
 
 ## Client components (`"use client"`) — 12
 CartDrawer, MenuDrawer, CartButton, MenuButton, AddToCartButton, CheckoutForm,
-DesktopHeader, DesktopCheckout, DesktopCatalogue, MobileCatalogue, DesktopProductDetail, MobileProductDetail
+HeaderSearch, DesktopCheckout, DesktopCatalogue, MobileCatalogue, DesktopProductDetail, MobileProductDetail
 
 ## State Management
 - **Zustand** (`stores/cart-store.ts`) — panier, ouverture cart/menu
@@ -54,7 +54,7 @@ DesktopHeader, DesktopCheckout, DesktopCatalogue, MobileCatalogue, DesktopProduc
 
 ## Conventions
 - Tailwind config via `@theme inline` CSS (no `tailwind.config.*` file)
-- Skeleton loading via `loading.tsx` per route segment
+- Waiting for a page: a bar at the top of the screen (`instrumentation-client.ts`), no `loading.tsx`
 - Responsive via `block lg:hidden` / `hidden lg:block`
 - Original HTML preserved in `mobile/` and `desktop/` (reference only, not in build)
 

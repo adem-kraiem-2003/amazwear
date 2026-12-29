@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { restoreCartItems } from "@/lib/cart";
+import { lineKey, restoreCartItems, withLine } from "@/lib/cart";
 import { safeLocalStorage } from "./safe-storage";
 
 export type CartItem = {
@@ -18,8 +18,11 @@ type CartStore = {
   cartItems: CartItem[];
   cartOpen: boolean;
   menuOpen: boolean;
+  /** The line the open bag was opened for. */
+  lastAdded: string | null;
   addItem: (item: Omit<CartItem, "quantity">) => void;
   removeItem: (id: string, color: string, size: string) => void;
+  restoreItem: (item: CartItem, index: number) => void;
   updateQuantity: (id: string, color: string, size: string, delta: number) => void;
   setCartOpen: (open: boolean) => void;
   setMenuOpen: (open: boolean) => void;
@@ -33,23 +36,13 @@ export const useCartStore = create<CartStore>()(
       cartItems: [],
       cartOpen: false,
       menuOpen: false,
+      lastAdded: null,
 
       addItem: (item) =>
-        set((state) => {
-          const existing = state.cartItems.find(
-            (i) => i.id === item.id && i.color === item.color && i.size === item.size
-          );
-          if (existing) {
-            return {
-              cartItems: state.cartItems.map((i) =>
-                i.id === item.id && i.color === item.color && i.size === item.size
-                  ? { ...i, quantity: i.quantity + 1 }
-                  : i
-              ),
-            };
-          }
-          return { cartItems: [...state.cartItems, { ...item, quantity: 1 }] };
-        }),
+        set((state) => ({
+          cartItems: withLine(state.cartItems, { ...item, quantity: 1 }, state.cartItems.length),
+          lastAdded: lineKey(item),
+        })),
 
       removeItem: (id, color, size) =>
         set((state) => ({
@@ -57,6 +50,9 @@ export const useCartStore = create<CartStore>()(
             (i) => !(i.id === id && i.color === color && i.size === size)
           ),
         })),
+
+      restoreItem: (item, index) =>
+        set((state) => ({ cartItems: withLine(state.cartItems, item, index) })),
 
       updateQuantity: (id, color, size, delta) =>
         set((state) => ({
@@ -69,7 +65,7 @@ export const useCartStore = create<CartStore>()(
             .filter((i) => i.quantity > 0),
         })),
 
-      setCartOpen: (open) => set({ cartOpen: open }),
+      setCartOpen: (open) => set(open ? { cartOpen: true } : { cartOpen: false, lastAdded: null }),
       setMenuOpen: (open) => set({ menuOpen: open }),
     }),
     {

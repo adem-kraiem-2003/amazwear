@@ -1,0 +1,153 @@
+/*
+ * Page changes, drawn by the browser from React's <ViewTransition>. Only two have one: a card's photo travels to the
+ * product page, and the film leaves under an edge with the logo's slant. A browser without view transitions changes
+ * page at once.
+ */
+
+/*
+ * The next page is slow to come: a dark bar slides along a light one, at the top of the screen where browsers show that
+ * a page is loading. A page that is there within 150ms never shows it.
+ */
+html[data-page-change] body::before,
+html[data-page-change] body::after {
+  content: "";
+  position: fixed;
+  z-index: 60;
+  inset: 0 0 auto;
+  height: 3px;
+  pointer-events: none;
+}
+
+html[data-page-change] body::before {
+  background: var(--color-outline-variant);
+  animation: appear var(--motion-press) linear 150ms backwards;
+}
+
+html[data-page-change] body::after {
+  background: var(--color-primary);
+  animation: page-on-its-way 1.1s var(--ease-in-out-expo) 150ms infinite backwards;
+}
+
+@keyframes page-on-its-way {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* The browser ignores a tap on whatever it animates here: only the parts that move are given to it. */
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* The header stays where it is, over the photo that travels. */
+::view-transition-group(site-header) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-group(.carry) {
+  z-index: 10;
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-drawer);
+}
+
+::view-transition-image-pair(.carry) {
+  animation-duration: 380ms;
+}
+
+::view-transition-old(.carry),
+::view-transition-new(.carry) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 200ms;
+}
+
+/* Only the photo that was touched travels: the other cards leave with their page. */
+::view-transition-old(.carry):only-child {
+  display: none;
+}
+
+/* The film: a window with the logo's slant slides away while the picture in it moves the other way and stands still. */
+.film-stage,
+.film-still {
+  view-transition-name: film-stage;
+}
+
+::view-transition-old(.film-exit) {
+  display: none;
+}
+
+::view-transition-group(film-stage) {
+  z-index: 200;
+  animation: none;
+}
+
+::view-transition-image-pair(film-stage) {
+  inset: 0 calc(100svh * -0.3633);
+  overflow: clip;
+  animation: film-window 620ms var(--ease-cut) both;
+}
+
+::view-transition-old(film-stage) {
+  inset: 0 auto auto calc(100svh * 0.3633);
+  width: 100vw;
+  height: 100svh;
+  object-fit: cover;
+  object-position: 0 0;
+  animation: film-picture 620ms var(--ease-cut) both;
+}
+
+@keyframes film-window {
+  from { transform: translateX(0) skewX(-36deg); }
+  to { transform: translateX(calc(100vw + 100svh * 0.7266)) skewX(-36deg); }
+}
+
+@keyframes film-picture {
+  from { transform: skewX(36deg) translateX(0); }
+  to { transform: skewX(36deg) translateX(calc(-100vw - 100svh * 0.7266)); }
+}
+
+::view-transition-group(ryvo-logo) {
+  z-index: 300;
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-drawer);
+}
+
+::view-transition-old(ryvo-logo):not(:only-child) {
+  display: none;
+}
+
+::view-transition-new(ryvo-logo):not(:only-child) {
+  animation: none;
+}
+
+/* Film skipped: the header's logo waits for the edge to have passed. */
+::view-transition-new(ryvo-logo):only-child {
+  animation-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-page-change] body::before,
+  html[data-page-change] body::after {
+    animation: appear 1ms 150ms backwards !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

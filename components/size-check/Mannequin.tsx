@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { buildFor, type Build, type MannequinModel } from "@/lib/mannequin";
+import { prefersReducedMotion } from "@/lib/motion";
 import { loadMannequin } from "./loadMannequin";
 import { createMannequinRenderer, type MannequinRenderer } from "./mannequinRenderer";
 
@@ -47,7 +47,7 @@ export default function Mannequin({ height, weight, onUnavailable }: Props) {
   const scene = useRef<Scene | null>(null);
   const body = useRef({ height, weight });
   const dragFrom = useRef<number | null>(null);
-  const isCalm = useReducedMotion() ?? false;
+  const [isCalm] = useState(prefersReducedMotion);
 
   // Draws only while something moves, then stops until the next change.
   const wake = useRef(() => {});

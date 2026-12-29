@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import { SOLID_BUTTON } from "@/components/shared/button-looks";
 import type { Color } from "@/lib/types";
 
 type Props = {
@@ -37,7 +38,7 @@ export default function SizeAction({ size, isAvailable, color, otherColors, cont
           type="button"
           disabled={!isAvailable}
           onClick={() => onChoose(size)}
-          className="h-12 w-full rounded-DEFAULT bg-primary font-label-sm text-label-sm uppercase tracking-widest text-on-primary transition-transform duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-surface-container disabled:text-secondary disabled:active:scale-100"
+          className={`w-full ${SOLID_BUTTON}`}
         >
           {isAvailable ? `Choose size ${size}` : soldOut}
         </button>

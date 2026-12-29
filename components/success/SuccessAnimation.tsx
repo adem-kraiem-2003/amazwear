@@ -1,13 +1,11 @@
-import "@/styles/desktop.css";
+import "./success.css";
 
-export default function SuccessAnimation() {
+export default function SuccessAnimation({ className }: { className: string }) {
   return (
-    <div className="mb-12 relative w-24 h-24 flex items-center justify-center">
-      <svg className="w-full h-full text-primary" viewBox="0 0 52 52">
-        <circle className="success-circle" cx="26" cy="26" fill="none" r="24" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
-        <path className="success-check" d="M16 26l7.5 7.5L36 18" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+    <div className={`order-tile flex items-center justify-center rounded-full ${className}`}>
+      <svg className="size-1/2 text-on-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+        <path className="order-tick" d="M5 13l4 4L19 7" pathLength={1} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-
     </div>
   );
 }

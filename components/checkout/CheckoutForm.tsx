@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence } from "framer-motion";
-import * as m from "framer-motion/m";
+import { SOLID_BUTTON } from "@/components/shared/button-looks";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import SwapLabel from "@/components/shared/SwapLabel";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { useCartStore, type CartItem } from "@/stores/cart-store";
 import { ApiError, createOrder } from "@/lib/api";
 import { buildOrderPayload, cartTotal, missingVariantItems, orderFailureMessage, tooManyItemsMessage } from "@/lib/order";
@@ -13,10 +14,10 @@ import { formatPrice } from "@/lib/price";
 import { useOrderStore } from "@/stores/order-store";
 import { GOVERNORATES } from "@/lib/governorates";
 import { normalizeTunisianPhone, typedPhone } from "@/lib/phone";
+import { glideTo } from "@/lib/scroll";
 import { SHIPPING_FIELDS, validateShipping, type ShippingErrors, type ShippingField } from "@/lib/shipping";
 import CheckoutField from "./CheckoutField";
-
-const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
+import "./checkout-form.css";
 
 export type DirectOrder = {
   line: CartItem;
@@ -50,9 +51,19 @@ export default function CheckoutForm({ direct }: Props) {
   const [apiError, setApiError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [placedItems, setPlacedItems] = useState<CartItem[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
+  const isHydrated = useHydrated();
   // The mobile and desktop trees each render this form, so field ids must differ between them.
   const formId = useId();
+
+  // The server sends the form ready to fill: keep what was typed, or put back by the browser, before React took over.
+  useLayoutEffect(() => {
+    if (!formRef.current) return;
+    const held = Object.fromEntries(new FormData(formRef.current)) as Partial<typeof formData>;
+    if (!Object.values(held).some(Boolean)) return;
+    setFormData((prev) => ({ ...prev, ...held, phone: typedPhone(held.phone ?? "", "") }));
+  }, []);
 
   // Emptying the bag while this page is still shown would flash its empty state, so ordered lines go when it is left,
   // including by closing or reloading the tab, which would otherwise keep them in the saved bag.
@@ -67,7 +78,7 @@ export default function CheckoutForm({ direct }: Props) {
 
   // On a product page the button that failed can be far from this message.
   useEffect(() => {
-    if (apiError) errorRef.current?.scrollIntoView({ block: "nearest" });
+    if (apiError) glideTo(errorRef.current, "nearest");
   }, [apiError]);
 
   const handleChange = (field: string, value: string) => {
@@ -79,7 +90,7 @@ export default function CheckoutForm({ direct }: Props) {
   const focusField = (form: EventTarget, field: ShippingField) => {
     const control = (form as HTMLFormElement).elements.namedItem(field) as HTMLElement | null;
     control?.focus({ preventScroll: true });
-    control?.scrollIntoView({ block: "center" });
+    glideTo(control, "center");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -130,7 +141,6 @@ export default function CheckoutForm({ direct }: Props) {
     setApiError(orderFailureMessage(result.error instanceof ApiError ? result.error.details : []));
   };
 
-  // styled-jsx only scopes a className written on the element, not one that arrives through a spread.
   const inputClass = (field: ShippingField | "note") =>
     `input-underline w-full font-body-md text-body-md text-primary placeholder-outline ${
       field !== "note" && errors[field] ? "error" : ""
@@ -157,46 +167,22 @@ export default function CheckoutForm({ direct }: Props) {
 
   const submit = (
     <button
-      type="submit"
+      // Submitted before React took over, the form would reload the page with the shopper's details in its address.
+      type={isHydrated ? "submit" : "button"}
       disabled={processing || Boolean(direct?.blockedLabel)}
-      className={`w-full h-12 flex items-center justify-center overflow-hidden transition-[background-color,transform] duration-200 active:scale-[0.98] ${
-        direct ? "rounded-DEFAULT font-label-sm text-label-sm uppercase tracking-widest" : "rounded font-body-md text-body-md font-medium"
-      } ${
-        processing
-          ? "processing-bg text-on-primary"
-          : "bg-primary text-on-primary disabled:bg-surface-container disabled:text-secondary disabled:cursor-not-allowed disabled:active:scale-100"
-      }`}
+      className={`w-full ${SOLID_BUTTON} ${processing ? "processing-bg" : ""}`}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {processing ? (
-          <m.span
-            key="processing"
-            className="flex items-center gap-2"
-            initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
-            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-            exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
-            transition={{ duration: 0.2, ease: EASE }}
-          >
-            Processing
-            <PhosphorIcon icon="progress_activity" className="animate-spin" size={16} />
-          </m.span>
-        ) : (
-          <m.span
-            key="submit"
-            initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
-            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-            exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
-            transition={{ duration: 0.2, ease: EASE }}
-          >
-            {direct ? direct.blockedLabel ?? "Order now" : "Complete Order"}
-          </m.span>
-        )}
-      </AnimatePresence>
+      <SwapLabel
+        isSwapped={processing}
+        next={<>Processing <PhosphorIcon icon="progress_activity" className="animate-spin" size={16} /></>}
+      >
+        {direct ? direct.blockedLabel ?? "Order now" : "Complete Order"}
+      </SwapLabel>
     </button>
   );
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} noValidate>
       {direct?.placeSubmit(submit)}
       <div className="space-y-8">
         <section className="space-y-6">
@@ -240,7 +226,7 @@ export default function CheckoutForm({ direct }: Props) {
           )}
         </section>
         {apiError && (
-          <p ref={errorRef} role="alert" className="scroll-mt-32 scroll-mb-28 text-error font-body-md text-body-md text-sm">{apiError}</p>
+          <p ref={errorRef} role="alert" className="appear scroll-mt-32 scroll-mb-28 text-error font-body-md text-body-md text-sm">{apiError}</p>
         )}
         {direct && (
           <p className="flex justify-between gap-4 font-body-md text-body-md text-primary">
@@ -248,49 +234,11 @@ export default function CheckoutForm({ direct }: Props) {
             <span>{formatPrice(direct.line.price)}</span>
           </p>
         )}
-        <p className="font-label-sm text-label-sm text-secondary text-center">
+        <p className="font-label-sm text-label-sm leading-normal text-balance text-secondary text-center">
           We&apos;ll call you to confirm your order. You pay on delivery.
         </p>
         {direct ? direct.belowFields?.(submit) : submit}
       </div>
-      <style jsx>{`
-        .input-underline {
-          border: none;
-          border-bottom: 1px solid #cfc4c5;
-          background-color: transparent;
-          padding: 12px 0;
-          transition: border-color 0.2s ease;
-        }
-        .input-underline.with-prefix {
-          padding-left: 3rem;
-        }
-        .input-underline:focus {
-          outline: none;
-          border-bottom: 1px solid #000000;
-          box-shadow: none;
-        }
-        .input-underline.error {
-          border-bottom: 1px solid #ba1a1a;
-        }
-        select.input-underline {
-          appearance: none;
-          padding-right: 24px;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23000000'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-          background-repeat: no-repeat;
-          background-position: right center;
-          background-size: 16px;
-        }
-        @keyframes shimmer {
-          0% { background-position: -1000px 0; }
-          100% { background-position: 1000px 0; }
-        }
-        /* Global: the button is built outside the tree that styled-jsx scopes. */
-        :global(.processing-bg) {
-          animation: shimmer 2s infinite linear;
-          background: linear-gradient(to right, #000 4%, #333 25%, #000 36%);
-          background-size: 1000px 100%;
-        }
-      `}</style>
     </form>
   );
 }

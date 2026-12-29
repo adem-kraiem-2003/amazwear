@@ -1,0 +1,71 @@
+/* What sticks under the header stops at this height: `below-header` in globals.css. */
+:root {
+  --header-height: 4rem;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --header-height: 7rem;
+  }
+}
+
+/*
+ * What a script or the Tab key brings stops there too. Not every control: the page would move under a finger that
+ * touches one near an edge. Nor a padding on the page: it would jump when the focus goes back to the header.
+ */
+main :is(:focus-visible, [tabindex="-1"]) {
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+/*
+ * Scrolling gives 32px of the desktop header back to the page: its top slides out of view while what it holds stays in
+ * the middle of the part that is left. A browser that can't tie a movement to the scroll keeps the full height.
+ */
+@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    :root {
+      --header-height: 5rem;
+    }
+
+    .desktop-header {
+      top: -2rem;
+    }
+
+    .desktop-header-row {
+      animation: header-recentres linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 2rem;
+    }
+
+    .desktop-header-logo {
+      animation: header-logo-shrinks linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 2rem;
+    }
+  }
+}
+
+@keyframes header-recentres {
+  to { transform: translateY(1rem); }
+}
+
+@keyframes header-logo-shrinks {
+  to { transform: scale(0.72); }
+}
+
+/* Drawn as the page starts to pass under the header, and always there where the scroll can't draw it. */
+.header-line::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--color-surface-container-highest);
+}
+
+@supports (animation-timeline: scroll()) {
+  .header-line::after {
+    animation: appear linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 2rem;
+  }
+}

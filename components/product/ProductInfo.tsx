@@ -1,13 +1,10 @@
-"use client";
-
-import { useState } from "react";
-import { AnimatePresence } from "framer-motion";
-import * as m from "framer-motion/m";
-import PhosphorIcon from "@/components/shared/PhosphorIcon";
-import ShareButton from "./ShareButton";
+import OldPrice from "@/components/shared/OldPrice";
 import ProductBadge from "@/components/shared/ProductBadge";
 import { priceLabel } from "@/lib/price";
-import OldPrice from "@/components/shared/OldPrice";
+import Accordion from "./Accordion";
+import ShareButton from "./ShareButton";
+
+const SECTION = "border-b border-surface-container px-margin-mobile";
 
 type Props = {
   name: string;
@@ -20,18 +17,7 @@ type Props = {
   isNew?: boolean;
 };
 
-const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
-
-export default function ProductInfo({ name, price, originalPrice, currency, description, details, soldOut, isNew }: Props) {
-  const [expanded, setExpanded] = useState<string[]>(["details"]);
-
-  const toggle = (id: string) =>
-    setExpanded((prev) =>
-      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
-    );
-
-  const hasDetails = description || (details && details.length > 0);
-
+export default function ProductInfo({ name, price, originalPrice, currency, description, details = [], soldOut, isNew }: Props) {
   return (
     <>
       <div className="px-margin-mobile py-6 flex flex-col gap-unit">
@@ -48,82 +34,26 @@ export default function ProductInfo({ name, price, originalPrice, currency, desc
 
       <div className="w-full h-px bg-surface-container" />
 
-      {hasDetails && (
-        <div className="border-b border-surface-container">
-          <button
-            onClick={() => toggle("details")}
-            className="w-full px-margin-mobile py-4 flex items-center justify-between text-left"
-            aria-expanded={expanded.includes("details")}
-          >
-            <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">
-              Details
-            </span>
-            <m.span
-              animate={{ rotate: expanded.includes("details") ? 45 : 0 }}
-              transition={{ duration: 0.2, ease: EASE }}
-              className="text-secondary"
-            >
-              <PhosphorIcon icon="add" size={20} />
-            </m.span>
-          </button>
-          <AnimatePresence initial={false}>
-            {expanded.includes("details") && (
-              <m.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: EASE }}
-                className="overflow-hidden"
-              >
-                <div className="px-margin-mobile pb-6 flex flex-col gap-3 font-body-md text-body-md text-on-surface-variant">
-                  {description && <p>{description}</p>}
-                  {details && details.length > 0 && (
-                    <ul className="list-disc pl-4 space-y-1 text-secondary">
-                      {details.map((d, i) => (
-                        <li key={i}>{d}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </m.div>
+      {(description || details.length > 0) && (
+        <Accordion title="Details" isOpenAtFirst className={SECTION}>
+          <div className="pb-6 flex flex-col gap-3 font-body-md text-body-md text-on-surface-variant">
+            {description && <p>{description}</p>}
+            {details.length > 0 && (
+              <ul className="list-disc pl-4 space-y-1 text-secondary">
+                {details.map((detail) => (
+                  <li key={detail}>{detail}</li>
+                ))}
+              </ul>
             )}
-          </AnimatePresence>
-        </div>
+          </div>
+        </Accordion>
       )}
 
-      <div className="border-b border-surface-container">
-        <button
-          onClick={() => toggle("shipping")}
-          className="w-full px-margin-mobile py-4 flex items-center justify-between text-left"
-          aria-expanded={expanded.includes("shipping")}
-        >
-          <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">
-            Shipping &amp; Returns
-          </span>
-          <m.span
-            animate={{ rotate: expanded.includes("shipping") ? 45 : 0 }}
-            transition={{ duration: 0.2, ease: EASE }}
-            className="text-secondary"
-          >
-            <PhosphorIcon icon="add" size={20} />
-          </m.span>
-        </button>
-        <AnimatePresence initial={false}>
-          {expanded.includes("shipping") && (
-            <m.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3, ease: EASE }}
-              className="overflow-hidden"
-            >
-              <p className="px-margin-mobile pb-6 font-body-md text-body-md text-secondary">
-                Payment on delivery. Returns accepted within 30 days — items must be unworn and in original packaging.
-              </p>
-            </m.div>
-          )}
-        </AnimatePresence>
-      </div>
+      <Accordion title="Shipping &amp; Returns" className={SECTION}>
+        <p className="pb-6 font-body-md text-body-md text-secondary">
+          Payment on delivery. Returns accepted within 30 days — items must be unworn and in original packaging.
+        </p>
+      </Accordion>
     </>
   );
 }

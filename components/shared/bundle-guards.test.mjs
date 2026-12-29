@@ -18,7 +18,7 @@ test("every icon name used in the code has a drawing", () => {
   assert.deepEqual(used.filter((use) => !known.has(use.split(" ")[0])), []);
 });
 
-test("only the film loads the full animation library", () => {
-  const full = sources.filter((file) => !file.startsWith("components/film/") && /import \{[^}]*\bmotion\b[^}]*\} from "framer-motion"/.test(read(file)));
-  assert.deepEqual(full, []);
+test("only the film loads the animation library", () => {
+  const users = sources.filter((file) => /from "framer-motion/.test(read(file)));
+  assert.deepEqual(users.filter((file) => !file.startsWith("components/film/")), []);
 });
