@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence } from "framer-motion";
-import * as m from "framer-motion/m";
+import { SOLID_BUTTON } from "@/components/shared/button-looks";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import SwapLabel from "@/components/shared/SwapLabel";
 import { useCartStore, type CartItem } from "@/stores/cart-store";
 import { ApiError, createOrder } from "@/lib/api";
 import { buildOrderPayload, cartTotal, missingVariantItems, orderFailureMessage, tooManyItemsMessage } from "@/lib/order";
@@ -15,8 +15,6 @@ import { GOVERNORATES } from "@/lib/governorates";
 import { normalizeTunisianPhone, typedPhone } from "@/lib/phone";
 import { SHIPPING_FIELDS, validateShipping, type ShippingErrors, type ShippingField } from "@/lib/shipping";
 import CheckoutField from "./CheckoutField";
-
-const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
 
 export type DirectOrder = {
   line: CartItem;
@@ -159,39 +157,14 @@ export default function CheckoutForm({ direct }: Props) {
     <button
       type="submit"
       disabled={processing || Boolean(direct?.blockedLabel)}
-      className={`w-full h-12 flex items-center justify-center overflow-hidden transition-[background-color,transform] duration-200 active:scale-[0.98] ${
-        direct ? "rounded-DEFAULT font-label-sm text-label-sm uppercase tracking-widest" : "rounded font-body-md text-body-md font-medium"
-      } ${
-        processing
-          ? "processing-bg text-on-primary"
-          : "bg-primary text-on-primary disabled:bg-surface-container disabled:text-secondary disabled:cursor-not-allowed disabled:active:scale-100"
-      }`}
+      className={`w-full ${SOLID_BUTTON} ${processing ? "processing-bg" : ""}`}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {processing ? (
-          <m.span
-            key="processing"
-            className="flex items-center gap-2"
-            initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
-            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-            exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
-            transition={{ duration: 0.2, ease: EASE }}
-          >
-            Processing
-            <PhosphorIcon icon="progress_activity" className="animate-spin" size={16} />
-          </m.span>
-        ) : (
-          <m.span
-            key="submit"
-            initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
-            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-            exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
-            transition={{ duration: 0.2, ease: EASE }}
-          >
-            {direct ? direct.blockedLabel ?? "Order now" : "Complete Order"}
-          </m.span>
-        )}
-      </AnimatePresence>
+      <SwapLabel
+        isSwapped={processing}
+        next={<>Processing <PhosphorIcon icon="progress_activity" className="animate-spin" size={16} /></>}
+      >
+        {direct ? direct.blockedLabel ?? "Order now" : "Complete Order"}
+      </SwapLabel>
     </button>
   );
 
@@ -289,6 +262,7 @@ export default function CheckoutForm({ direct }: Props) {
           animation: shimmer 2s infinite linear;
           background: linear-gradient(to right, #000 4%, #333 25%, #000 36%);
           background-size: 1000px 100%;
+          color: var(--color-on-primary);
         }
       `}</style>
     </form>

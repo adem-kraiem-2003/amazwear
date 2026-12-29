@@ -8,8 +8,9 @@ import { useDialog } from "./useDialog";
 const PANEL_MS = 350;
 
 const SIDES = {
-  left: "left-0 -translate-x-full",
-  right: "right-0 translate-x-full",
+  left: "inset-y-0 left-0 -translate-x-full group-data-shown/drawer:translate-x-0",
+  right: "inset-y-0 right-0 translate-x-full group-data-shown/drawer:translate-x-0",
+  bottom: "inset-x-0 bottom-0 translate-y-full group-data-shown/drawer:translate-y-0",
 };
 
 type Props = {
@@ -70,7 +71,7 @@ export default function Drawer({ open, onClose, side, label, className, still, c
       />
       {still}
       <div
-        className={`absolute inset-y-0 flex flex-col transition-transform duration-panel ease-drawer group-data-shown/drawer:translate-x-0 ${SIDES[side]} ${className}`}
+        className={`absolute flex flex-col transition-transform duration-panel ease-drawer ${SIDES[side]} ${className}`}
       >
         {children}
       </div>

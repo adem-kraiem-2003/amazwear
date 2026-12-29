@@ -2,6 +2,9 @@ import { useId } from "react";
 
 type Color = { name: string; hex: string };
 
+const RING =
+  "before:absolute before:inset-0 before:rounded-full before:border before:border-primary before:scale-75 before:opacity-0 before:transition-[scale,opacity] hover:before:scale-100 hover:before:opacity-40 peer-checked:before:scale-100 peer-checked:before:opacity-100";
+
 type Props = {
   colors: Color[];
   selectedColor: string;
@@ -35,14 +38,11 @@ export default function ColorSelector({ colors, selectedColor, soldOut, onAim, o
             <label
               htmlFor={`${groupId}-color-${c.name}`}
               onPointerEnter={() => onAim?.(c.name)}
-              className="color-swatch hit-44 block w-8 h-8 rounded-full cursor-pointer border transition-transform hover:scale-110 flex items-center justify-center p-0.5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
-              style={{
-                borderColor: selectedColor === c.name ? "#000000" : "transparent",
-              }}
+              className={`hit-44 block size-8 rounded-full cursor-pointer p-[3px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${RING}`}
             >
               <span className="block w-full h-full rounded-full" style={{ backgroundColor: c.hex }} />
               {soldOut.includes(c.name) && (
-                <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-0.5 -rotate-45 bg-white mix-blend-difference" />
+                <span aria-hidden="true" className="absolute inset-x-[3px] top-1/2 h-0.5 -translate-y-1/2 -rotate-54 bg-white mix-blend-difference" />
               )}
               <span className="sr-only">
                 {c.name}

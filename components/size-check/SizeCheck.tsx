@@ -11,12 +11,12 @@ import SizeAnswer from "./SizeAnswer";
 import SizeTable from "./SizeTable";
 import type { SizeCheckProps } from "./types";
 
-type Props = SizeCheckProps & { titleId: string; onClose: () => void };
+type Props = SizeCheckProps & { onClose: () => void };
 
 const HEIGHT = { min: 100, max: 230 };
 const WEIGHT = { min: 30, max: 200 };
 
-export default function SizeCheck({ guide, inStock, color, colorsWith, onChoose, titleId, onClose }: Props) {
+export default function SizeCheck({ guide, inStock, color, colorsWith, onChoose, onClose }: Props) {
   const [body, setBody] = useState<Body>(recallBody);
   const update = (change: Partial<Body>) => {
     const next = { ...body, ...change };
@@ -44,7 +44,7 @@ export default function SizeCheck({ guide, inStock, color, colorsWith, onChoose,
   return (
     <>
       <header className="flex shrink-0 items-center justify-between px-margin-mobile pt-2">
-        <h2 id={titleId} className="font-headline-md text-headline-md text-primary">Size Check</h2>
+        <h2 className="font-headline-md text-headline-md text-primary">Size Check</h2>
         <button
           type="button"
           aria-label="Close size check"

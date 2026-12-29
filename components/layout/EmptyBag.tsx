@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OUTLINE_BUTTON } from "@/components/shared/button-looks";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { COLLECTION_PATH } from "@/lib/routes";
 
@@ -26,7 +27,7 @@ export default function EmptyBag({ onLeave }: { onLeave: () => void }) {
       <Link
         href={COLLECTION_PATH}
         onClick={onLeave}
-        className="font-label-sm text-label-sm uppercase tracking-widest border border-primary text-primary px-8 py-4 hover:bg-primary hover:text-on-primary transition-[background-color,color,scale] active:scale-[0.97]"
+        className={`px-8 ${OUTLINE_BUTTON}`}
       >
         Explore Collection
       </Link>

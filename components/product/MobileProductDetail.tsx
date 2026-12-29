@@ -27,7 +27,7 @@ type Props = {
 
 function BottomBar({ children }: { children: ReactNode }) {
   return (
-    <div className="fixed bottom-0 left-0 w-full grid grid-flow-col auto-cols-fr gap-3 bg-background/95 backdrop-blur-md border-t border-surface-container p-4 pb-6 z-50">
+    <div className="fixed bottom-0 left-0 w-full grid grid-flow-col auto-cols-fr gap-3 bg-background border-t border-surface-container p-4 pb-6 z-50">
       {children}
     </div>
   );

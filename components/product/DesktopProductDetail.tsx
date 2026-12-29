@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence } from "framer-motion";
-import * as m from "framer-motion/m";
 import type { Product } from "@/lib/types";
 import { colorsInStock, keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
 import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
 import { loadPhoto } from "@/lib/image";
 import { scrollToTop } from "@/lib/scroll";
 import { usableGuide } from "@/lib/size-check";
+import Accordion from "./Accordion";
 import DesktopImageGallery from "./DesktopImageGallery";
 import ColorSelector from "./ColorSelector";
 import SizeSelector from "./SizeSelector";
@@ -18,7 +17,6 @@ import AddToCartButton from "./AddToCartButton";
 import QuickOrder from "./QuickOrder";
 import ProductBadge from "@/components/shared/ProductBadge";
 import DesktopRelatedProducts from "./DesktopRelatedProducts";
-import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { priceLabel } from "@/lib/price";
 import OldPrice from "@/components/shared/OldPrice";
 
@@ -30,12 +28,7 @@ type Props = {
   relatedProducts: Product[];
 };
 
-const accordionSections = [
-  { id: "description", label: "Description" },
-  { id: "shipping", label: "Shipping & Returns" },
-];
-
-const shippingContent = "Payment on delivery. Returns accepted within 30 days of delivery — items must be unworn and in original packaging.";
+const SECTION = "border-t border-outline-variant";
 
 export default function DesktopProductDetail({ product, relatedProducts }: Props) {
   const [selectedColor, setSelectedColor] = useState(() => openingColor(product));
@@ -43,7 +36,6 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
   const inStock = sizesInStock(product, selectedColor);
   const selectedSize = keepSize(inStock, chosenSize);
   const [pickedPhoto, setPickedPhoto] = useState(0);
-  const [expanded, setExpanded] = useState<string[]>(["description"]);
 
   const photos = galleryPhotos(product);
   const imageIndex = photoIndex(photos, selectedColor, pickedPhoto);
@@ -62,18 +54,6 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
 
   const cartImage = product.colorImages?.[selectedColor]?.[0] ?? product.images[0];
   const choiceSoldOut = product.soldOut || (Boolean(selectedColor) && inStock.length === 0);
-
-  const toggle = (id: string) => {
-    setExpanded((prev) =>
-      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
-    );
-  };
-
-  const getContent = (id: string) => {
-    if (id === "description") return product.description;
-    if (id === "shipping") return shippingContent;
-    return "";
-  };
 
   const addToCart = (
     <AddToCartButton
@@ -126,48 +106,15 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
               />
             )}
 
-            <div className="mt-8">
-              {accordionSections.map((section, idx) => {
-                const isOpen = expanded.includes(section.id);
-                return (
-                  <div
-                    key={section.id}
-                    className={`border-t border-outline-variant ${idx === accordionSections.length - 1 ? "border-b" : ""}`}
-                  >
-                    <button
-                      onClick={() => toggle(section.id)}
-                      className="w-full flex justify-between items-center py-4 text-left group"
-                      aria-expanded={isOpen}
-                    >
-                      <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">
-                        {section.label}
-                      </span>
-                      <m.span
-                        animate={{ rotate: isOpen ? 45 : 0 }}
-                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
-                        className="text-secondary"
-                      >
-                        <PhosphorIcon icon="add" className="group-hover:text-primary transition-colors duration-150" />
-                      </m.span>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <m.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
-                          className="overflow-hidden"
-                        >
-                          <p className="pb-4 text-secondary font-body-md text-body-md">
-                            {getContent(section.id)}
-                          </p>
-                        </m.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
+            <div className="mt-8 border-b border-outline-variant">
+              <Accordion title="Description" isOpenAtFirst className={SECTION}>
+                <p className="pb-4 text-secondary font-body-md text-body-md">{product.description}</p>
+              </Accordion>
+              <Accordion title="Shipping &amp; Returns" className={SECTION}>
+                <p className="pb-4 text-secondary font-body-md text-body-md">
+                  Payment on delivery. Returns accepted within 30 days of delivery — items must be unworn and in original packaging.
+                </p>
+              </Accordion>
             </div>
           </div>
         </div>

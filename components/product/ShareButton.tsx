@@ -41,13 +41,13 @@ export default function ShareButton({ name }: { name: string }) {
   return (
     <div className="flex items-center gap-2 shrink-0">
       <span role="status" className="font-label-sm text-label-sm text-secondary">
-        {message}
+        {message && <span className="appear">{message}</span>}
       </span>
       <button
         type="button"
         aria-label="Share this product"
         onClick={handleClick}
-        className="p-2 -mr-2 text-secondary hover:text-primary transition-colors active:scale-90 duration-150"
+        className="hit-44 p-2 -mr-2 text-secondary hover:text-primary transition-[color,scale] active:scale-90"
       >
         <PhosphorIcon icon="share" />
       </button>

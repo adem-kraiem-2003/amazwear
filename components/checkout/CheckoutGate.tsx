@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { OUTLINE_BUTTON } from "@/components/shared/button-looks";
 import { COLLECTION_PATH } from "@/lib/routes";
 import { useCartStore } from "@/stores/cart-store";
 
@@ -14,7 +15,7 @@ export default function CheckoutGate({ children }: { children: ReactNode }) {
       <h1 className="font-headline-md text-headline-md text-primary">Your bag is empty</h1>
       <Link
         href={COLLECTION_PATH}
-        className="font-label-sm text-label-sm uppercase tracking-widest border border-primary text-primary px-8 py-3 hover:bg-primary hover:text-on-primary transition-[background-color,color] duration-200"
+        className={`px-8 ${OUTLINE_BUTTON}`}
       >
         Explore Collection
       </Link>

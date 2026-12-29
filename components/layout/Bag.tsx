@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { SOLID_BUTTON } from "@/components/shared/button-looks";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import RollingNumber from "@/components/shared/RollingNumber";
 import { bagRows, cartUnits, lineKey, type RemovedLine } from "@/lib/cart";
@@ -79,7 +80,7 @@ export default function Bag({ onClose }: { onClose: () => void }) {
           </div>
           <Link
             href="/checkout"
-            className="w-full bg-primary text-on-primary font-label-sm text-label-sm uppercase tracking-widest py-4 rounded-lg flex items-center justify-center gap-2 hover:bg-on-surface transition-[background-color,scale] active:scale-[0.98]"
+            className={`w-full ${SOLID_BUTTON}`}
             onClick={onClose}
           >
             <span>Continue to Checkout</span>

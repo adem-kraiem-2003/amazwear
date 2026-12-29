@@ -5,12 +5,11 @@ import MobileCheckout from "@/components/checkout/MobileCheckout";
 import DesktopCheckout from "@/components/checkout/DesktopCheckout";
 import CheckoutSkeleton from "@/components/checkout/CheckoutSkeleton";
 import DelayedRender from "@/components/shared/DelayedRender";
-import MotionFeatures from "@/components/shared/MotionFeatures";
 import "@/styles/mobile.css";
 
 export default function CheckoutPage() {
   return (
-    <MotionFeatures>
+    <>
       <div className="block lg:hidden">
         <MobileHeader />
         <div className="pt-24 pb-24">
@@ -26,6 +25,6 @@ export default function CheckoutPage() {
         </DelayedRender>
         <DesktopFooter />
       </div>
-    </MotionFeatures>
+    </>
   );
 }

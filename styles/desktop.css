@@ -6,17 +6,6 @@
   scrollbar-width: none;
 }
 
-input[type="radio"]:checked + label.color-swatch {
-  border-color: #000000;
-  padding: 2px;
-}
-
-input[type="radio"]:checked + label.size-swatch {
-  background-color: #000000;
-  color: #ffffff;
-  border-color: #000000;
-}
-
 .success-check {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;

@@ -51,19 +51,24 @@ html {
     inset: 0 -40%;
     background: var(--cut-color, var(--color-primary));
     transform: translateX(-100%) skewX(-36deg);
-    transition: transform var(--motion-quick) var(--ease-out-expo);
+    transition: transform var(--motion-quick) var(--ease-cut);
   }
 }
 
-/* The slab covers a control that is pointed at. */
+/* The slab covers a control that is pointed at, or one marked data-filled. */
 @utility cut-fill {
   @apply cut-slab;
 
   @media (hover: hover) {
-    &:hover::before {
+    &:hover:not(:disabled)::before {
       transform: skewX(-36deg);
       transition-duration: var(--motion-move);
     }
+  }
+
+  &[data-filled]::before {
+    transform: skewX(-36deg);
+    transition-duration: var(--motion-move);
   }
 }
 

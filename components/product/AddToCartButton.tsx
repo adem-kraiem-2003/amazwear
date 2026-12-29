@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence } from "framer-motion";
-import * as m from "framer-motion/m";
+import { useEffect, useState } from "react";
 import { useCartStore } from "@/stores/cart-store";
+import { OUTLINE_BUTTON, SOLID_BUTTON } from "@/components/shared/button-looks";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import SwapLabel from "@/components/shared/SwapLabel";
 import { blockedLabel } from "@/lib/stock";
+
+const ADDED_MS = 2200;
 
 type Props = {
   productId?: string;
@@ -34,7 +36,12 @@ export default function AddToCartButton({
   const addItem = useCartStore((s) => s.addItem);
   const setCartOpen = useCartStore((s) => s.setCartOpen);
   const blocked = blockedLabel(Boolean(soldOut), selectedColor ?? "", selectedSize ?? "");
-  const idleLabel = blocked ?? "Add to Cart";
+
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), ADDED_MS);
+    return () => clearTimeout(timer);
+  }, [added]);
 
   const handleClick = () => {
     if (productId && productName) {
@@ -50,7 +57,6 @@ export default function AddToCartButton({
       setCartOpen(true);
     }
     setAdded(true);
-    setTimeout(() => setAdded(false), 2200);
   };
 
   return (
@@ -58,40 +64,12 @@ export default function AddToCartButton({
       type="button"
       onClick={handleClick}
       disabled={Boolean(blocked)}
-      className={`w-full h-12 rounded-DEFAULT font-label-sm text-label-sm uppercase tracking-widest flex items-center justify-center gap-2 transition-[background-color,transform] duration-200 active:scale-[0.97] overflow-hidden relative disabled:bg-surface-container disabled:text-secondary disabled:cursor-not-allowed disabled:active:scale-100 ${
-        added
-          ? "bg-tertiary-container text-on-tertiary"
-          : outline
-            ? "border border-primary text-primary disabled:border-transparent"
-            : "bg-primary text-on-primary"
-      }`}
+      data-filled={added && !blocked ? "" : undefined}
+      className={`w-full ${outline ? OUTLINE_BUTTON : SOLID_BUTTON}`}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {added ? (
-          <m.span
-            key="added"
-            className="flex items-center gap-2"
-            initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
-            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-            exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
-          >
-            <span>Added</span>
-            <PhosphorIcon icon="check" />
-          </m.span>
-        ) : (
-          <m.span
-            key="add"
-            className="flex items-center gap-2"
-            initial={{ opacity: 0, filter: "blur(4px)", y: 6 }}
-            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-            exit={{ opacity: 0, filter: "blur(4px)", y: -6 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
-          >
-            <span>{idleLabel}</span>
-          </m.span>
-        )}
-      </AnimatePresence>
+      <SwapLabel isSwapped={added && !blocked} next={<>Added <PhosphorIcon icon="check" /></>}>
+        {blocked ?? "Add to Cart"}
+      </SwapLabel>
     </button>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "@/lib/types";
-import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import { CARD_CONTROL_REVEAL } from "@/components/catalogue/CardCarousel";
 import ProductImage from "@/components/shared/ProductImage";
 import { priceLabel } from "@/lib/price";
 import OldPrice from "@/components/shared/OldPrice";
@@ -22,13 +22,13 @@ export default function DesktopRelatedProducts({ relatedProducts }: Props) {
             <div className="aspect-4-5 bg-surface-container-low mb-4 overflow-hidden relative">
               <ProductImage
                 alt={p.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                className="w-full h-full object-cover"
                 src={p.images[0]}
                 size="card"
                 loading="lazy"
               />
-              <span aria-hidden="true" className="absolute bottom-4 right-4 w-10 h-10 bg-surface/80 backdrop-blur-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-sm">
-                <PhosphorIcon icon="add" className="text-primary" size={14} />
+              <span aria-hidden="true" className={`absolute bottom-4 left-3 flex h-10 items-center bg-surface px-5 font-label-sm text-label-sm uppercase tracking-widest text-primary ${CARD_CONTROL_REVEAL}`}>
+                View
               </span>
             </div>
             <h3 className="font-body-md text-body-md text-primary">{p.name}</h3>
