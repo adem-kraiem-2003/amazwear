@@ -23,7 +23,7 @@ export default function ColorSelector({ colors, selectedColor, soldOut, onAim, o
       <span className="font-label-sm text-label-sm uppercase text-secondary">
         Color: <span className="text-primary ml-1">{selectedColor}</span>
       </span>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         {colors.map((c) => (
           <div key={c.name} className="relative">
             <input

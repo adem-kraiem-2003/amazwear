@@ -62,7 +62,7 @@ export default function BagLine({ item, isNew, isRemoved, onQuantity, onRemove, 
                 {item.size && <p className="font-label-sm text-label-sm text-secondary">/ Size: {item.size}</p>}
               </div>
             </div>
-            <div className="flex items-center justify-between mt-4">
+            <div className="flex flex-wrap items-center justify-between gap-y-4 mt-4">
               <div className="flex items-center border border-surface-container rounded-DEFAULT bg-surface">
                 <button
                   type="button"
