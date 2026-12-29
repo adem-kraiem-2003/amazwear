@@ -24,7 +24,7 @@ export default async function CollectionPage() {
       <div className="block lg:hidden">
         <MobileHeader />
         <div className="pt-16 pb-24">
-          <MobileCatalogue products={products} categories={categories} />
+          <MobileCatalogue products={products} />
         </div>
       </div>
       <div className="hidden lg:block">

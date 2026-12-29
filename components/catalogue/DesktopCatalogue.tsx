@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import type { Category, Product } from "@/lib/types";
 import FilterSidebar, { FilterState, DEFAULT_FILTERS } from "./FilterSidebar";
@@ -13,14 +13,26 @@ import { priceLabel } from "@/lib/price";
 import OldPrice from "@/components/shared/OldPrice";
 import DesktopHeader from "@/components/layout/DesktopHeader";
 import { searchProducts } from "@/lib/search";
+import { showFromStart } from "@/lib/scroll";
 import { keepShown, revealStyle } from "@/components/shared/reveal";
 
 // The cards follow one another when the page opens, not after a filter, a sort or a page change.
 const STAGGER = 0.055;
 
-function DesktopProductGrid({ products, isOpening }: { products: Product[]; isOpening: boolean }) {
+type GridProps = {
+  products: Product[];
+  isOpening: boolean;
+  ref: Ref<HTMLElement>;
+};
+
+function DesktopProductGrid({ products, isOpening, ref }: GridProps) {
   return (
-    <section className="grid grid-cols-2 lg:grid-cols-3 gap-x-gutter gap-y-12">
+    <section
+      ref={ref}
+      tabIndex={-1}
+      aria-label="Products"
+      className="grid grid-cols-2 lg:grid-cols-3 gap-x-gutter gap-y-12 scroll-mt-32 outline-none"
+    >
       {products.map((p, idx) => (
         <article
           key={p.id}
@@ -91,6 +103,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [isOpening, setIsOpening] = useState(true);
+  const grid = useRef<HTMLElement>(null);
 
   const availableSizes = useMemo(() => {
     const seen = new Set<string>();
@@ -150,6 +163,11 @@ export default function DesktopCatalogue({ products, categories }: Props) {
     setIsOpening(false);
   };
 
+  const openPage = (next: number) => {
+    showPage(next);
+    showFromStart(grid.current);
+  };
+
   const handleFiltersChange = (next: FilterState) => {
     setFilters(next);
     showPage(1);
@@ -177,7 +195,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
         />
 
         <div className="flex-1 min-w-0 flex flex-col gap-12">
-          <DesktopProductGrid products={visible} isOpening={isOpening} />
+          <DesktopProductGrid ref={grid} products={visible} isOpening={isOpening} />
 
           {visible.length === 0 && (
             <div className="py-24 text-center">
@@ -198,7 +216,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
           )}
 
           {totalPages > 1 && (
-            <Pagination page={page} totalPages={totalPages} onChange={showPage} />
+            <Pagination page={page} totalPages={totalPages} onChange={openPage} />
           )}
         </div>
       </div>

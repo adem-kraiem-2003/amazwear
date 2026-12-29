@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Fold from "@/components/shared/Fold";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 
 export type SortOption = "featured" | "price-asc" | "price-desc" | "new";
@@ -45,15 +46,13 @@ function Section({ title, children, defaultOpen = true }: SectionProps) {
         <PhosphorIcon
           icon="add"
           size={16}
-          className={`text-secondary transition-transform duration-200 ${open ? "rotate-45" : ""}`}
+          className={`text-secondary transition-transform duration-move ${open ? "rotate-45" : ""}`}
         />
       </button>
-      <div
-        className={`overflow-hidden transition-all duration-300 ease-in-out ${
-          open ? "max-h-[400px] pb-4 opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        {children}
+      <div className="-mx-1">
+        <Fold open={open}>
+          <div className="px-1 pt-1 pb-4">{children}</div>
+        </Fold>
       </div>
     </div>
   );
@@ -109,7 +108,7 @@ export default function FilterSidebar({
           <p className="font-label-sm text-label-sm uppercase tracking-widest text-primary mb-0.5">
             Filters
           </p>
-          <p className="font-body-md text-body-md text-secondary">
+          <p aria-live="polite" className="font-body-md text-body-md text-secondary">
             {resultCount} {resultCount === 1 ? "result" : "results"}
           </p>
         </div>

@@ -16,3 +16,9 @@ export function lockPage(): () => void {
     if (locks === 0) delete root.dataset.locked;
   };
 }
+
+/** Shows a list from its first item, at once, and moves the keyboard there. */
+export function showFromStart(list: HTMLElement | null) {
+  list?.scrollIntoView({ block: "start", behavior: "instant" });
+  list?.focus({ preventScroll: true });
+}
