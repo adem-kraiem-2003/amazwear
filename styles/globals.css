@@ -38,6 +38,46 @@ html {
   }
 }
 
+/* A slab with the logo's slant that comes in from the left. The control keeps its own drawing until then. */
+@utility cut-slab {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -40%;
+    background: var(--cut-color, var(--color-primary));
+    transform: translateX(-100%) skewX(-36deg);
+    transition: transform var(--motion-quick) var(--ease-out-expo);
+  }
+}
+
+/* The slab covers a control that is pointed at. */
+@utility cut-fill {
+  @apply cut-slab;
+
+  @media (hover: hover) {
+    &:hover::before {
+      transform: skewX(-36deg);
+      transition-duration: var(--motion-move);
+    }
+  }
+}
+
+/* The slab covers a choice once it is made. */
+@utility cut-choice {
+  @apply cut-slab;
+
+  &[aria-pressed="true"]::before,
+  :checked + &::before {
+    transform: skewX(-36deg);
+    transition-duration: var(--motion-move);
+  }
+}
+
 @theme inline {
   --color-secondary-fixed: #e4e2e2;
   --color-on-tertiary: #ffffff;
@@ -147,22 +187,17 @@ html {
   from { opacity: 0; transform: translateY(var(--reveal-shift, 16px)); }
 }
 
-@keyframes reveal-out {
-  from { opacity: 1; transform: none; }
-}
-
 /* "backwards" only: once over, no transform or opacity is left on the card. */
 .reveal {
   animation: reveal-in var(--reveal-duration, 0.5s) cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s) backwards;
 }
 
-.reveal[data-reveal] {
+.reveal[data-reveal="wait"] {
   opacity: 0;
   transform: translateY(var(--reveal-shift, 16px));
-  animation-name: reveal-out;
+  animation: none;
 }
 
-.reveal[data-reveal="wait"],
 .reveal[data-shown] {
   animation: none;
 }
@@ -178,7 +213,7 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
-  .reveal[data-reveal] {
+  .reveal[data-reveal="wait"] {
     opacity: 1;
     transform: none;
     animation: none;
@@ -209,6 +244,12 @@ html[data-locked] {
 
 @keyframes appear {
   from { opacity: 0; }
+}
+
+/* A label whose right edge is cut like the logo: it leans by tan(36°) times the label's height. */
+.cut-edge {
+  padding-right: 1.5em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.97em) 100%, 0 100%);
 }
 
 /* A photo that comes out from under a slab cut like the logo. It waits for the drawer around it to settle. */

@@ -11,5 +11,5 @@ export default function ProductBadge({ soldOut, isNew, className = "" }: Props) 
   if (soldOut) return <SoldOutBadge className={className} />;
   if (!isNew) return null;
 
-  return <span className={`w-max bg-primary text-on-primary font-label-sm text-label-sm px-2 py-0.5 ${className}`}>NEW</span>;
+  return <span className={`cut-edge w-max bg-primary text-on-primary font-label-sm text-label-sm uppercase px-2 py-0.5 ${className}`}>NEW</span>;
 }

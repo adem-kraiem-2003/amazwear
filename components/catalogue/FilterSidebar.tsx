@@ -116,7 +116,7 @@ export default function FilterSidebar({
           <button
             type="button"
             onClick={() => onChange({ ...DEFAULT_FILTERS, sort: filters.sort })}
-            className="font-label-sm text-label-sm text-secondary hover:text-primary underline underline-offset-2 transition-colors duration-150 pb-0.5"
+            className="font-label-sm text-label-sm text-secondary hover:text-primary underline underline-offset-2 transition-colors pb-0.5"
           >
             Clear all
           </button>
@@ -132,12 +132,12 @@ export default function FilterSidebar({
                 key={opt.value}
                 type="button"
                 onClick={() => onChange({ ...filters, sort: opt.value })}
-                className={`flex items-center gap-2.5 py-1.5 text-left font-body-md text-body-md transition-colors duration-150 ${
+                className={`flex items-center gap-2.5 py-1.5 text-left font-body-md text-body-md transition-colors ${
                   active ? "text-primary" : "text-secondary hover:text-primary"
                 }`}
               >
                 <span
-                  className={`w-1.5 h-1.5 rounded-full flex-shrink-0 transition-all duration-200 ${
+                  className={`w-1.5 h-1.5 rounded-full flex-shrink-0 transition-colors ${
                     active ? "bg-primary" : "bg-transparent"
                   }`}
                 />
@@ -160,17 +160,17 @@ export default function FilterSidebar({
                   onClick={() =>
                     onChange({ ...filters, category: active ? "" : cat.id })
                   }
-                  className={`flex items-center gap-2.5 py-1.5 text-left font-body-md text-body-md transition-all duration-150 ${
+                  className={`flex items-center gap-2.5 py-1.5 text-left font-body-md text-body-md transition-colors ${
                     active ? "text-primary" : "text-secondary hover:text-primary"
                   }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full flex-shrink-0 transition-all duration-200 ${
+                    className={`w-1.5 h-1.5 rounded-full flex-shrink-0 transition-colors ${
                       active ? "bg-primary" : "bg-transparent"
                     }`}
                   />
                   <span
-                    className={`transition-transform duration-150 ${
+                    className={`transition-transform ${
                       active ? "translate-x-0.5" : ""
                     }`}
                   >
@@ -194,10 +194,8 @@ export default function FilterSidebar({
                   type="button"
                   onClick={() => toggleSize(size)}
                   aria-pressed={active}
-                  className={`min-w-[36px] h-8 px-2 font-label-sm text-label-sm border transition-all duration-150 rounded-DEFAULT ${
-                    active
-                      ? "bg-primary text-on-primary border-primary"
-                      : "bg-transparent text-secondary border-outline-variant hover:border-primary hover:text-primary"
+                  className={`cut-choice min-w-[36px] h-8 px-2 font-label-sm text-label-sm border transition-[border-color,color] rounded-DEFAULT ${
+                    active ? "text-on-primary border-primary" : "text-secondary border-outline-variant hover:border-primary hover:text-primary"
                   }`}
                 >
                   {size}
@@ -219,12 +217,12 @@ export default function FilterSidebar({
                   type="button"
                   onClick={() => toggleColor(color.name)}
                   aria-pressed={active}
-                  className={`flex items-center gap-3 py-0.5 text-left transition-colors duration-150 ${
+                  className={`flex items-center gap-3 py-0.5 text-left transition-colors ${
                     active ? "text-primary" : "text-secondary hover:text-primary"
                   }`}
                 >
                   <span
-                    className={`w-4 h-4 rounded-full flex-shrink-0 transition-all duration-150 ${
+                    className={`w-4 h-4 rounded-full flex-shrink-0 ${
                       active
                         ? "border-2 border-primary"
                         : "border border-outline-variant"

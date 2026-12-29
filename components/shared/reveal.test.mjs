@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadTs } from "../../scripts/load-ts.mjs";
 
-const { nextRevealState, watchReveal, keepShown, revealStyle } = await loadTs(new URL("./reveal.ts", import.meta.url));
+const { revealInView, keepShown, revealStyle } = await loadTs(new URL("./reveal.ts", import.meta.url));
 
 function fakeElement({ reveal, running = 0 } = {}) {
   const listeners = new Set();
@@ -22,7 +22,7 @@ function fakeObserver() {
   const seen = { disconnected: 0 };
   globalThis.IntersectionObserver = class {
     constructor(callback, options) {
-      Object.assign(seen, { options, report: (isIntersecting) => callback([{ isIntersecting }]) });
+      Object.assign(seen, { options, report: (...views) => callback(views.map((isIntersecting) => ({ isIntersecting }))) });
     }
     observe(element) {
       seen.element = element;
@@ -34,57 +34,33 @@ function fakeObserver() {
   return seen;
 }
 
-test("a card that has never been in view keeps waiting, without an exit animation", () => {
-  assert.equal(nextRevealState("wait", false), "wait");
-});
-
-test("a card that comes into view loses its hidden state", () => {
-  for (const state of ["wait", "away", undefined]) assert.equal(nextRevealState(state, true), undefined);
-});
-
-test("a card that leaves the view goes away", () => {
-  assert.equal(nextRevealState(undefined, false), "away");
-  assert.equal(nextRevealState("away", false), "away");
-});
-
-test("shows, hides and replays a card as it enters and leaves the view", () => {
+test("shows a waiting card the first time it comes into view, and never hides it again", () => {
   const observer = fakeObserver();
   const card = fakeElement({ reveal: "wait" });
-  watchReveal(card, false);
+  revealInView(card);
+  assert.equal(observer.element, card);
   assert.deepEqual(observer.options, { rootMargin: "-60px" });
 
+  observer.report(false);
+  assert.deepEqual(card.dataset, { reveal: "wait" });
+  assert.equal(observer.disconnected, 0);
+
   observer.report(true);
   assert.deepEqual(card.dataset, {});
-  card.dataset.shown = "";
-  observer.report(false);
-  assert.deepEqual(card.dataset, { reveal: "away" });
-  card.dataset.shown = "";
-  observer.report(true);
-  assert.deepEqual(card.dataset, {});
-  assert.equal(observer.disconnected, 0);
-});
-
-test("leaves a card alone when a report does not change its state", () => {
-  const observer = fakeObserver();
-  const card = fakeElement();
-  card.dataset.shown = "";
-  watchReveal(card, false);
-  observer.report(true);
-  assert.deepEqual(card.dataset, { shown: "" });
-});
-
-test("stops watching after the first entrance when it plays only once", () => {
-  const observer = fakeObserver();
-  watchReveal(fakeElement({ reveal: "wait" }), true);
-  observer.report(false);
-  assert.equal(observer.disconnected, 0);
-  observer.report(true);
   assert.equal(observer.disconnected, 1);
+});
+
+test("shows a card that crossed the edge between two reports", () => {
+  const observer = fakeObserver();
+  const card = fakeElement({ reveal: "wait" });
+  revealInView(card);
+  observer.report(false, true);
+  assert.deepEqual(card.dataset, {});
 });
 
 test("stops watching when the card is removed", () => {
   const observer = fakeObserver();
-  watchReveal(fakeElement(), false)();
+  revealInView(fakeElement({ reveal: "wait" }))();
   assert.equal(observer.disconnected, 1);
 });
 

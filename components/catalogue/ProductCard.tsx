@@ -23,7 +23,6 @@ export default function ProductCard({ product, isPriority = false }: Props) {
         images={cardImages(product)}
         name={product.name}
         href={href}
-        imageClassName="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-hover:scale-105"
         isLinkHidden
         isPriority={isPriority}
       >
@@ -31,7 +30,7 @@ export default function ProductCard({ product, isPriority = false }: Props) {
         <QuickAddButton
           product={product}
           iconSize={22}
-          className="absolute bottom-4 right-4 z-10 bg-primary text-on-primary w-12 h-12 rounded-full flex items-center justify-center md:hidden active:scale-90 transition-transform duration-150"
+          className="absolute bottom-4 right-4 z-10 bg-primary text-on-primary w-12 h-12 rounded-full flex items-center justify-center md:hidden active:scale-90 transition-transform"
         />
       </CardCarousel>
       <Link href={href} className="flex flex-col gap-1.5">
@@ -56,7 +55,7 @@ export default function ProductCard({ product, isPriority = false }: Props) {
             ))}
           </div>
         )}
-        <span className="mt-1 font-label-sm text-label-sm text-secondary underline underline-offset-2 [@media(hover:hover)]:group-hover:text-primary transition-colors duration-150 w-max">
+        <span className="mt-1 font-label-sm text-label-sm text-secondary underline underline-offset-2 group-hover:text-primary transition-colors w-max">
           View product
         </span>
       </Link>

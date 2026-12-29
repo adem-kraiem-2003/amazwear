@@ -8,6 +8,7 @@ import SearchBar from "./SearchBar";
 import { searchProducts } from "@/lib/search";
 import { showFromStart } from "@/lib/scroll";
 import FadeInSection from "@/components/shared/FadeInSection";
+import { useHydrated } from "@/components/shared/use-hydrated";
 
 type Props = {
   products: Product[];
@@ -18,6 +19,8 @@ const ITEMS_PER_PAGE = 6;
 export default function MobileCatalogue({ products }: Props) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  // Coming from another page, the page change is the only movement.
+  const [isStill, setIsStill] = useState(useHydrated());
   const list = useRef<HTMLElement>(null);
   const found = searchProducts(products, query);
   const totalPages = Math.ceil(found.length / ITEMS_PER_PAGE);
@@ -30,6 +33,7 @@ export default function MobileCatalogue({ products }: Props) {
   };
   const openPage = (next: number) => {
     setPage(next);
+    setIsStill(false);
     showFromStart(list.current);
   };
 
@@ -52,7 +56,7 @@ export default function MobileCatalogue({ products }: Props) {
         className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 scroll-mt-20 outline-none"
       >
         {visible.map((p, idx) => (
-          <FadeInSection key={p.id} delay={idx * 0.04} isFirstScreen={idx === 0}>
+          <FadeInSection key={p.id} delay={idx * 0.04} isFirstScreen={idx === 0} isStill={isStill}>
             <ProductCard product={p} isPriority={idx === 0} />
           </FadeInSection>
         ))}

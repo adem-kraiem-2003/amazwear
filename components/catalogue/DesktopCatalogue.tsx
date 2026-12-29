@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Category, Product } from "@/lib/types";
 import FilterSidebar, { FilterState, DEFAULT_FILTERS } from "./FilterSidebar";
 import Pagination from "./Pagination";
-import CardCarousel from "./CardCarousel";
+import CardCarousel, { CARD_CONTROL, CARD_CONTROL_REVEAL } from "./CardCarousel";
 import QuickAddButton from "./QuickAddButton";
 import ProductBadge from "@/components/shared/ProductBadge";
 import { cardImages } from "@/lib/card-images";
@@ -15,17 +15,20 @@ import DesktopHeader from "@/components/layout/DesktopHeader";
 import { searchProducts } from "@/lib/search";
 import { showFromStart } from "@/lib/scroll";
 import { keepShown, revealStyle } from "@/components/shared/reveal";
+import { useHydrated } from "@/components/shared/use-hydrated";
 
-// The cards follow one another when the page opens, not after a filter, a sort or a page change.
 const STAGGER = 0.055;
+
+/** One after the other when the site opens here, together after a filter, a sort or a page change. */
+type Entrance = "cascade" | "together" | "none";
 
 type GridProps = {
   products: Product[];
-  isOpening: boolean;
+  entrance: Entrance;
   ref: Ref<HTMLElement>;
 };
 
-function DesktopProductGrid({ products, isOpening, ref }: GridProps) {
+function DesktopProductGrid({ products, entrance, ref }: GridProps) {
   return (
     <section
       ref={ref}
@@ -37,30 +40,21 @@ function DesktopProductGrid({ products, isOpening, ref }: GridProps) {
         <article
           key={p.id}
           ref={keepShown}
-          className="reveal group flex flex-col gap-4"
-          style={revealStyle(isOpening ? idx * STAGGER : 0, { shift: 14, duration: 0.45 })}
+          className={`group flex flex-col gap-4 ${entrance === "none" ? "" : "reveal"}`}
+          style={revealStyle(entrance === "cascade" ? idx * STAGGER : 0, { shift: 14, duration: 0.45 })}
         >
           <CardCarousel
             images={cardImages(p)}
             name={p.name}
             href={`/product/${p.id}`}
-            imageClassName="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-hover:scale-105"
             isPriority={idx === 0}
           >
             <ProductBadge soldOut={p.soldOut} isNew={p.isNew} className="absolute top-3 left-3 z-10 pointer-events-none" />
-            <div className="absolute inset-0 bg-black/10 opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-            <div className="absolute bottom-4 left-0 right-0 px-4 flex items-center justify-between opacity-0 [@media(hover:hover)]:group-hover:opacity-100 pointer-events-none [@media(hover:hover)]:group-hover:pointer-events-auto transition-[opacity,transform] duration-300 translate-y-1 [@media(hover:hover)]:group-hover:translate-y-0">
-              <Link
-                href={`/product/${p.id}`}
-                className="bg-primary text-on-primary font-label-sm text-label-sm uppercase tracking-widest py-2.5 px-5 active:scale-[0.97] transition-transform duration-150"
-              >
+            <div className={`absolute bottom-4 inset-x-3 flex items-center justify-between ${CARD_CONTROL_REVEAL}`}>
+              <Link href={`/product/${p.id}`} className={`${CARD_CONTROL} h-10 px-5 font-label-sm text-label-sm uppercase tracking-widest`}>
                 View
               </Link>
-              <QuickAddButton
-                product={p}
-                iconSize={18}
-                className="bg-primary text-on-primary w-10 h-10 flex items-center justify-center hover:bg-surface hover:text-primary border border-primary transition-colors duration-150 active:scale-[0.93] transition-transform"
-              />
+              <QuickAddButton product={p} iconSize={18} className={`${CARD_CONTROL} size-10`} />
             </div>
           </CardCarousel>
 
@@ -102,7 +96,8 @@ export default function DesktopCatalogue({ products, categories }: Props) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const [isOpening, setIsOpening] = useState(true);
+  // Coming from another page, the page change is the only movement.
+  const [entrance, setEntrance] = useState<Entrance>(useHydrated() ? "none" : "cascade");
   const grid = useRef<HTMLElement>(null);
 
   const availableSizes = useMemo(() => {
@@ -160,7 +155,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
 
   const showPage = (next: number) => {
     setPage(next);
-    setIsOpening(false);
+    setEntrance("together");
   };
 
   const openPage = (next: number) => {
@@ -195,7 +190,7 @@ export default function DesktopCatalogue({ products, categories }: Props) {
         />
 
         <div className="flex-1 min-w-0 flex flex-col gap-12">
-          <DesktopProductGrid ref={grid} products={visible} isOpening={isOpening} />
+          <DesktopProductGrid ref={grid} products={visible} entrance={entrance} />
 
           {visible.length === 0 && (
             <div className="py-24 text-center">

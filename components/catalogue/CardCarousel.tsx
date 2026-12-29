@@ -2,20 +2,24 @@
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "framer-motion";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import ProductImage from "@/components/shared/ProductImage";
+import { prefersReducedMotion } from "@/lib/motion";
 
 const HOVER_ADVANCE_MS = 1200;
 
-const ARROW_CLASS =
-  "absolute top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center bg-surface/90 text-primary opacity-0 pointer-events-none focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:pointer-events-auto hover:bg-primary hover:text-on-primary active:scale-[0.93] transition-[opacity,transform,background-color,color] duration-150";
+/** Controls laid over a photo: out of sight until the card is pointed at or reached with the keyboard. */
+export const CARD_CONTROL_REVEAL =
+  "opacity-0 pointer-events-none transition-opacity group-hover:opacity-100 group-hover:pointer-events-auto group-has-focus-visible:opacity-100 group-has-focus-visible:pointer-events-auto";
+export const CARD_CONTROL =
+  "cut-fill flex items-center justify-center bg-surface text-primary hover:text-on-primary transition-[color,scale] active:scale-[0.96]";
+
+const ARROW_FRAME = `absolute top-1/2 -translate-y-1/2 z-10 ${CARD_CONTROL_REVEAL}`;
 
 type Props = {
   images: string[];
   name: string;
   href: string;
-  imageClassName: string;
   isLinkHidden?: boolean;
   isPriority?: boolean;
   /** Badges and buttons laid over the photo. */
@@ -26,7 +30,6 @@ export default function CardCarousel({
   images,
   name,
   href,
-  imageClassName,
   isLinkHidden = false,
   isPriority = false,
   children,
@@ -37,7 +40,6 @@ export default function CardCarousel({
   const [index, setIndex] = useState(0);
   const [furthest, setFurthest] = useState(0);
   const [isAdvancing, setIsAdvancing] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
 
   const count = images.length;
   const hasControls = count > 1;
@@ -79,7 +81,7 @@ export default function CardCarousel({
   };
 
   const handlePointerEnter = (event: PointerEvent) => {
-    if (event.pointerType === "mouse" && hasControls && !shouldReduceMotion) setIsAdvancing(true);
+    if (event.pointerType === "mouse" && hasControls && !prefersReducedMotion()) setIsAdvancing(true);
   };
 
   const handlePointerLeave = () => {
@@ -115,7 +117,7 @@ export default function CardCarousel({
                 {i <= furthest + 1 && (
                   <ProductImage
                     alt={i === 0 ? name : `${name}, photo ${i + 1}`}
-                    className={imageClassName}
+                    className="w-full h-full object-cover"
                     src={src}
                     size="card"
                     loading={isPriority && i === 0 ? "eager" : "lazy"}
@@ -128,22 +130,16 @@ export default function CardCarousel({
         {children}
         {hasControls && (
           <>
-            <button
-              type="button"
-              aria-label={`Previous photo of ${name}`}
-              onClick={() => step(-1)}
-              className={`${ARROW_CLASS} left-3`}
-            >
-              <PhosphorIcon icon="chevron_left" size={18} />
-            </button>
-            <button
-              type="button"
-              aria-label={`Next photo of ${name}`}
-              onClick={() => step(1)}
-              className={`${ARROW_CLASS} right-3`}
-            >
-              <PhosphorIcon icon="chevron_right" size={18} />
-            </button>
+            <div className={`${ARROW_FRAME} left-3`}>
+              <button type="button" aria-label={`Previous photo of ${name}`} onClick={() => step(-1)} className={`${CARD_CONTROL} size-9`}>
+                <PhosphorIcon icon="chevron_left" size={18} />
+              </button>
+            </div>
+            <div className={`${ARROW_FRAME} right-3`}>
+              <button type="button" aria-label={`Next photo of ${name}`} onClick={() => step(1)} className={`${CARD_CONTROL} size-9`}>
+                <PhosphorIcon icon="chevron_right" size={18} />
+              </button>
+            </div>
           </>
         )}
       </div>
@@ -153,7 +149,7 @@ export default function CardCarousel({
             {images.map((src, i) => (
               <span
                 key={src}
-                className={`h-0.5 flex-1 transition-colors duration-300 ${i === index ? "bg-primary" : "bg-outline-variant"}`}
+                className={`h-0.5 flex-1 transition-colors ${i === index ? "bg-primary" : "bg-outline-variant"}`}
               />
             ))}
           </div>
