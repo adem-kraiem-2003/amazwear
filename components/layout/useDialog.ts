@@ -25,7 +25,7 @@ export function useDialog(open: boolean, panel: RefObject<HTMLElement | null>, o
         close.current();
       } else if (event.key === "Tab" && panel.current) {
         event.preventDefault();
-        const items = Array.from(panel.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+        const items = Array.from(panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((item) => !item.closest("[inert]"));
         const current = items.indexOf(document.activeElement as HTMLElement);
         items[trappedFocusIndex(current, items.length, event.shiftKey)]?.focus();
       }
