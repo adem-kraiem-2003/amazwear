@@ -10,10 +10,10 @@
 }
 
 /*
- * What a scroll or the Tab key brings stops there too. A padding on the page would do the same, but the page would then
- * jump each time the focus goes to the header itself, as it does when the bag closes.
+ * What a script or the Tab key brings stops there too. Not every control: the page would move under a finger that
+ * touches one near an edge. Nor a padding on the page: it would jump when the focus goes back to the header.
  */
-main :is(a, button, input, select, textarea, [tabindex]) {
+main :is(:focus-visible, [tabindex="-1"]) {
   scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 

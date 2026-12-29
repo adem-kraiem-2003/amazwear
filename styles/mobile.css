@@ -6,7 +6,11 @@
   scrollbar-width: none;
 }
 
-/* What a scroll or the Tab key brings never stops under the purchase bar. */
-main:has(.purchase-bar) :is(a, button, input, select, textarea, [tabindex]) {
+/* What the Tab key brings never stops under the purchase bar. A radio button lies at the top of the label it is drawn by. */
+main:has(.purchase-bar) :focus-visible {
+  scroll-margin-bottom: 6.5rem;
+}
+
+main:has(.purchase-bar) [type="radio"]:focus-visible {
   scroll-margin-bottom: 10rem;
 }
