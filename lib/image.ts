@@ -3,7 +3,7 @@ const SUPABASE_HOST_SUFFIX = ".supabase.co";
 const IMAGE_QUALITY = 80;
 const NEXT_IMAGE_QUALITY = 75;
 
-export type ImageSize = "thumbnail" | "card" | "gallery";
+export type ImageSize = "thumbnail" | "card" | "gallery" | "zoom";
 
 export type ImageSource = { src: string; srcSet?: string; sizes?: string };
 
@@ -12,6 +12,7 @@ const WIDTHS: Record<ImageSize, readonly number[]> = {
   thumbnail: [256, 384],
   card: [640],
   gallery: [640, 828, 1200, 1920],
+  zoom: [1920],
 };
 
 // The phone and the desktop gallery are both in the page: one shared value makes them ask for the same file.

@@ -1,11 +1,15 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type UIEvent } from "react";
+import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import PhotoPosition from "@/components/shared/PhotoPosition";
 import ProductImage from "@/components/shared/ProductImage";
 import PhotoCut from "./PhotoCut";
+import PhotoZoom from "./PhotoZoom";
 import { usePhotoChange } from "./use-photo-change";
 import "@/styles/mobile.css";
+
+type Zoom = { src: string; origin: HTMLImageElement; finger: { x: number; y: number } };
 
 type Props = {
   images: string[];
@@ -18,6 +22,7 @@ export default function ImageGallery({ images, alt, index, onIndexChange }: Prop
   const { frame, change, endChange, followSwipe } = usePhotoChange(index);
   const onTrack = useRef(0);
   const [isTouched, setIsTouched] = useState(false);
+  const [zoom, setZoom] = useState<Zoom | null>(null);
 
   // A jump, not a glide: gliding would pass over other colours' photos and choose them on the way.
   useLayoutEffect(() => {
@@ -37,6 +42,13 @@ export default function ImageGallery({ images, alt, index, onIndexChange }: Prop
     onIndexChange(next);
   };
 
+  const enlarge = (finger?: Zoom["finger"]) => {
+    const origin = frame.current?.querySelector<HTMLImageElement>(`[data-photo="${index}"] img`);
+    if (!origin) return;
+    const { left, top, width, height } = origin.getBoundingClientRect();
+    setZoom({ src: images[index], origin, finger: finger ?? { x: left + width / 2, y: top + height / 2 } });
+  };
+
   // The next photos are only worth their weight once the shopper touches the gallery.
   const isWanted = (i: number) => i === index || (isTouched && Math.abs(i - index) === 1);
 
@@ -48,6 +60,7 @@ export default function ImageGallery({ images, alt, index, onIndexChange }: Prop
           className="w-full h-full flex overflow-x-auto snap-x snap-mandatory hide-scrollbar"
           onScroll={handleScroll}
           onPointerDown={() => setIsTouched(true)}
+          onClick={({ clientX, clientY }) => enlarge({ x: clientX, y: clientY })}
         >
           {images.map((img, i) => (
             <div key={img} data-photo={i} className="w-full h-full flex-shrink-0 snap-center snap-always">
@@ -63,8 +76,19 @@ export default function ImageGallery({ images, alt, index, onIndexChange }: Prop
           ))}
         </div>
         {change && <PhotoCut change={change} images={images} onEnd={endChange} />}
+        {images[index] && (
+          <button
+            type="button"
+            aria-label="Enlarge the photo"
+            onClick={() => enlarge()}
+            className="absolute bottom-3 right-3 flex size-11 items-center justify-center bg-surface text-primary transition-transform active:scale-90"
+          >
+            <PhosphorIcon icon="zoom_in" size={20} />
+          </button>
+        )}
       </div>
       {images.length > 1 && <PhotoPosition count={images.length} index={index} className="mx-margin-mobile mt-3" />}
+      {zoom && <PhotoZoom {...zoom} alt={alt} onClose={() => setZoom(null)} />}
     </>
   );
 }

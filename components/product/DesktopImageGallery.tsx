@@ -2,6 +2,7 @@
 
 import ProductImage from "@/components/shared/ProductImage";
 import { loadPhoto } from "@/lib/image";
+import DesktopMainPhoto from "./DesktopMainPhoto";
 import PhotoCut from "./PhotoCut";
 import { usePhotoChange } from "./use-photo-change";
 import "@/styles/desktop.css";
@@ -39,7 +40,7 @@ export default function DesktopImageGallery({ images, alt, selectedIndex, onSele
       </div>
       <div ref={frame} className="flex-grow aspect-4-5 relative bg-surface-container-low overflow-hidden">
         <div data-photo={selectedIndex} className="w-full h-full">
-          <ProductImage key={selected} alt={alt} className="w-full h-full object-cover" src={selected} size="gallery" fetchPriority="high" />
+          {selected && <DesktopMainPhoto key={selected} alt={alt} src={selected} />}
         </div>
         {change && <PhotoCut change={change} images={images} onEnd={endChange} />}
       </div>

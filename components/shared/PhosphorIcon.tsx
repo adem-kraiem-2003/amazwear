@@ -1,6 +1,6 @@
 import {
   ShoppingBag, X, Minus, Plus, ArrowRight, MagnifyingGlass,
-  CaretLeft, CaretRight, Lock, House, Check, Spinner, Play, ShareNetwork,
+  MagnifyingGlassPlus, CaretLeft, CaretRight, Lock, House, Check, Spinner, Play, ShareNetwork,
 } from "@phosphor-icons/react";
 import type { IconProps } from "@phosphor-icons/react";
 
@@ -11,6 +11,7 @@ const iconMap: Record<string, React.ComponentType<IconProps>> = {
   add: Plus,
   arrow_forward: ArrowRight,
   search: MagnifyingGlass,
+  zoom_in: MagnifyingGlassPlus,
   chevron_left: CaretLeft,
   chevron_right: CaretRight,
   lock: Lock,
