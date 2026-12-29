@@ -1,8 +1,16 @@
 import { prefersReducedMotion } from "./motion";
 
-/** Brings the product photo back into view, without the glide for those who turned motion off. */
+// Never set for the whole page in CSS: the browser's Back button would glide down to the place it goes back to.
+const glide = (): ScrollBehavior => (prefersReducedMotion() ? "instant" : "smooth");
+
+/** Brings the product photo back into view. */
 export function scrollToTop(): void {
-  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" });
+  window.scrollTo({ top: 0, behavior: glide() });
+}
+
+/** Leads the eye to something on the page. */
+export function glideTo(target: Element | null | undefined, block: ScrollLogicalPosition): void {
+  target?.scrollIntoView({ block, behavior: glide() });
 }
 
 let locks = 0;

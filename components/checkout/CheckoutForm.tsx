@@ -13,6 +13,7 @@ import { formatPrice } from "@/lib/price";
 import { useOrderStore } from "@/stores/order-store";
 import { GOVERNORATES } from "@/lib/governorates";
 import { normalizeTunisianPhone, typedPhone } from "@/lib/phone";
+import { glideTo } from "@/lib/scroll";
 import { SHIPPING_FIELDS, validateShipping, type ShippingErrors, type ShippingField } from "@/lib/shipping";
 import CheckoutField from "./CheckoutField";
 
@@ -65,7 +66,7 @@ export default function CheckoutForm({ direct }: Props) {
 
   // On a product page the button that failed can be far from this message.
   useEffect(() => {
-    if (apiError) errorRef.current?.scrollIntoView({ block: "nearest" });
+    if (apiError) glideTo(errorRef.current, "nearest");
   }, [apiError]);
 
   const handleChange = (field: string, value: string) => {
@@ -77,7 +78,7 @@ export default function CheckoutForm({ direct }: Props) {
   const focusField = (form: EventTarget, field: ShippingField) => {
     const control = (form as HTMLFormElement).elements.namedItem(field) as HTMLElement | null;
     control?.focus({ preventScroll: true });
-    control?.scrollIntoView({ block: "center" });
+    glideTo(control, "center");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

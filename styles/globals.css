@@ -235,10 +235,6 @@ html {
   display: none;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 html[data-locked] {
   overflow: hidden;
   overscroll-behavior: none;

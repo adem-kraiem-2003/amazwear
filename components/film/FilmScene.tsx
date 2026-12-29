@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { motion, useSpring, useTransform } from "framer-motion";
+import { glideTo } from "@/lib/scroll";
 import { END_CARD, FILM, type FilmFormat } from "./film-manifest";
 import { useIsDesktop, useSectionProgress } from "./film-hooks";
 import { setFilmMode, useFilmMode } from "./film-mode";
@@ -46,7 +47,7 @@ export default function FilmScene({ format }: Props) {
     requestAnimationFrame(() => {
       const section = sectionRef.current;
       if (!section) return;
-      section.scrollIntoView({ block: "start" });
+      glideTo(section, "start");
       // The button that had focus is now hidden: keep keyboard users at the start of the film.
       section.focus({ preventScroll: true });
     });
