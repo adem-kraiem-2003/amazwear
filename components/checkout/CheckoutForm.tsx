@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { SOLID_BUTTON } from "@/components/shared/button-looks";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import SwapLabel from "@/components/shared/SwapLabel";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { useCartStore, type CartItem } from "@/stores/cart-store";
 import { ApiError, createOrder } from "@/lib/api";
 import { buildOrderPayload, cartTotal, missingVariantItems, orderFailureMessage, tooManyItemsMessage } from "@/lib/order";
@@ -49,9 +50,19 @@ export default function CheckoutForm({ direct }: Props) {
   const [apiError, setApiError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [placedItems, setPlacedItems] = useState<CartItem[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
+  const isHydrated = useHydrated();
   // The mobile and desktop trees each render this form, so field ids must differ between them.
   const formId = useId();
+
+  // The server sends the form ready to fill: keep what was typed, or put back by the browser, before React took over.
+  useLayoutEffect(() => {
+    if (!formRef.current) return;
+    const held = Object.fromEntries(new FormData(formRef.current)) as Partial<typeof formData>;
+    if (!Object.values(held).some(Boolean)) return;
+    setFormData((prev) => ({ ...prev, ...held, phone: typedPhone(held.phone ?? "", "") }));
+  }, []);
 
   // Emptying the bag while this page is still shown would flash its empty state, so ordered lines go when it is left,
   // including by closing or reloading the tab, which would otherwise keep them in the saved bag.
@@ -156,7 +167,8 @@ export default function CheckoutForm({ direct }: Props) {
 
   const submit = (
     <button
-      type="submit"
+      // Submitted before React took over, the form would reload the page with the shopper's details in its address.
+      type={isHydrated ? "submit" : "button"}
       disabled={processing || Boolean(direct?.blockedLabel)}
       className={`w-full ${SOLID_BUTTON} ${processing ? "processing-bg" : ""}`}
     >
@@ -170,7 +182,7 @@ export default function CheckoutForm({ direct }: Props) {
   );
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} noValidate>
       {direct?.placeSubmit(submit)}
       <div className="space-y-8">
         <section className="space-y-6">
