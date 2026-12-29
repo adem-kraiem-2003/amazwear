@@ -8,7 +8,7 @@ A knowledge graph for the full workspace lives at `../graphify-out/`. Use it bef
 ```powershell
 cd ..
 graphify query "how does CartStore connect to the checkout flow"
-graphify explain "DelayedRender"
+graphify explain "PhosphorIcon"
 graphify path "lib/api.ts" "CheckoutForm"
 ```
 God nodes (highest impact when changed): `CartStore` (15 edges), `PhosphorIcon` (18).
@@ -61,9 +61,15 @@ Every page renders two separate component trees, toggled by Tailwind breakpoint:
 
 Components in `components/` are organized by feature (`catalogue/`, `product/`, `checkout/`, `success/`) — each feature has separate `Mobile*` and `Desktop*` files. Never merge them; always create both variants when adding UI.
 
-### Skeleton Loading Pattern
+### Motion
 
-`components/shared/DelayedRender` is a client component that shows a `fallback` skeleton for a configurable `delay` (default 4000ms), then renders `children`. Every page wraps its heavy components in `<DelayedRender fallback={<XxxSkeleton />}>`.
+- **Tokens** in `styles/globals.css`: `duration-press|quick|move|panel` (120, 180, 260, 350ms) and `ease-out-expo|in-out-expo|drawer|cut`. The film and the intro keep their own timings.
+- **One gesture**: an edge at 36°, the logo's slant (`cut-slab`, `cut-fill`, `cut-choice`, `PhotoCut`, `.order-tile`). A skewed slab needs an overhang of 0.3633 × its height on each side. Everything else is `Drawer`, `Fold`, `Accordion`, `SwapLabel`, `RollingNumber` or `PhotoZoom`: reuse them.
+- **CSS first**: transform and opacity. framer-motion belongs to `components/film/` only (`bundle-guards.test.mjs` checks it).
+- **Page changes** (`styles/page-transitions.css`, React's `<ViewTransition>`): a card's photo travels to the product page, and the film is cut away. The page itself is never captured, because the browser ignores taps on what it animates. A photo inside a `<ViewTransition>` needs an `onLoad`, or React holds the next page until it is decoded (`product-image.test.mjs`). The dev server does not prefetch: judge page changes on a production build.
+- **Waiting for a page**: `instrumentation-client.ts` sets `html[data-page-change]` and a bar shows after 150ms. There is no `loading.tsx` on purpose: React keeps a waiting screen for at least 300ms, and it stops the photo from travelling.
+- **What only the browser knows** (the bag, the last order) goes through `useHydrated()`. The server sends the rest of the page, forms included, and a form keeps what was typed before React took over (`CheckoutForm`).
+- **Never**: `<style jsx>` (the app has no style registry, so its rules are missing from the server's HTML), `scroll-behavior: smooth` on the page (Back would glide: use `lib/scroll.ts`), a delay before showing content that is ready.
 
 ### Brand Intro (RYVO)
 
@@ -86,9 +92,9 @@ Frames are generated, not hand-made: `python scripts/film/build_film.py --v1-wid
 `stores/cart-store.ts` (Zustand) holds:
 - `cartItems: CartItem[]` — cart line items; item identity is the composite key `(id, color, size)`
 - `cartOpen / menuOpen` — drawer visibility flags
-- `itemCount()` — computed via `get()`, not derived state
+- `lastAdded` — the line the open bag points at
 
-Cart state is **not persisted** — resets on page reload.
+The lines are kept in `localStorage` (`ryvo-cart`); damaged ones are dropped when they are read (`restoreCartItems`).
 
 ### Styling System
 
