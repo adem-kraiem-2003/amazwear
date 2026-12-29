@@ -3,12 +3,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { OUTLINE_BUTTON } from "@/components/shared/button-looks";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { COLLECTION_PATH } from "@/lib/routes";
 import { useCartStore } from "@/stores/cart-store";
 
 export default function CheckoutGate({ children }: { children: ReactNode }) {
+  const isHydrated = useHydrated();
   const isEmpty = useCartStore((s) => s.cartItems.length === 0);
-  if (!isEmpty) return <>{children}</>;
+  // Only the browser knows the bag: the server sends the form.
+  if (!isHydrated || !isEmpty) return <>{children}</>;
 
   return (
     <div className="flex flex-col items-center text-center gap-6 py-16">

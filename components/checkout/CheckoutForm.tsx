@@ -17,6 +17,7 @@ import { normalizeTunisianPhone, typedPhone } from "@/lib/phone";
 import { glideTo } from "@/lib/scroll";
 import { SHIPPING_FIELDS, validateShipping, type ShippingErrors, type ShippingField } from "@/lib/shipping";
 import CheckoutField from "./CheckoutField";
+import "./checkout-form.css";
 
 export type DirectOrder = {
   line: CartItem;
@@ -140,7 +141,6 @@ export default function CheckoutForm({ direct }: Props) {
     setApiError(orderFailureMessage(result.error instanceof ApiError ? result.error.details : []));
   };
 
-  // styled-jsx only scopes a className written on the element, not one that arrives through a spread.
   const inputClass = (field: ShippingField | "note") =>
     `input-underline w-full font-body-md text-body-md text-primary placeholder-outline ${
       field !== "note" && errors[field] ? "error" : ""
@@ -226,7 +226,7 @@ export default function CheckoutForm({ direct }: Props) {
           )}
         </section>
         {apiError && (
-          <p ref={errorRef} role="alert" className="scroll-mt-32 scroll-mb-28 text-error font-body-md text-body-md text-sm">{apiError}</p>
+          <p ref={errorRef} role="alert" className="appear scroll-mt-32 scroll-mb-28 text-error font-body-md text-body-md text-sm">{apiError}</p>
         )}
         {direct && (
           <p className="flex justify-between gap-4 font-body-md text-body-md text-primary">
@@ -234,50 +234,11 @@ export default function CheckoutForm({ direct }: Props) {
             <span>{formatPrice(direct.line.price)}</span>
           </p>
         )}
-        <p className="font-label-sm text-label-sm text-secondary text-center">
+        <p className="font-label-sm text-label-sm leading-normal text-balance text-secondary text-center">
           We&apos;ll call you to confirm your order. You pay on delivery.
         </p>
         {direct ? direct.belowFields?.(submit) : submit}
       </div>
-      <style jsx>{`
-        .input-underline {
-          border: none;
-          border-bottom: 1px solid #cfc4c5;
-          background-color: transparent;
-          padding: 12px 0;
-          transition: border-color 0.2s ease;
-        }
-        .input-underline.with-prefix {
-          padding-left: 3rem;
-        }
-        .input-underline:focus {
-          outline: none;
-          border-bottom: 1px solid #000000;
-          box-shadow: none;
-        }
-        .input-underline.error {
-          border-bottom: 1px solid #ba1a1a;
-        }
-        select.input-underline {
-          appearance: none;
-          padding-right: 24px;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23000000'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-          background-repeat: no-repeat;
-          background-position: right center;
-          background-size: 16px;
-        }
-        @keyframes shimmer {
-          0% { background-position: -1000px 0; }
-          100% { background-position: 1000px 0; }
-        }
-        /* Global: the button is built outside the tree that styled-jsx scopes. */
-        :global(.processing-bg) {
-          animation: shimmer 2s infinite linear;
-          background: linear-gradient(to right, #000 4%, #333 25%, #000 36%);
-          background-size: 1000px 100%;
-          color: var(--color-on-primary);
-        }
-      `}</style>
     </form>
   );
 }

@@ -7,8 +7,9 @@ import OrderSummary from "./OrderSummary";
 
 export default function DesktopCheckout() {
   return (
-    <main className="flex-grow w-full max-w-[1280px] mx-auto px-margin-desktop py-12">
+    <main className="flex-grow w-full max-w-[1280px] min-h-[calc(100svh-7rem)] mx-auto px-margin-desktop py-12">
       <CheckoutGate>
+        <h1 className="mb-8 font-headline-md text-headline-md text-primary">Checkout</h1>
         <div className="flex flex-col md:flex-row gap-16">
           <div className="w-full md:w-[60%]">
             <CheckoutForm />
