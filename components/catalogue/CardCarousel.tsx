@@ -13,7 +13,7 @@ const HOVER_ADVANCE_MS = 1200;
 export const CARD_CONTROL_REVEAL =
   "opacity-0 pointer-events-none transition-opacity group-hover:opacity-100 group-hover:pointer-events-auto group-has-focus-visible:opacity-100 group-has-focus-visible:pointer-events-auto";
 export const CARD_CONTROL =
-  "cut-fill flex items-center justify-center bg-surface text-primary hover:text-on-primary transition-[color,scale] active:scale-[0.96]";
+  "cut-fill flex items-center justify-center bg-surface text-primary hover:text-on-primary active:scale-[0.96]";
 
 const ARROW_FRAME = `absolute top-1/2 -translate-y-1/2 z-10 ${CARD_CONTROL_REVEAL}`;
 

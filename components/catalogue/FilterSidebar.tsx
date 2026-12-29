@@ -194,7 +194,7 @@ export default function FilterSidebar({
                   type="button"
                   onClick={() => toggleSize(size)}
                   aria-pressed={active}
-                  className={`cut-choice min-w-[36px] h-8 px-2 font-label-sm text-label-sm border transition-[border-color,color] rounded-DEFAULT ${
+                  className={`cut-choice min-w-[36px] h-8 px-2 font-label-sm text-label-sm border rounded-DEFAULT ${
                     active ? "text-on-primary border-primary" : "text-secondary border-outline-variant hover:border-primary hover:text-primary"
                   }`}
                 >

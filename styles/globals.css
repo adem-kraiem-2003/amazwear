@@ -43,6 +43,8 @@ html {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  /* The label changes colour as the slab passes under it. */
+  transition: color 90ms linear 45ms, border-color var(--motion-quick), scale var(--motion-press) var(--ease-out-expo);
 
   &::before {
     content: "";
