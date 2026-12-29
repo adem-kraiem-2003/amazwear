@@ -2,10 +2,12 @@ const DIGITS = [..."0123456789"];
 
 function Digit({ value }: { value: number }) {
   return (
-    <span className="h-[1.2em] overflow-clip">
-      <span className="flex flex-col transition-transform duration-move" style={{ transform: `translateY(${value * -10}%)` }}>
+    <span className="relative h-[1.2em] overflow-y-clip">
+      {/* As wide as the digit it shows: a 1 keeps its place next to the others. */}
+      <span className="invisible">{value}</span>
+      <span className="absolute inset-x-0 top-0 flex flex-col items-center transition-transform duration-move" style={{ transform: `translateY(${value * -10}%)` }}>
         {DIGITS.map((digit) => (
-          <span key={digit} className="h-[1.2em] text-center">{digit}</span>
+          <span key={digit} className="h-[1.2em]">{digit}</span>
         ))}
       </span>
     </span>
