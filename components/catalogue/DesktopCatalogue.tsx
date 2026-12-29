@@ -44,9 +44,11 @@ function DesktopProductGrid({ products, entrance, ref }: GridProps) {
           style={revealStyle(entrance === "cascade" ? idx * STAGGER : 0, { shift: 14, duration: 0.45 })}
         >
           <CardCarousel
+            productId={p.id}
             images={cardImages(p)}
             name={p.name}
             href={`/product/${p.id}`}
+            sharedName={`photo-d-${p.id}`}
             isPriority={idx === 0}
           >
             <ProductBadge soldOut={p.soldOut} isNew={p.isNew} className="absolute top-3 left-3 z-10 pointer-events-none" />

@@ -60,3 +60,8 @@ export function imageSource(src: string, size: ImageSize): ImageSource {
 
   return { src: largest, srcSet: widths.map((width) => `${resize(width)} ${width}w`).join(", "), sizes: SIZES[size] };
 }
+
+/** The card's file of a photo, as a background: already loaded, it fills the frame until the larger one is there. */
+export function cardBackdrop(src: string): { backgroundImage: string } {
+  return { backgroundImage: `url("${imageSource(src, "card").src}")` };
+}

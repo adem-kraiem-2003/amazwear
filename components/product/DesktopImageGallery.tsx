@@ -1,7 +1,8 @@
 "use client";
 
+import { ViewTransition } from "react";
 import ProductImage from "@/components/shared/ProductImage";
-import { loadPhoto } from "@/lib/image";
+import { cardBackdrop, loadPhoto } from "@/lib/image";
 import DesktopMainPhoto from "./DesktopMainPhoto";
 import PhotoCut from "./PhotoCut";
 import { usePhotoChange } from "./use-photo-change";
@@ -11,10 +12,14 @@ type Props = {
   images: string[];
   alt: string;
   selectedIndex: number;
+  /** Same name as the photo of the product's card: the browser carries one to the other. */
+  sharedName: string;
+  /** The photo that card was showing. */
+  cardPhoto?: string;
   onSelect: (index: number) => void;
 };
 
-export default function DesktopImageGallery({ images, alt, selectedIndex, onSelect }: Props) {
+export default function DesktopImageGallery({ images, alt, selectedIndex, sharedName, cardPhoto, onSelect }: Props) {
   const { frame, change, endChange } = usePhotoChange(selectedIndex);
   const selected = images[selectedIndex];
 
@@ -39,9 +44,11 @@ export default function DesktopImageGallery({ images, alt, selectedIndex, onSele
         </div>
       </div>
       <div ref={frame} className="flex-grow aspect-4-5 relative bg-surface-container-low overflow-hidden">
-        <div data-photo={selectedIndex} className="w-full h-full">
-          {selected && <DesktopMainPhoto key={selected} alt={alt} src={selected} />}
-        </div>
+        <ViewTransition name={sharedName} share="carry" default="none">
+          <div data-photo={selectedIndex} className="w-full h-full bg-cover" style={selected && selected === cardPhoto ? cardBackdrop(selected) : undefined}>
+            {selected && <DesktopMainPhoto key={selected} alt={alt} src={selected} />}
+          </div>
+        </ViewTransition>
         {change && <PhotoCut change={change} images={images} onEnd={endChange} />}
       </div>
     </div>

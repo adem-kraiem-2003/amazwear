@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import DesktopFilm from "@/components/film/DesktopFilm";
 import MobileFilm from "@/components/film/MobileFilm";
@@ -12,14 +13,16 @@ export const metadata: Metadata = {
 // The site opens on the full-screen film, with no header; "Skip film" and the closing card lead to the collection.
 export default function HomePage() {
   return (
-    <main>
-      <div className="block lg:hidden">
-        <MobileFilm />
-      </div>
-      <div className="hidden lg:block">
-        <DesktopFilm />
-      </div>
-      <HomeReady />
-    </main>
+    <ViewTransition exit="film-exit" default="none">
+      <main>
+        <div className="block lg:hidden">
+          <MobileFilm />
+        </div>
+        <div className="hidden lg:block">
+          <DesktopFilm />
+        </div>
+        <HomeReady />
+      </main>
+    </ViewTransition>
   );
 }

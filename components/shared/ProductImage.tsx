@@ -14,6 +14,9 @@ type Props = {
 
 type Failure = { src: string; isOriginal: boolean };
 
+/** React delays a page change until the photos of the next page are loaded, unless they have a load handler. */
+const showPageAtOnce = () => {};
+
 export default function ProductImage({ src, alt, size, className, loading, fetchPriority }: Props) {
   const [failure, setFailure] = useState<Failure>();
 
@@ -40,6 +43,7 @@ export default function ProductImage({ src, alt, size, className, loading, fetch
       src={source.src}
       loading={loading}
       fetchPriority={fetchPriority}
+      onLoad={showPageAtOnce}
       onError={markFailed}
       // A server-rendered image can fail before hydration, when onError is not listening yet.
       ref={(image) => {

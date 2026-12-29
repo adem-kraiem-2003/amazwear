@@ -20,9 +20,11 @@ export default function ProductCard({ product, isPriority = false }: Props) {
   return (
     <article className="flex flex-col gap-4 group">
       <CardCarousel
+        productId={product.id}
         images={cardImages(product)}
         name={product.name}
         href={href}
+        sharedName={`photo-m-${product.id}`}
         isLinkHidden
         isPriority={isPriority}
       >

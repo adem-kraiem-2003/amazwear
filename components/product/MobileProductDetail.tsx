@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import type { Product } from "@/lib/types";
-import { blockedLabel, colorsInStock, keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
+import { blockedLabel, colorsInStock, keepSize, openingColor, sizesInStock, soldOutColors } from "@/lib/stock";
 import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
 import { loadPhoto } from "@/lib/image";
 import { scrollToTop } from "@/lib/scroll";
@@ -16,6 +16,7 @@ import AddToCartButton from "./AddToCartButton";
 import ProductInfo from "./ProductInfo";
 import QuickOrder from "./QuickOrder";
 import RelatedProducts from "./RelatedProducts";
+import { useOpening } from "./use-opening";
 
 // `loading` gives the panel its own boundary: without it the whole page hides while the panel loads.
 const MobileSizeCheck = dynamic(() => import("@/components/size-check/MobileSizeCheck"), { loading: () => null });
@@ -34,8 +35,9 @@ function BottomBar({ children }: { children: ReactNode }) {
 }
 
 export default function MobileProductDetail({ product, relatedProducts }: Props) {
-  const [colorState, setColorState] = useState({ productId: product.id, color: openingColor(product) });
-  const [chosenSize, setChosenSize] = useState(() => openingSize(product));
+  const opening = useOpening(product);
+  const [colorState, setColorState] = useState({ productId: product.id, color: opening.color });
+  const [chosenSize, setChosenSize] = useState(opening.size);
 
   const selectedColor = colorState.productId === product.id
     ? colorState.color
@@ -44,7 +46,7 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
   const selectedSize = keepSize(inStock, chosenSize);
   const setSelectedColor = (color: string) => setColorState({ productId: product.id, color });
 
-  const [pickedPhoto, setPickedPhoto] = useState(0);
+  const [pickedPhoto, setPickedPhoto] = useState(opening.photo);
   const photos = galleryPhotos(product);
   const showPhoto = (index: number) => {
     setPickedPhoto(index);
@@ -85,6 +87,8 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
           images={photos.map((photo) => photo.src)}
           alt={product.name}
           index={photoIndex(photos, selectedColor, pickedPhoto)}
+          sharedName={`photo-m-${product.id}`}
+          cardPhoto={opening.cardPhoto}
           onIndexChange={showPhoto}
         />
       </section>

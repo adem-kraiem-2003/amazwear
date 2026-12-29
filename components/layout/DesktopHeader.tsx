@@ -26,7 +26,7 @@ export default function DesktopHeader({ search }: Props) {
   return (
     <header
       id="main-header"
-      className={`w-full top-0 bg-surface z-50 sticky transition-[box-shadow,background-color,backdrop-filter] duration-300 ${
+      className={`[view-transition-name:site-header] w-full top-0 bg-surface z-50 sticky transition-[box-shadow,background-color,backdrop-filter] duration-300 ${
         scrolled ? "shadow-sm bg-surface/95 backdrop-blur-md" : ""
       }`}
     >
@@ -50,7 +50,9 @@ export default function DesktopHeader({ search }: Props) {
         </div>
         <div className="flex-1 flex justify-center">
           <Link href={COLLECTION_PATH} className="flex items-center text-primary">
-            <RyvoLogo className="h-16 w-auto" title="RYVO" />
+            <span className="[view-transition-name:ryvo-logo]">
+              <RyvoLogo className="h-16 w-auto" title="RYVO" />
+            </span>
           </Link>
         </div>
         <div className="flex-1 flex justify-end items-center gap-8">

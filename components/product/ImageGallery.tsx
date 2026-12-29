@@ -1,9 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type UIEvent } from "react";
+import { useLayoutEffect, useRef, useState, ViewTransition, type UIEvent } from "react";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import PhotoPosition from "@/components/shared/PhotoPosition";
 import ProductImage from "@/components/shared/ProductImage";
+import { cardBackdrop } from "@/lib/image";
 import PhotoCut from "./PhotoCut";
 import PhotoZoom from "./PhotoZoom";
 import { usePhotoChange } from "./use-photo-change";
@@ -15,10 +16,14 @@ type Props = {
   images: string[];
   alt: string;
   index: number;
+  /** Same name as the photo of the product's card: the browser carries one to the other. */
+  sharedName: string;
+  /** The photo that card was showing. */
+  cardPhoto?: string;
   onIndexChange: (index: number) => void;
 };
 
-export default function ImageGallery({ images, alt, index, onIndexChange }: Props) {
+export default function ImageGallery({ images, alt, index, sharedName, cardPhoto, onIndexChange }: Props) {
   const { frame, change, endChange, followSwipe } = usePhotoChange(index);
   const onTrack = useRef(0);
   const [isTouched, setIsTouched] = useState(false);
@@ -55,26 +60,33 @@ export default function ImageGallery({ images, alt, index, onIndexChange }: Prop
   return (
     <>
       <div className="relative aspect-4-5 bg-surface-container-low">
-        <div
-          ref={frame}
-          className="w-full h-full flex overflow-x-auto snap-x snap-mandatory hide-scrollbar"
-          onScroll={handleScroll}
-          onPointerDown={() => setIsTouched(true)}
-          onClick={({ clientX, clientY }) => enlarge({ x: clientX, y: clientY })}
-        >
-          {images.map((img, i) => (
-            <div key={img} data-photo={i} className="w-full h-full flex-shrink-0 snap-center snap-always">
-              <ProductImage
-                alt={`${alt} ${i + 1}`}
-                className="w-full h-full object-cover"
-                src={img}
-                size="gallery"
-                loading={isWanted(i) ? "eager" : "lazy"}
-                fetchPriority={i === index ? "high" : undefined}
-              />
-            </div>
-          ))}
-        </div>
+        <ViewTransition name={sharedName} share="carry" default="none">
+          <div
+            ref={frame}
+            className="w-full h-full flex overflow-x-auto snap-x snap-mandatory hide-scrollbar"
+            onScroll={handleScroll}
+            onPointerDown={() => setIsTouched(true)}
+            onClick={({ clientX, clientY }) => enlarge({ x: clientX, y: clientY })}
+          >
+            {images.map((img, i) => (
+              <div
+                key={img}
+                data-photo={i}
+                className="w-full h-full flex-shrink-0 snap-center snap-always bg-cover"
+                style={img === cardPhoto ? cardBackdrop(img) : undefined}
+              >
+                <ProductImage
+                  alt={`${alt} ${i + 1}`}
+                  className="w-full h-full object-cover"
+                  src={img}
+                  size="gallery"
+                  loading={isWanted(i) ? "eager" : "lazy"}
+                  fetchPriority={i === index ? "high" : undefined}
+                />
+              </div>
+            ))}
+          </div>
+        </ViewTransition>
         {change && <PhotoCut change={change} images={images} onEnd={endChange} />}
         {images[index] && (
           <button

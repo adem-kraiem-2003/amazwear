@@ -29,19 +29,22 @@ export default function FilmEndCard({ progress, burst }: Props) {
   const ctaY = useTransform(progress, [...END_CARD.cta], [14, 0]);
   const ctaVisibility = useTransform(ctaOpacity, (value) => (value > 0.02 ? "visible" : "hidden"));
 
+  // Once drawn, the logo travels to the header of the page that follows.
+  const logoName = useTransform(progress, (value) => (value >= END_CARD.letters[1] ? "ryvo-logo" : "none"));
+
   const position = { "--burst-x": `${burst.x * 100}%`, "--burst-y": `${burst.y * 100}%` } as CSSProperties;
 
   return (
     <div className="film-end" style={position}>
       <motion.div className="film-end-wash" style={{ opacity: wash }} />
-      <div className="film-end-logo" aria-hidden="true">
+      <motion.div className="film-end-logo" aria-hidden="true" style={{ viewTransitionName: logoName }}>
         <motion.div className="film-end-layer" style={{ opacity: starOpacity, scale: starScale, transformOrigin: STAR_ORIGIN }}>
           <FilmLogo shapes={LOGO_RAYS} />
         </motion.div>
         <motion.div className="film-end-layer" style={{ clipPath: lettersClip }}>
           <FilmLogo shapes={LOGO_LETTERS} />
         </motion.div>
-      </div>
+      </motion.div>
       <motion.div className="film-end-cta" style={{ opacity: ctaOpacity, y: ctaY, visibility: ctaVisibility }}>
         <Link href={COLLECTION_HREF} className="film-end-link">
           Discover the collection

@@ -1,7 +1,9 @@
+import { ViewTransition } from "react";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { CARD_CONTROL_REVEAL } from "@/components/catalogue/CardCarousel";
 import ProductImage from "@/components/shared/ProductImage";
+import { noteCardPhoto } from "@/lib/card-photo";
 import { priceLabel } from "@/lib/price";
 import OldPrice from "@/components/shared/OldPrice";
 import ProductBadge from "@/components/shared/ProductBadge";
@@ -18,15 +20,13 @@ export default function DesktopRelatedProducts({ relatedProducts }: Props) {
       <h2 className="font-headline-md text-headline-md text-primary mb-12 text-center">Complete The Look</h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter">
         {relatedProducts.map((p) => (
-          <Link key={p.id} href={`/product/${p.id}`} className="group block">
+          <Link key={p.id} href={`/product/${p.id}`} onNavigate={() => noteCardPhoto(p.id, p.images[0])} className="group block">
             <div className="aspect-4-5 bg-surface-container-low mb-4 overflow-hidden relative">
-              <ProductImage
-                alt={p.name}
-                className="w-full h-full object-cover"
-                src={p.images[0]}
-                size="card"
-                loading="lazy"
-              />
+              <ViewTransition name={`photo-d-${p.id}`} share="carry" default="none">
+                <div className="w-full h-full">
+                  <ProductImage alt={p.name} className="w-full h-full object-cover" src={p.images[0]} size="card" loading="lazy" />
+                </div>
+              </ViewTransition>
               <span aria-hidden="true" className={`absolute bottom-4 left-3 flex h-10 items-center bg-surface px-5 font-label-sm text-label-sm uppercase tracking-widest text-primary ${CARD_CONTROL_REVEAL}`}>
                 View
               </span>

@@ -18,8 +18,8 @@ export function openingColor(product: Product): string {
   return (buyable ?? product.colors[0])?.name ?? "";
 }
 
-export function openingSize(product: Product): string {
-  return sizesInStock(product, openingColor(product))[0] ?? "";
+export function openingSize(product: Product, color = openingColor(product)): string {
+  return sizesInStock(product, color)[0] ?? "";
 }
 
 // The size on screen is never swapped for another one: with cash on delivery that becomes a return.

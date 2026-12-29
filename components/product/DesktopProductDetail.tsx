@@ -3,7 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { Product } from "@/lib/types";
-import { colorsInStock, keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
+import { colorsInStock, keepSize, sizesInStock, soldOutColors } from "@/lib/stock";
 import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
 import { loadPhoto } from "@/lib/image";
 import { scrollToTop } from "@/lib/scroll";
@@ -19,6 +19,7 @@ import ProductBadge from "@/components/shared/ProductBadge";
 import DesktopRelatedProducts from "./DesktopRelatedProducts";
 import { priceLabel } from "@/lib/price";
 import OldPrice from "@/components/shared/OldPrice";
+import { useOpening } from "./use-opening";
 
 // `loading` gives the panel its own boundary: without it the whole page hides while the panel loads.
 const DesktopSizeCheck = dynamic(() => import("@/components/size-check/DesktopSizeCheck"), { loading: () => null });
@@ -31,11 +32,12 @@ type Props = {
 const SECTION = "border-t border-outline-variant";
 
 export default function DesktopProductDetail({ product, relatedProducts }: Props) {
-  const [selectedColor, setSelectedColor] = useState(() => openingColor(product));
-  const [chosenSize, setChosenSize] = useState(() => openingSize(product));
+  const opening = useOpening(product);
+  const [selectedColor, setSelectedColor] = useState(opening.color);
+  const [chosenSize, setChosenSize] = useState(opening.size);
   const inStock = sizesInStock(product, selectedColor);
   const selectedSize = keepSize(inStock, chosenSize);
-  const [pickedPhoto, setPickedPhoto] = useState(0);
+  const [pickedPhoto, setPickedPhoto] = useState(opening.photo);
 
   const photos = galleryPhotos(product);
   const imageIndex = photoIndex(photos, selectedColor, pickedPhoto);
@@ -72,7 +74,14 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
   return (
     <main className="flex-grow w-full max-w-[1280px] mx-auto px-margin-desktop py-12">
       <div className="grid grid-cols-12 gap-gutter">
-        <DesktopImageGallery images={photos.map((photo) => photo.src)} alt={product.name} selectedIndex={imageIndex} onSelect={showPhoto} />
+        <DesktopImageGallery
+          images={photos.map((photo) => photo.src)}
+          alt={product.name}
+          selectedIndex={imageIndex}
+          sharedName={`photo-d-${product.id}`}
+          cardPhoto={opening.cardPhoto}
+          onSelect={showPhoto}
+        />
         <div className="col-span-12 md:col-span-5 md:pl-12 lg:pl-16 relative">
           <div className="sticky top-32 flex flex-col pt-8 md:pt-0">
             <div className="mb-8">
