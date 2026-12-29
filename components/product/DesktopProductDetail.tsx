@@ -7,6 +7,7 @@ import * as m from "framer-motion/m";
 import type { Product } from "@/lib/types";
 import { colorsInStock, keepSize, openingColor, openingSize, sizesInStock, soldOutColors } from "@/lib/stock";
 import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
+import { loadPhoto } from "@/lib/image";
 import { scrollToTop } from "@/lib/scroll";
 import { usableGuide } from "@/lib/size-check";
 import DesktopImageGallery from "./DesktopImageGallery";
@@ -106,7 +107,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
               <ProductBadge soldOut={product.soldOut} isNew={product.isNew} className="inline-block mt-3" />
             </div>
             <div className="mb-8">
-              <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onChange={chooseColor} />
+              <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onAim={(color) => loadPhoto(product.colorImages?.[color]?.[0])} onChange={chooseColor} />
             </div>
             <div className="mb-10">
               <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} onSizeCheck={guide ? () => setSizeCheck("open") : undefined} />

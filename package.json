@@ -8,7 +8,7 @@
     "start": "node ./node_modules/next/dist/bin/next start",
     "lint": "node ./node_modules/eslint/bin/eslint.js app components stores lib",
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
-    "test": "node --test components/intro/intro-boot.test.mjs components/film/film-boot.test.mjs components/film/film-math.test.mjs components/film/frame-store.test.mjs lib/price.test.mjs lib/order.test.mjs lib/quick-add.test.mjs lib/site.test.mjs lib/governorates.test.mjs lib/card-images.test.mjs lib/image.test.mjs lib/phone.test.mjs lib/shipping.test.mjs lib/cart.test.mjs lib/stock.test.mjs lib/focus.test.mjs lib/share.test.mjs lib/order-key.test.mjs lib/gallery.test.mjs lib/size-check.test.mjs lib/mannequin.test.mjs lib/search.test.mjs lib/scroll.test.mjs components/layout/drawer-phase.test.mjs components/shared/reveal.test.mjs components/shared/bundle-guards.test.mjs",
+    "test": "node --test components/intro/intro-boot.test.mjs components/film/film-boot.test.mjs components/film/film-math.test.mjs components/film/frame-store.test.mjs lib/price.test.mjs lib/order.test.mjs lib/quick-add.test.mjs lib/site.test.mjs lib/governorates.test.mjs lib/card-images.test.mjs lib/image.test.mjs lib/phone.test.mjs lib/shipping.test.mjs lib/cart.test.mjs lib/stock.test.mjs lib/focus.test.mjs lib/share.test.mjs lib/order-key.test.mjs lib/gallery.test.mjs lib/size-check.test.mjs lib/mannequin.test.mjs lib/search.test.mjs lib/scroll.test.mjs lib/photo-change.test.mjs components/layout/drawer-phase.test.mjs components/shared/reveal.test.mjs components/shared/bundle-guards.test.mjs",
     "prepare": "husky"
   },
   "dependencies": {

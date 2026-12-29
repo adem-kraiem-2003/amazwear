@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import PhotoPosition from "@/components/shared/PhotoPosition";
 import ProductImage from "@/components/shared/ProductImage";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -145,14 +146,7 @@ export default function CardCarousel({
       </div>
       {hasControls && (
         <>
-          <div aria-hidden="true" data-carousel-indicator className="absolute inset-x-0 top-full mt-1.5 flex gap-1">
-            {images.map((src, i) => (
-              <span
-                key={src}
-                className={`h-0.5 flex-1 transition-colors ${i === index ? "bg-primary" : "bg-outline-variant"}`}
-              />
-            ))}
-          </div>
+          <PhotoPosition count={count} index={index} className="absolute inset-x-0 top-full mt-1.5" />
           <span className="sr-only" aria-live={isAdvancing ? "off" : "polite"}>
             {`Photo ${index + 1} of ${count}`}
           </span>

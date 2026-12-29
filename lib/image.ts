@@ -42,6 +42,13 @@ function resizerFor(src: string): ((width: number) => string) | null {
   return null;
 }
 
+/** Starts loading the gallery photo a shopper is about to ask for. */
+export function loadPhoto(photo: string | undefined): void {
+  if (!photo) return;
+  const { src, srcSet = "", sizes = "" } = imageSource(photo, "gallery");
+  Object.assign(new Image(), { sizes, srcset: srcSet, src });
+}
+
 export function imageSource(src: string, size: ImageSize): ImageSource {
   const resize = resizerFor(src);
   if (!resize) return { src };
