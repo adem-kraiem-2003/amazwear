@@ -2,21 +2,21 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { SOLID_BUTTON } from "@/components/shared/button-looks";
-import PhosphorIcon from "@/components/shared/PhosphorIcon";
-import SwapLabel from "@/components/shared/SwapLabel";
+import { coverPageFrom, prepareOrderMoment } from "@/components/order-moment/order-moment";
 import { useHydrated } from "@/components/shared/use-hydrated";
 import { useCartStore, type CartItem } from "@/stores/cart-store";
 import { ApiError, createOrder } from "@/lib/api";
 import { buildOrderPayload, cartTotal, missingVariantItems, orderFailureMessage, tooManyItemsMessage } from "@/lib/order";
 import { forgetOrderKey, orderKeyFor } from "@/lib/order-key";
 import { formatPrice } from "@/lib/price";
+import { ORDER_CONFIRMED_PATH } from "@/lib/routes";
 import { useOrderStore } from "@/stores/order-store";
 import { GOVERNORATES } from "@/lib/governorates";
 import { normalizeTunisianPhone, typedPhone } from "@/lib/phone";
 import { glideTo } from "@/lib/scroll";
 import { SHIPPING_FIELDS, validateShipping, type ShippingErrors, type ShippingField } from "@/lib/shipping";
 import CheckoutField from "./CheckoutField";
+import OrderButton from "./OrderButton";
 import "./checkout-form.css";
 
 export type DirectOrder = {
@@ -31,6 +31,10 @@ type Props = {
   // Set on a product page: this line is ordered on its own and the bag is left as it is.
   direct?: DirectOrder;
 };
+
+// On a product page the order button is there twice, and Enter in a field submits with the first one, seen or not.
+const buttonOnScreen = (form: HTMLFormElement, pressed: HTMLElement | null) =>
+  [pressed, ...form.querySelectorAll<HTMLElement>('button[type="submit"]')].find((button) => button?.getClientRects().length) ?? null;
 
 export default function CheckoutForm({ direct }: Props) {
   const router = useRouter();
@@ -49,10 +53,14 @@ export default function CheckoutForm({ direct }: Props) {
   });
   const [errors, setErrors] = useState<ShippingErrors>({});
   const [apiError, setApiError] = useState<string | null>(null);
+  const [sendFailed, setSendFailed] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [placedItems, setPlacedItems] = useState<CartItem[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
+  const pressedButton = useRef<HTMLElement>(null);
+  // Changes at once, where `processing` waits for the next render: two presses in a row send one order.
+  const isSending = useRef(false);
   const isHydrated = useHydrated();
   // The mobile and desktop trees each render this form, so field ids must differ between them.
   const formId = useId();
@@ -81,10 +89,22 @@ export default function CheckoutForm({ direct }: Props) {
     if (apiError) glideTo(errorRef.current, "nearest");
   }, [apiError]);
 
+  // The whole form is disabled while it is sent, which takes the keyboard away from it.
+  useEffect(() => {
+    if (sendFailed) pressedButton.current?.focus({ preventScroll: true });
+  }, [sendFailed]);
+
+  // Both are there before the order is confirmed, even on a slow connection.
+  const prepareConfirmation = () => {
+    prepareOrderMoment();
+    router.prefetch(ORDER_CONFIRMED_PATH);
+  };
+
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: field === "phone" ? typedPhone(value, prev.phone) : value }));
     if (field in errors) setErrors((prev) => ({ ...prev, [field]: undefined }));
     if (apiError) setApiError(null);
+    if (sendFailed) setSendFailed(false);
   };
 
   const focusField = (form: EventTarget, field: ShippingField) => {
@@ -93,9 +113,9 @@ export default function CheckoutForm({ direct }: Props) {
     glideTo(control, "center");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (processing || direct?.blockedLabel) return;
+    if (isSending.current || direct?.blockedLabel) return;
 
     const found = validateShipping(formData);
     setErrors(found);
@@ -123,8 +143,12 @@ export default function CheckoutForm({ direct }: Props) {
       return;
     }
 
+    isSending.current = true;
+    pressedButton.current = buttonOnScreen(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
     setProcessing(true);
     setApiError(null);
+    setSendFailed(false);
+    prepareConfirmation();
 
     const order = buildOrderPayload({ ...formData, phone }, lines);
     const result = await createOrder({ ...order, orderKey: orderKeyFor(order) });
@@ -133,12 +157,15 @@ export default function CheckoutForm({ direct }: Props) {
       forgetOrderKey();
       setLastOrder({ orderId: result.orderId, items: lines, total: result.total ?? cartTotal(lines), phone });
       if (!direct) setPlacedItems(lines);
-      router.push("/order-confirmed");
+      await coverPageFrom(pressedButton.current);
+      router.push(ORDER_CONFIRMED_PATH);
       return;
     }
 
+    isSending.current = false;
     setProcessing(false);
-    setApiError(orderFailureMessage(result.error instanceof ApiError ? result.error.details : []));
+    setSendFailed(true);
+    setApiError(orderFailureMessage(result.error instanceof ApiError ? result.error.details : null));
   };
 
   const inputClass = (field: ShippingField | "note") =>
@@ -166,23 +193,17 @@ export default function CheckoutForm({ direct }: Props) {
   });
 
   const submit = (
-    <button
-      // Submitted before React took over, the form would reload the page with the shopper's details in its address.
-      type={isHydrated ? "submit" : "button"}
-      disabled={processing || Boolean(direct?.blockedLabel)}
-      className={`w-full ${SOLID_BUTTON} ${processing ? "processing-bg" : ""}`}
-    >
-      <SwapLabel
-        isSwapped={processing}
-        next={<>Processing <PhosphorIcon icon="progress_activity" className="animate-spin" size={16} /></>}
-      >
-        {direct ? direct.blockedLabel ?? "Order now" : "Complete Order"}
-      </SwapLabel>
-    </button>
+    <OrderButton
+      label={direct?.blockedLabel ?? (sendFailed ? "Try again" : direct ? "Order now" : "Complete Order")}
+      isReady={isHydrated}
+      isBlocked={Boolean(direct?.blockedLabel)}
+      isSending={processing}
+    />
   );
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} onFocus={prepareConfirmation} noValidate>
+      <p role="status" className="sr-only">{processing ? "Sending your order" : ""}</p>
       {direct?.placeSubmit(submit)}
       <div className="space-y-8">
         <section className="space-y-6">

@@ -50,11 +50,15 @@ export async function getCategories(): Promise<Category[]> {
   return apiFetch<Category[]>("/categories/", { next: { revalidate: 300 } });
 }
 
+// A connection that dies without a word would leave the button waiting for minutes. Sending again is safe: see order-key.ts.
+const ORDER_TIMEOUT_MS = 30_000;
+
 export async function createOrder(payload: OrderPayload): Promise<OrderResult> {
   try {
     return await apiFetch<OrderResult>("/orders/", {
       method: "POST",
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout?.(ORDER_TIMEOUT_MS),
     });
   } catch (err) {
     return { success: false, error: err };
