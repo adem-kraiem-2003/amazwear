@@ -40,7 +40,7 @@ The Django backend must be running on `:8000` for data to load. Pages fall back 
 | `/collection` | Catalogue — product listing with search, filter, pagination (`COLLECTION_PATH` in `lib/routes.ts`, used by every shop link) |
 | `/product/[id]` | Product detail |
 | `/checkout` | Checkout form |
-| `/order-confirmed` | Order success page |
+| `/order-confirmed` | Order received: what happens next, then the order (`ORDER_CONFIRMED_PATH`) |
 
 ### Data Layer
 
@@ -64,12 +64,23 @@ Components in `components/` are organized by feature (`catalogue/`, `product/`, 
 ### Motion
 
 - **Tokens** in `styles/globals.css`: `duration-press|quick|move|panel` (120, 180, 260, 350ms) and `ease-out-expo|in-out-expo|drawer|cut`. The film and the intro keep their own timings.
-- **One gesture**: an edge at 36°, the logo's slant (`cut-slab`, `cut-fill`, `cut-choice`, `PhotoCut`, `.cut-reveal`, `.order-tile`). A skewed slab needs an overhang of 0.3633 × its height on each side. Everything else is `Drawer`, `Fold`, `Accordion`, `SwapLabel`, `RollingNumber` or `PhotoZoom`: reuse them.
+- **One gesture**: an edge at 36°, the logo's slant (`cut-slab`, `cut-fill`, `cut-choice`, `PhotoCut`, `.cut-reveal`). A skewed slab needs an overhang of 0.3633 × its height on each side. Everything else is `Drawer`, `Fold`, `Accordion`, `SwapLabel`, `RollingNumber` or `PhotoZoom`: reuse them.
 - **CSS first**: transform and opacity. framer-motion belongs to `components/film/` only (`bundle-guards.test.mjs` checks it).
 - **Page changes** (`styles/page-transitions.css`, React's `<ViewTransition>`): a card's photo travels to the product page, and the film is cut away. The page itself is never captured, because the browser ignores taps on what it animates. A photo inside a `<ViewTransition>` needs an `onLoad`, or React holds the next page until it is decoded (`product-image.test.mjs`). The dev server does not prefetch: judge page changes on a production build.
 - **Waiting for a page**: `instrumentation-client.ts` sets `html[data-page-change]` and a bar shows after 150ms. There is no `loading.tsx` on purpose: React keeps a waiting screen for at least 300ms, and it stops the photo from travelling.
 - **What only the browser knows** (the bag, the last order) goes through `useHydrated()`. The server sends the rest of the page, forms included, and a form keeps what was typed before React took over (`CheckoutForm`).
 - **Never**: `<style jsx>` (the app has no style registry, so its rules are missing from the server's HTML), `scroll-behavior: smooth` on the page (Back would glide: use `lib/scroll.ts`), a delay before showing content that is ready.
+
+### Order confirmation (the star)
+
+`components/order-moment/` is the shop's one long movement, about 2.4s. It plays only once `createOrder` has succeeded, from `CheckoutForm` (checkout page and direct order on a product page): the star that breathes in the button while the order is sent rides the black of the button, thinned to a thread, to the middle of the screen, opens, becomes the logo and lands on the header.
+
+- **Order of events**: the form gets the focus, `prepareOrderMoment()` fetches the animation and the next page is prefetched. The answer arrives, `coverPageFrom(button)` covers the page in 240ms and the route changes behind the veil. The logo lands on `[data-header-logo]`, the southern thread on `[data-order-thread]`, and `success.css` uncovers the page in reading order. `useOrderMoment` holds the phase (`idle`, `gather`, `land`, `done`).
+- **Never in the way**: with reduced motion, a missing chunk or a part that is not where it should be, the confirmation simply opens. A tap or a key plays the rest four times as fast, Back cancels it, and it gives up after 8s.
+- **Sharp and smooth**: `departure.ts` computes every start value before the first render and puts each part of the logo on a whole pixel, because the browser rounds each layer on its own and the letters would drift away from the star. One animation per property on an element. Browsers ignore `animation-timing-function: var(...)` inside `@keyframes`: set the curve where the animation is called.
+- **Sending twice is safe**: `isSending` blocks a second press at once, and a retry carries the same `orderKey`.
+
+Tests: `components/order-moment/departure.test.mjs`, `lib/flight.test.mjs`, `lib/order.test.mjs`.
 
 ### Brand Intro (RYVO)
 
