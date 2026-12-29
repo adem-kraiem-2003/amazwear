@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { drawerPhase, type DrawerPhase } from "./drawer-phase";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useDialog } from "./useDialog";
 
 /** Same length as --motion-panel in globals.css. */
 const PANEL_MS = 350;
 
 const SIDES = {
-  left: "inset-y-0 left-0 -translate-x-full group-data-shown/drawer:translate-x-0",
-  right: "inset-y-0 right-0 translate-x-full group-data-shown/drawer:translate-x-0",
-  bottom: "inset-x-0 bottom-0 translate-y-full group-data-shown/drawer:translate-y-0",
+  left: "inset-y-0 left-0 -translate-x-full drawer-shown:translate-x-0",
+  right: "inset-y-0 right-0 translate-x-full drawer-shown:translate-x-0",
+  bottom: "inset-x-0 bottom-0 translate-y-full drawer-shown:translate-y-0",
 };
 
 type Props = {
@@ -26,33 +25,33 @@ type Props = {
 };
 
 /**
- * A panel that slides over the page. Its content can follow it with `group-data-shown/drawer:` classes.
+ * A panel that slides over the page. Its content can follow it with `drawer-shown:` classes.
  * Closing gives the page back at once: the panel leaves on its own, out of reach.
  */
 export default function Drawer({ open, onClose, side, label, className, still, children }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<DrawerPhase>("closed");
-  const nextPhase = drawerPhase(phase, open);
-  if (nextPhase !== phase) setPhase(nextPhase);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    if (phase === "entering") {
-      const frame = requestAnimationFrame(() => {
-        // The browser must lay out the closed position once, or there is nothing to slide from.
-        dialog.current?.getBoundingClientRect();
-        setPhase("open");
-      });
+    if (open === isMounted) return;
+    if (open) {
+      // The button answers the finger first: building the panel takes longer than drawing that.
+      const frame = requestAnimationFrame(() => setIsMounted(true));
       return () => cancelAnimationFrame(frame);
     }
-    if (phase === "leaving") {
-      const timer = setTimeout(() => setPhase("closed"), PANEL_MS);
-      return () => clearTimeout(timer);
-    }
-  }, [phase]);
+    const timer = setTimeout(() => setIsMounted(false), PANEL_MS);
+    return () => clearTimeout(timer);
+  }, [open, isMounted]);
 
-  useDialog(phase === "entering" || phase === "open", dialog, onClose);
+  useLayoutEffect(() => {
+    // The browser must lay out the closed position once, or there is nothing to slide from.
+    dialog.current?.getBoundingClientRect();
+    dialog.current?.toggleAttribute("data-shown", open);
+  }, [open, isMounted]);
 
-  if (phase === "closed") return null;
+  useDialog(open && isMounted, dialog, onClose);
+
+  if (!isMounted) return null;
 
   return (
     <div
@@ -61,12 +60,11 @@ export default function Drawer({ open, onClose, side, label, className, still, c
       aria-modal="true"
       aria-label={label}
       tabIndex={-1}
-      inert={phase === "leaving"}
-      data-shown={phase === "open" ? "" : undefined}
-      className="group/drawer fixed inset-0 z-50 overflow-clip outline-none"
+      inert={!open}
+      className="fixed inset-0 z-50 overflow-clip outline-none"
     >
       <div
-        className="absolute inset-0 touch-none bg-primary/35 opacity-0 transition-opacity duration-panel group-data-shown/drawer:opacity-100"
+        className="absolute inset-0 touch-none bg-primary/35 opacity-0 transition-opacity duration-panel drawer-shown:opacity-100"
         onClick={onClose}
       />
       {still}

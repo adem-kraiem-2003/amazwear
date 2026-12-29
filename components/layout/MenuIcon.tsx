@@ -13,9 +13,9 @@ export default function MenuIcon() {
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M40 64h176" className={`${LINE} group-data-shown/drawer:translate-y-[64px] group-data-shown/drawer:rotate-45`} />
-      <path d="M40 128h176" className={`${LINE} group-data-shown/drawer:opacity-0`} />
-      <path d="M40 192h176" className={`${LINE} group-data-shown/drawer:-translate-y-[64px] group-data-shown/drawer:-rotate-45`} />
+      <path d="M40 64h176" className={`${LINE} drawer-shown:translate-y-[64px] drawer-shown:rotate-45`} />
+      <path d="M40 128h176" className={`${LINE} drawer-shown:opacity-0`} />
+      <path d="M40 192h176" className={`${LINE} drawer-shown:-translate-y-[64px] drawer-shown:-rotate-45`} />
     </svg>
   );
 }

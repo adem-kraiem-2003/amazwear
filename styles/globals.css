@@ -18,6 +18,9 @@ html {
   --default-transition-timing-function: var(--ease-out-expo);
 }
 
+/* A named parent instead of Tailwind's `group`: with a group, the browser restyles all that the drawer holds. */
+@custom-variant drawer-shown ([role="dialog"][data-shown] &);
+
 @utility duration-* {
   --tw-duration: --value(--motion-*);
   transition-duration: --value(--motion-*);
