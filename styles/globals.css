@@ -336,7 +336,7 @@ html[data-locked] {
   to { transform: skewX(36deg) translateX(calc(-100% * var(--cut-side))); }
 }
 
-/* A photo that comes out from under a slab cut like the logo. It waits for the drawer around it to settle. */
+/* A photo or a word that comes out from under a slab cut like the logo. By default it waits for its drawer to settle. */
 .cut-reveal {
   position: relative;
 }
@@ -345,8 +345,8 @@ html[data-locked] {
   content: "";
   position: absolute;
   inset: 0 -50%;
-  background: var(--color-surface-container);
-  animation: slab-leaves 420ms var(--ease-cut) 260ms both;
+  background: var(--slab-color, var(--color-surface-container));
+  animation: slab-leaves 420ms var(--ease-cut) var(--slab-wait, 260ms) both;
 }
 
 @keyframes slab-leaves {

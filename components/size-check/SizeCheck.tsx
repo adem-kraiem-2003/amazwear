@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import Fold from "@/components/shared/Fold";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { adviseSize } from "@/lib/size-check";
 import BodyField from "./BodyField";
@@ -31,12 +32,15 @@ export default function SizeCheck({ guide, inStock, color, colorsWith, onChoose,
   const { height, weight } = body;
   const isComplete = height !== null && weight !== null;
   const advice = isComplete ? adviseSize(guide.fit, height, weight) : null;
+  // The size the button names, kept while it folds away.
+  const [lastSize, setLastSize] = useState(advice?.size ?? "");
+  if (advice && advice.size !== lastSize) setLastSize(advice.size);
 
   const weightInput = useRef<HTMLInputElement>(null);
   const action = useRef<HTMLDivElement>(null);
   // Leaving the field folds the phone's keyboard, so the answer and its button are in full view.
   const goToAnswer = () => {
-    const button = action.current?.querySelector<HTMLElement>("button:not([disabled])");
+    const button = advice && action.current?.querySelector<HTMLElement>("button:not([disabled])");
     if (button) button.focus();
     else weightInput.current?.blur();
   };
@@ -95,20 +99,28 @@ export default function SizeCheck({ guide, inStock, color, colorsWith, onChoose,
               </div>
               {hasMannequin && <Mannequin height={height} weight={weight} onUnavailable={hideMannequin} />}
             </div>
-            {advice && (
-              <SizeAction
-                size={advice.size}
-                isAvailable={inStock.includes(advice.size)}
-                color={color}
-                otherColors={colorsWith(advice.size)}
-                containerRef={action}
-                onChoose={(size, otherColor) => {
-                  onChoose(size, otherColor);
-                  onClose();
-                }}
-              />
-            )}
-            <div className="h-6" />
+            {/* The padding keeps the focus ring of its buttons inside the clipped edges. */}
+            <div className="-mx-1">
+              <Fold open={advice !== null}>
+                <div className="px-1 pb-1">
+                  {lastSize && (
+                    <SizeAction
+                      size={lastSize}
+                      isAvailable={inStock.includes(lastSize)}
+                      color={color}
+                      otherColors={colorsWith(lastSize)}
+                      containerRef={action}
+                      onChoose={(size, otherColor) => {
+                        onChoose(size, otherColor);
+                        onClose();
+                      }}
+                    />
+                  )}
+                </div>
+              </Fold>
+            </div>
+            {/* Open, the fold already holds 4 of these 24px. */}
+            <div className={`transition-[height] duration-move ${advice ? "h-5" : "h-6"}`} />
           </>
         )}
         <SizeTable guide={guide} highlighted={advice?.size ?? ""} />

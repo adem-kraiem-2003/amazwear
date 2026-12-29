@@ -64,7 +64,7 @@ Components in `components/` are organized by feature (`catalogue/`, `product/`, 
 ### Motion
 
 - **Tokens** in `styles/globals.css`: `duration-press|quick|move|panel` (120, 180, 260, 350ms) and `ease-out-expo|in-out-expo|drawer|cut`. The film and the intro keep their own timings.
-- **One gesture**: an edge at 36°, the logo's slant (`cut-slab`, `cut-fill`, `cut-choice`, `PhotoCut`, `.order-tile`). A skewed slab needs an overhang of 0.3633 × its height on each side. Everything else is `Drawer`, `Fold`, `Accordion`, `SwapLabel`, `RollingNumber` or `PhotoZoom`: reuse them.
+- **One gesture**: an edge at 36°, the logo's slant (`cut-slab`, `cut-fill`, `cut-choice`, `PhotoCut`, `.cut-reveal`, `.order-tile`). A skewed slab needs an overhang of 0.3633 × its height on each side. Everything else is `Drawer`, `Fold`, `Accordion`, `SwapLabel`, `RollingNumber` or `PhotoZoom`: reuse them.
 - **CSS first**: transform and opacity. framer-motion belongs to `components/film/` only (`bundle-guards.test.mjs` checks it).
 - **Page changes** (`styles/page-transitions.css`, React's `<ViewTransition>`): a card's photo travels to the product page, and the film is cut away. The page itself is never captured, because the browser ignores taps on what it animates. A photo inside a `<ViewTransition>` needs an `onLoad`, or React holds the next page until it is decoded (`product-image.test.mjs`). The dev server does not prefetch: judge page changes on a production build.
 - **Waiting for a page**: `instrumentation-client.ts` sets `html[data-page-change]` and a bar shows after 150ms. There is no `loading.tsx` on purpose: React keeps a waiting screen for at least 300ms, and it stops the photo from travelling.
