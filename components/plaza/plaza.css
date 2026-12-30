@@ -106,6 +106,13 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-ang
   .plaza-farewell > :not(a) {
     mix-blend-mode: normal;
   }
+
+  /* Its line is a background, which the system would erase. */
+  .plaza-hour input {
+    --plaza-word: CanvasText;
+    --plaza-word-edge: Canvas;
+    forced-color-adjust: none;
+  }
 }
 
 .plaza-words {
