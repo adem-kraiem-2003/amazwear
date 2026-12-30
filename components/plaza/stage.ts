@@ -1,0 +1,195 @@
+import { sunDirection } from "../../lib/sun";
+import { planView, viewAt, type Shot } from "./camera";
+import type { StageSize } from "./shots";
+import { readGlb } from "./glb";
+import { METRES_PER_UNIT } from "./plan";
+import { RYVO_VIEWBOX } from "../intro/ryvo-logo-data";
+import { createPlazaRenderer, type PlazaRenderer } from "./renderer";
+
+const PLAZA_FILE = "/media/plaza/plaza.glb?v=1";
+const PLAN_WIDTH = RYVO_VIEWBOX.width * METRES_PER_UNIT;
+const MAX_DENSITY = 2;
+const LEAST_DETAIL = 0.6;
+const DETAIL_STEP = 0.8;
+const SLOW_FRAME_MS = 26;
+const FRAMES_WATCHED = 14;
+// How fast the picture catches up with the scroll and with the hour, per second.
+const CAMERA_PACE = 13;
+const SUN_PACE = 4.5;
+const SKY_CHANGE_MS = 620;
+// The 3D picture first shows what the page had drawn, while it fades in over it. Then the light moves.
+const HANDOVER_MS = 300;
+const SETTLED = 0.0004;
+const HALF_TURN = 6;
+
+type Shared = { canvas: HTMLCanvasElement; renderer: PlazaRenderer };
+
+export type PlazaScene = {
+  host: HTMLElement;
+  /** The logo drawn in the page, which the plan takes over at the same place. */
+  plan: Element;
+  shots: (plan: Shot, size: StageSize) => readonly Shot[];
+  planAt: number;
+  progress: () => number;
+  /** The hour the light goes to, for the part of the scene on screen. */
+  hour: (progress: number) => number;
+  isNegative: () => boolean;
+  firstHour: number;
+  onProgress?: (progress: number) => void;
+  onLost: () => void;
+};
+
+export type RunningScene = { wake: () => void; stop: () => void };
+
+let shared: Promise<Shared | null> | null = null;
+let scenes = 0;
+
+// One picture for the whole page: a second graphics context would double the memory for a scene never seen twice at once.
+function sharedPlaza(): Promise<Shared | null> {
+  shared ??= (async () => {
+    const canvas = document.createElement("canvas");
+    const file = await fetch(PLAZA_FILE);
+    if (!file.ok) return null;
+    const renderer = await createPlazaRenderer(canvas, readGlb(await file.arrayBuffer()));
+    return renderer && { canvas, renderer };
+  })().catch(() => null);
+  return shared;
+}
+
+// Away from the home page, the graphics memory goes back to the phone.
+function leavePlaza(): void {
+  scenes -= 1;
+  if (scenes > 0) return;
+  void shared?.then((plaza) => plaza?.renderer.dispose());
+  shared = null;
+}
+
+export async function runScene(scene: PlazaScene): Promise<RunningScene | null> {
+  scenes += 1;
+  const plaza = await sharedPlaza();
+  if (!plaza) {
+    leavePlaza();
+    return null;
+  }
+  const { canvas, renderer } = plaza;
+
+  let progress = scene.progress();
+  let hour = scene.firstHour;
+  let isNegative = scene.isNegative();
+  let sky = { from: isNegative, to: isNegative, since: -Infinity };
+  let shots: readonly Shot[] = [];
+  let frame = 0;
+  let before = 0;
+  let isOnScreen = false;
+  let detail = 1;
+  let slowFrames: number[] = [];
+  let lightMovesAt = Infinity;
+  let isStopped = false;
+
+  const measure = () => {
+    const stage = scene.host.getBoundingClientRect();
+    const plan = scene.plan.getBoundingClientRect();
+    if (!stage.width || !plan.width) return;
+    const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY) * detail;
+    renderer.resize(Math.round(stage.width * density), Math.round(stage.height * density));
+    const shift = [
+      ((plan.left + plan.width / 2 - stage.left) / stage.width) * 2 - 1,
+      1 - ((plan.top + plan.height / 2 - stage.top) / stage.height) * 2,
+    ] as const;
+    shots = scene.shots({ ...planView((stage.width / plan.width) * PLAN_WIDTH, shift), at: scene.planAt }, stage);
+  };
+
+  // A phone that can't keep up gets a picture with fewer points, not a jerky one.
+  const watchPace = (elapsed: number) => {
+    slowFrames = [...slowFrames, elapsed].slice(-FRAMES_WATCHED);
+    if (slowFrames.length < FRAMES_WATCHED || detail <= LEAST_DETAIL) return;
+    const middle = [...slowFrames].sort((a, b) => a - b)[FRAMES_WATCHED / 2];
+    if (middle < SLOW_FRAME_MS) return;
+    detail = Math.max(LEAST_DETAIL, detail * DETAIL_STEP);
+    slowFrames = [];
+    measure();
+  };
+
+  const draw = (now: number) => {
+    frame = 0;
+    const elapsed = before ? now - before : 0;
+    const seconds = Math.min(elapsed, 50) / 1000;
+    before = now;
+    if (elapsed) watchPace(elapsed);
+
+    const target = scene.progress();
+    progress += (target - progress) * (1 - Math.exp(-CAMERA_PACE * seconds));
+    if (Math.abs(target - progress) < SETTLED) progress = target;
+    const light = scene.hour(progress);
+    if (now >= lightMovesAt) hour += (light - hour) * (1 - Math.exp(-SUN_PACE * seconds));
+    if (Math.abs(light - hour) < SETTLED) hour = light;
+
+    if (scene.isNegative() !== isNegative) {
+      isNegative = !isNegative;
+      sky = { from: !isNegative, to: isNegative, since: now };
+      // Sunset and sunrise are the same place on the dial, twelve hours apart: the light goes on, it doesn't run back.
+      if (Math.abs(light - hour) > HALF_TURN) hour += light > hour ? 2 * HALF_TURN : -2 * HALF_TURN;
+    }
+    const turned = Math.min(1, (now - sky.since) / SKY_CHANGE_MS);
+
+    renderer.draw(viewAt(shots, progress), sunDirection(hour), {
+      edge: 1 - (1 - turned) ** 3,
+      before: sky.from ? 1 : 0,
+      after: sky.to ? 1 : 0,
+    });
+    scene.onProgress?.(progress);
+    if (isOnScreen && (progress !== target || hour !== light || turned < 1)) frame = requestAnimationFrame(draw);
+    else before = 0;
+  };
+
+  const wake = () => {
+    if (isOnScreen && !frame) frame = requestAnimationFrame(draw);
+  };
+  const enter = () => {
+    isOnScreen = true;
+    if (canvas.parentElement !== scene.host) scene.host.append(canvas);
+    measure();
+    progress = scene.progress();
+    if (lightMovesAt === Infinity) lightMovesAt = performance.now() + HANDOVER_MS;
+    draw(performance.now());
+    scene.host.dataset.drawn = "";
+  };
+  const leave = () => {
+    isOnScreen = false;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    before = 0;
+    scene.onProgress?.(scene.progress());
+  };
+
+  const watcher = new IntersectionObserver((entries) => (entries[entries.length - 1].isIntersecting ? enter() : leave()));
+  const sizes = new ResizeObserver(() => {
+    if (!isOnScreen) return;
+    measure();
+    wake();
+  });
+  const onLost = (event: Event) => {
+    event.preventDefault();
+    shared = null;
+    stop();
+    scene.onLost();
+  };
+  const stop = () => {
+    if (isStopped) return;
+    isStopped = true;
+    leave();
+    watcher.disconnect();
+    sizes.disconnect();
+    window.removeEventListener("scroll", wake);
+    canvas.removeEventListener("webglcontextlost", onLost);
+    if (canvas.parentElement === scene.host) canvas.remove();
+    delete scene.host.dataset.drawn;
+    leavePlaza();
+  };
+
+  watcher.observe(scene.host);
+  sizes.observe(scene.host);
+  window.addEventListener("scroll", wake, { passive: true });
+  canvas.addEventListener("webglcontextlost", onLost);
+  return { wake, stop };
+}
