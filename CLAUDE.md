@@ -26,6 +26,9 @@ npm run dev      # Start dev server with Turbopack on :3000
 npm run build    # Production build
 npm run lint     # ESLint
 npm run typecheck # Type-check (tsc --noEmit)
+npm test         # Unit tests (node --test; add new files to the list in package.json)
+npm run campaign:prompt -- <campaign> <prompt>   # Prompt ready to paste (campaigns/README.md)
+npm run campaign:asset -- <campaign> <name> <file> --source … --alt "…"
 ```
 
 The Django backend must be running on `:8000` for data to load. Pages fall back gracefully when the API is down.
@@ -36,8 +39,9 @@ The Django backend must be running on `:8000` for data to load. Pages fall back 
 
 | Route | Description |
 |-------|-------------|
-| `/` | RYVO scroll film (`components/film/`): the site's first page, full screen, no site header; leads to `/collection` |
-| `/collection` | Catalogue — product listing with search, filter, pagination (`COLLECTION_PATH` in `lib/routes.ts`, used by every shop link) |
+| `/` | Home: the plaza (brand), the campaign, products from the API, the plaza again |
+| `/collection` | Catalogue — product listing with search, filter, pagination (`COLLECTION_PATH` in `lib/routes.ts`, used by every shop link); `?category=<slug>` opens it filtered (`collectionPath()`) |
+| `/film` | RYVO scroll film (`components/film/`): full screen, no site header (`FILM_PATH`) |
 | `/product/[id]` | Product detail |
 | `/checkout` | Checkout form |
 | `/order-confirmed` | Order received: what happens next, then the order (`ORDER_CONFIRMED_PATH`) |
@@ -71,6 +75,17 @@ Components in `components/` are organized by feature (`catalogue/`, `product/`, 
 - **What only the browser knows** (the bag, the last order) goes through `useHydrated()`. The server sends the rest of the page, forms included, and a form keeps what was typed before React took over (`CheckoutForm`).
 - **Never**: `<style jsx>` (the app has no style registry, so its rules are missing from the server's HTML), `scroll-behavior: smooth` on the page (Back would glide: use `lib/scroll.ts`), a delay before showing content that is ready.
 
+### Home page (the plaza)
+
+`app/page.tsx` is brand first. Three sources, never mixed: `brand/brand.ts` (permanent words), `campaigns/` (everything seasonal, see `campaigns/README.md`) and the API (products). The page must still be recognisable with `NEXT_PUBLIC_CAMPAIGN=none`: check it when you change it.
+
+- **The idea**: the logo is a place. Its letters are walls, its star is a sundial at the latitude of Tunisia, and the shadows show the real hour in Tunis (`lib/sun.ts`). From 18:00 to 6:00 the whole scene is in negative. "36°" is explained on the page, so it is a brand code; "Cut at 36°." and "Black. White. Nothing in between." belong to the campaign.
+- **First paint without WebGL**: `PlazaPlan` is an SVG in the server's HTML, at the exact place where the 3D view starts (`plaza.test.mjs` compares the two). `use-plaza.ts` loads the renderer when the browser is idle and fades it in.
+- **No 3D library**: `renderer.ts` is raw WebGL2, `glb.ts` reads the Blender file and `shaders.ts` computes the shadows. One canvas is moved between the first and the last screen (`stage.ts`), and it draws only when something changes.
+- **Live or still**: `plaza-boot.ts` sets `html[data-plaza]` before first paint. `still` (reduced motion, Save-Data, 2G, no WebGL2 or a lost context) shows the same words and drawings in a normal page, without a sticky scene. `?plaza=still` and `?hour=21` force a state.
+- **Header**: `HeaderStage` sets `html[data-stage]` (`shop`, `picture`, `bare`) from the `[data-immersive]` section under the header; `home.css` does the rest.
+- **3D files** come from Blender: `scripts/plaza/README.md`.
+
 ### Order confirmation (the star)
 
 `components/order-moment/` is the shop's one long movement, about 2.4s. It plays only once `createOrder` has succeeded, from `CheckoutForm` (checkout page and direct order on a product page): the star that breathes in the button while the order is sent rides the black of the button, thinned to a thread, to the middle of the screen, opens, becomes the logo and lands on the header.
@@ -84,13 +99,13 @@ Tests: `components/order-moment/departure.test.mjs`, `lib/flight.test.mjs`, `lib
 
 ### Brand Intro (RYVO)
 
-`components/intro/` is an isolated one-time homepage intro, mounted by `app/layout.tsx` (`<BrandIntro />` plus an inline `<head>` script). The script (`intro-boot.ts`) sets `html[data-intro]` to `play` or `skip` before first paint: it plays on `/` only (`INTRO_PATHS`), before the film, once per browser session (`sessionStorage` key `ryvo-intro-seen`), never under `prefers-reduced-motion`, and `?intro=1` forces a replay. The animation is pure CSS (`intro.css`, compositor properties only). `intro-controller.ts` only starts the exit (at 1.6s once `<HomeReady />` from `app/page.tsx` has set `html[data-home-ready]`, at the latest 2.0s, or on any user input) and removes the overlay; a CSS failsafe fades it at 3.2s even if JS never loads. The logo geometry in `ryvo-logo-data.ts` is generated from `public/brand/ryvo-logo.svg` (traced from a raster reference); replace both if an official vector is supplied. Tests: `node --test components/intro/`.
+`components/intro/` is an isolated one-time intro to the film, mounted by `app/layout.tsx` (`<BrandIntro />` plus an inline `<head>` script). The script (`intro-boot.ts`) sets `html[data-intro]` to `play` or `skip` before first paint: it plays on `/film` only (`INTRO_PATHS`), before the film, once per browser session (`sessionStorage` key `ryvo-intro-seen`), never under `prefers-reduced-motion`, and `?intro=1` forces a replay. The animation is pure CSS (`intro.css`, compositor properties only). `intro-controller.ts` only starts the exit (at 1.6s once `<HomeReady />` from `app/film/page.tsx` has set `html[data-home-ready]`, at the latest 2.0s, or on any user input) and removes the overlay; a CSS failsafe fades it at 3.2s even if JS never loads. The logo geometry in `ryvo-logo-data.ts` is generated from `public/brand/ryvo-logo.svg` (traced from a raster reference); replace both if an official vector is supplied. Tests: `node --test components/intro/`.
 
-### Film homepage (RYVO "36°")
+### Film (RYVO "36°")
 
-`app/page.tsx` is the site's first page: a full-screen scroll film with no site header (`DesktopFilm` / `MobileFilm`, both wrapping `FilmScene`). Native scrolling only: a tall section (440vh desktop, 380svh mobile) holds a sticky full-viewport stage; scroll progress goes through a framer-motion spring (`useSpring`, critically damped) so a wheel notch glides, and that one smoothed value drives the canvas, the captions and the closing card. The canvas (`FilmCanvas`, `frame-store.ts`: blobs for every frame, only 13 frames decoded at a time, 9 ahead of the scroll direction and 3 behind, at most 4 decodes in flight, 8 s fetch timeout with retry) draws a pre-rendered image sequence and only cross-fades two frames while moving; the spring is the only smoothing, do not add a second one. Captions, the progress rail, "Skip film" and the closing card (the real SVG logo from `components/intro/ryvo-logo-data.ts`, then "Discover the collection") are HTML driven by `useTransform`; both links go to the collection (`COLLECTION_HREF`). Timings, caption cues and the burst point live in `film-manifest.ts`; pure maths in `film-math.ts`.
+`app/film/page.tsx` is a full-screen scroll film with no site header (`DesktopFilm` / `MobileFilm`, both wrapping `FilmScene`). Native scrolling only: a tall section (440vh desktop, 380svh mobile) holds a sticky full-viewport stage; scroll progress goes through a framer-motion spring (`useSpring`, critically damped) so a wheel notch glides, and that one smoothed value drives the canvas, the captions and the closing card. The canvas (`FilmCanvas`, `frame-store.ts`: blobs for every frame, only 13 frames decoded at a time, 9 ahead of the scroll direction and 3 behind, at most 4 decodes in flight, 8 s fetch timeout with retry) draws a pre-rendered image sequence and only cross-fades two frames while moving; the spring is the only smoothing, do not add a second one. Captions, the progress rail, "Skip film" and the closing card (the real SVG logo from `components/intro/ryvo-logo-data.ts`, then "Discover the collection") are HTML driven by `useTransform`; both links go to the collection (`COLLECTION_HREF`). Timings, caption cues and the burst point live in `film-manifest.ts`; pure maths in `film-math.ts`.
 
-`film-boot.ts` runs before first paint (inline script in `app/layout.tsx`, so the choice survives client navigations back to `/`) and sets `html[data-film]`: `scrub` (the film) or `static` (reduced motion, Save-Data or 2G). `?film=1` forces the film. `static` shows `FilmStill` (one frame, the logo, "Discover the collection", "Play the film"); if the opening frames fail or nothing arrives within 12 s the film falls back to `static`. The intro plays first; a swipe skips it instead of scrolling the film underneath. Breakpoints in JS and `<source media>` use `64rem` (Tailwind's `lg`), never px.
+`film-boot.ts` runs before first paint (inline script in `app/layout.tsx`, so the choice survives client navigations back to `/film`) and sets `html[data-film]`: `scrub` (the film) or `static` (reduced motion, Save-Data or 2G). `?film=1` forces the film. `static` shows `FilmStill` (one frame, the logo, "Discover the collection", "Play the film"); if the opening frames fail or nothing arrives within 12 s the film falls back to `static`. The intro plays first; a swipe skips it instead of scrolling the film underneath. Breakpoints in JS and `<source media>` use `64rem` (Tailwind's `lg`), never px.
 
 Frames are generated, not hand-made: `python scripts/film/build_film.py --v1-wide … --v1-tall … --v2-wide … --v2-tall …` (ffmpeg + numpy + Pillow) joins the two scenes per format (masters already paced so that every image moves by a similar amount) with a dip to black, grades them black and white except the red of the hoodie sleeve, and writes `public/media/film/{desktop,mobile}/f_###.webp` (1280×720 and 720×1280, 24 fps) plus the generated `components/film/film-frames.ts`. Set `NEXT_PUBLIC_FILM_BASE_URL` to serve the frames from a CDN instead of `/media/film`; `next.config.ts` serves `/media/film/*` as immutable (URLs carry `?v=<hash>`). Tests: `node --test components/film/` (`scripts/load-ts.mjs` transpiles a module and its relative imports; `@/` aliases are not supported in tested modules).
 
