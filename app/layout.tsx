@@ -7,6 +7,7 @@ import "@/styles/globals.css";
 import "@/styles/page-transitions.css";
 import Drawers from "@/components/layout/Drawers";
 import PageChange from "@/components/layout/PageChange";
+import OrderMomentHost from "@/components/order-moment/OrderMomentHost";
 import BrandIntro from "@/components/intro/BrandIntro";
 import { INTRO_BOOT_SCRIPT } from "@/components/intro/intro-boot";
 import { FILM_BOOT_SCRIPT } from "@/components/film/film-boot";
@@ -38,6 +39,7 @@ export default function RootLayout({
         {children}
         <Drawers />
         <PageChange />
+        <OrderMomentHost />
       </body>
     </html>
   );

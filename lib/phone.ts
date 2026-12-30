@@ -14,6 +14,7 @@ export function typedPhone(input: string, previous: string): string {
   return digits.length > 8 ? previous : digits;
 }
 
+/** With non-breaking spaces: a number is never cut at the end of a line. */
 export function formatPhone(phone: string): string {
-  return phone.replace(/^\+216(\d{2})(\d{3})(\d{3})$/, "+216 $1 $2 $3");
+  return phone.replace(/^\+216(\d{2})(\d{3})(\d{3})$/, "+216\u00a0$1\u00a0$2\u00a0$3");
 }

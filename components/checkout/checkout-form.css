@@ -35,14 +35,37 @@ select.input-underline:focus {
   background-size: 16px, 100% 1px;
 }
 
-.processing-bg {
-  animation: processing 2s infinite linear;
-  background: linear-gradient(to right, #000 4%, #333 25%, #000 36%);
-  background-size: 1000px 100%;
+/* Being sent is not being refused: the button stays black. */
+.order-button[data-sending] {
+  background: var(--color-primary);
   color: var(--color-on-primary);
+  cursor: progress;
 }
 
-@keyframes processing {
-  from { background-position: -1000px 0; }
-  to { background-position: 1000px 0; }
+/* On the narrowest phones a product page has two buttons side by side: "Still sending" stays on one line. */
+@media (max-width: 350px) {
+  .order-button[data-sending] {
+    letter-spacing: 0.02em;
+  }
+}
+
+.order-star {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.order-star > svg {
+  grid-area: 1 / 1;
+}
+
+/* The star breathes: its long rays draw in, then reach out, as they will across the screen once the order is confirmed. */
+.order-button[data-sending] .order-star-reaches {
+  animation: order-star-reaches 1.4s var(--ease-in-out-expo) infinite;
+}
+
+@keyframes order-star-reaches {
+  0%, 100% { transform: scale(0.56); }
+  40%, 62% { transform: scale(1); }
 }
