@@ -1,10 +1,9 @@
 import { sunDirection } from "../../lib/sun";
 import { planView, viewAt, type Shot } from "./camera";
 import type { StageSize } from "./shots";
-import { readGlb } from "./glb";
 import { METRES_PER_UNIT } from "./plan";
 import { RYVO_VIEWBOX } from "../intro/ryvo-logo-data";
-import { createPlazaRenderer, type PlazaRenderer } from "./renderer";
+import { openPainter, type Painter } from "./painter";
 
 const PLAZA_FILE = "/media/plaza/plaza.glb?v=1";
 const PLAN_WIDTH = RYVO_VIEWBOX.width * METRES_PER_UNIT;
@@ -21,8 +20,8 @@ const SKY_CHANGE_MS = 620;
 const HANDOVER_MS = 300;
 const SETTLED = 0.0004;
 const HALF_TURN = 6;
-
-type Shared = { canvas: HTMLCanvasElement; renderer: PlazaRenderer };
+// The picture changes place before its next stage comes on screen.
+const EARLY = "20% 0px";
 
 export type PlazaScene = {
   host: HTMLElement;
@@ -41,18 +40,12 @@ export type PlazaScene = {
 
 export type RunningScene = { wake: () => void; stop: () => void };
 
-let shared: Promise<Shared | null> | null = null;
+let shared: Promise<Painter | null> | null = null;
 let scenes = 0;
 
 // One picture for the whole page: a second graphics context would double the memory for a scene never seen twice at once.
-function sharedPlaza(): Promise<Shared | null> {
-  shared ??= (async () => {
-    const canvas = document.createElement("canvas");
-    const file = await fetch(PLAZA_FILE);
-    if (!file.ok) return null;
-    const renderer = await createPlazaRenderer(canvas, readGlb(await file.arrayBuffer()));
-    return renderer && { canvas, renderer };
-  })().catch(() => null);
+function sharedPainter(): Promise<Painter | null> {
+  shared ??= openPainter(PLAZA_FILE);
   return shared;
 }
 
@@ -60,24 +53,25 @@ function sharedPlaza(): Promise<Shared | null> {
 function leavePlaza(): void {
   scenes -= 1;
   if (scenes > 0) return;
-  void shared?.then((plaza) => plaza?.renderer.dispose());
+  void shared?.then((painter) => painter?.dispose());
   shared = null;
 }
 
 export async function runScene(scene: PlazaScene): Promise<RunningScene | null> {
   scenes += 1;
-  const plaza = await sharedPlaza();
-  if (!plaza) {
+  const painter = await sharedPainter();
+  if (!painter) {
     leavePlaza();
     return null;
   }
-  const { canvas, renderer } = plaza;
+  const { canvas } = painter;
 
   let progress = scene.progress();
   let hour = scene.firstHour;
   let isNegative = scene.isNegative();
   let sky = { from: isNegative, to: isNegative, since: -Infinity };
   let shots: readonly Shot[] = [];
+  let size = { width: 0, height: 0 };
   let frame = 0;
   let before = 0;
   let isOnScreen = false;
@@ -91,7 +85,7 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     const plan = scene.plan.getBoundingClientRect();
     if (!stage.width || !plan.width) return;
     const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY) * detail;
-    renderer.resize(Math.round(stage.width * density), Math.round(stage.height * density));
+    size = { width: Math.round(stage.width * density), height: Math.round(stage.height * density) };
     const shift = [
       ((plan.left + plan.width / 2 - stage.left) / stage.width) * 2 - 1,
       1 - ((plan.top + plan.height / 2 - stage.top) / stage.height) * 2,
@@ -111,6 +105,10 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
   };
 
   const draw = (now: number) => {
+    if (painter.isBusy()) {
+      frame = requestAnimationFrame(draw);
+      return;
+    }
     frame = 0;
     const elapsed = before ? now - before : 0;
     const seconds = Math.min(elapsed, 50) / 1000;
@@ -132,10 +130,11 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     }
     const turned = Math.min(1, (now - sky.since) / SKY_CHANGE_MS);
 
-    renderer.draw(viewAt(shots, progress), sunDirection(hour), {
-      edge: 1 - (1 - turned) ** 3,
-      before: sky.from ? 1 : 0,
-      after: sky.to ? 1 : 0,
+    painter.paint({
+      ...size,
+      view: viewAt(shots, progress),
+      sun: sunDirection(hour),
+      negative: { edge: 1 - (1 - turned) ** 3, before: sky.from ? 1 : 0, after: sky.to ? 1 : 0 },
     });
     scene.onProgress?.(progress);
     if (isOnScreen && (progress !== target || hour !== light || turned < 1)) frame = requestAnimationFrame(draw);
@@ -150,9 +149,7 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     if (canvas.parentElement !== scene.host) scene.host.append(canvas);
     measure();
     progress = scene.progress();
-    if (lightMovesAt === Infinity) lightMovesAt = performance.now() + HANDOVER_MS;
     draw(performance.now());
-    scene.host.dataset.drawn = "";
   };
   const leave = () => {
     isOnScreen = false;
@@ -162,18 +159,21 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     scene.onProgress?.(scene.progress());
   };
 
-  const watcher = new IntersectionObserver((entries) => (entries[entries.length - 1].isIntersecting ? enter() : leave()));
+  const watcher = new IntersectionObserver((entries) => (entries[entries.length - 1].isIntersecting ? enter() : leave()), { rootMargin: EARLY });
   const sizes = new ResizeObserver(() => {
     if (!isOnScreen) return;
     measure();
     wake();
   });
-  const onLost = (event: Event) => {
-    event.preventDefault();
-    shared = null;
+  const forget = painter.listen((news) => {
+    if (news === "shown") {
+      if (isOnScreen) scene.host.dataset.drawn = "";
+      if (lightMovesAt === Infinity) lightMovesAt = performance.now() + HANDOVER_MS;
+      return;
+    }
     stop();
     scene.onLost();
-  };
+  });
   const stop = () => {
     if (isStopped) return;
     isStopped = true;
@@ -181,7 +181,7 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     watcher.disconnect();
     sizes.disconnect();
     window.removeEventListener("scroll", wake);
-    canvas.removeEventListener("webglcontextlost", onLost);
+    forget();
     if (canvas.parentElement === scene.host) canvas.remove();
     delete scene.host.dataset.drawn;
     leavePlaza();
@@ -190,6 +190,5 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
   watcher.observe(scene.host);
   sizes.observe(scene.host);
   window.addEventListener("scroll", wake, { passive: true });
-  canvas.addEventListener("webglcontextlost", onLost);
   return { wake, stop };
 }

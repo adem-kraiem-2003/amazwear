@@ -190,7 +190,7 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-ang
 }
 
 .plaza-angle > h2 {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.06em;
   line-height: 0.8;
 }

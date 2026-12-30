@@ -10,17 +10,12 @@ const NUMBERS_PER_POINT = 7;
 
 export type Negative = { edge: number; before: number; after: number };
 
-export type PlazaRenderer = {
-  draw: (view: View, sun: Direction, negative: Negative) => void;
-  resize: (width: number, height: number) => void;
-  dispose: () => void;
-};
+/** Everything one picture needs. It travels to the worker as it is. */
+export type Frame = { width: number; height: number; view: View; sun: Direction; negative: Negative };
 
-const POLL_MS = 16;
+export type PlazaRenderer = { draw: (frame: Frame) => void };
 
-/** Compiled away from the page: asking for the result too early would freeze it until the graphics card is done. */
-async function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): Promise<WebGLProgram | null> {
-  const inBackground = gl.getExtension("KHR_parallel_shader_compile");
+function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): WebGLProgram | null {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type);
@@ -30,17 +25,14 @@ async function compile(gl: WebGL2RenderingContext, vertex: string, fragment: str
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  while (inBackground && !gl.isContextLost() && !gl.getProgramParameter(program, inBackground.COMPLETION_STATUS_KHR)) {
-    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-  }
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
 /** Draws once, on the graphics card, how far every point of the ground is from a wall. */
-async function storeDistances(gl: WebGL2RenderingContext): Promise<boolean> {
+function storeDistances(gl: WebGL2RenderingContext): boolean {
   if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) return false;
   const walls = wallSegments();
-  const program = await compile(gl, FIELD_VERTEX, fieldFragment(walls.length / 4));
+  const program = compile(gl, FIELD_VERTEX, fieldFragment(walls.length / 4));
   if (!program) return false;
 
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -85,11 +77,11 @@ function gather(meshes: readonly Mesh[]) {
 }
 
 /** null when the browser can't draw the plaza: the page then keeps its still drawing. */
-export async function createPlazaRenderer(canvas: HTMLCanvasElement, meshes: readonly Mesh[]): Promise<PlazaRenderer | null> {
-  // Without a real graphics card the scene would be computed by the processor and slow the whole page down.
+export function createPlazaRenderer(canvas: OffscreenCanvas, meshes: readonly Mesh[]): PlazaRenderer | null {
+  // Without a real graphics card the scene would be computed by the processor and heat the phone for nothing.
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, failIfMajorPerformanceCaveat: true });
-  if (!gl || !(await storeDistances(gl))) return null;
-  const program = await compile(gl, VERTEX, FRAGMENT);
+  if (!gl || !storeDistances(gl)) return null;
+  const program = compile(gl, VERTEX, FRAGMENT);
   if (!program) return null;
 
   const { points, triangles } = gather(meshes);
@@ -113,13 +105,11 @@ export async function createPlazaRenderer(canvas: HTMLCanvasElement, meshes: rea
   const SKY = 0.925;
 
   return {
-    resize(width, height) {
-      if (canvas.width === width && canvas.height === height) return;
-      Object.assign(canvas, { width, height });
-      gl.viewport(0, 0, width, height);
-    },
-    draw(view, sun, { edge, before, after }) {
-      const { width, height } = canvas;
+    draw({ width, height, view, sun, negative: { edge, before, after } }) {
+      if (canvas.width !== width || canvas.height !== height) {
+        Object.assign(canvas, { width, height });
+        gl.viewport(0, 0, width, height);
+      }
       // The slanted line between the two sides of a change starts and ends outside the picture.
       const overhang = height * Math.tan((36 * Math.PI) / 180);
       const sky = after ? 1 - SKY : SKY;
@@ -130,6 +120,5 @@ export async function createPlazaRenderer(canvas: HTMLCanvasElement, meshes: rea
       gl.uniform3f(at.negative, edge * (width + overhang) - overhang, after, before);
       gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_SHORT, 0);
     },
-    dispose: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
   };
 }
