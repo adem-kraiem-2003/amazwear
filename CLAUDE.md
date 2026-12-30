@@ -79,12 +79,14 @@ Components in `components/` are organized by feature (`catalogue/`, `product/`, 
 
 `app/home/page.tsx` is brand first. Three sources, never mixed: `brand/brand.ts` (permanent words), `campaigns/` (everything seasonal, see `campaigns/README.md`) and the API (products). The page must still be recognisable with `NEXT_PUBLIC_CAMPAIGN=none`: check it when you change it.
 
-- **The idea**: the logo is a place. Its letters are walls, its star is a sundial at the latitude of Tunisia, and the shadows show the real hour in Tunis (`lib/sun.ts`). From 18:00 to 6:00 the whole scene is in negative. "36°" is explained on the page, so it is a brand code; "Cut at 36°." and "Black. White. Nothing in between." belong to the campaign.
+- **The idea**: the logo is a place. Its letters are walls, its star is a sundial at the latitude of Tunisia, and the shadows show the real hour in Tunis (`lib/sun.ts`). From 18:00 to 6:00 the whole scene is in negative. "36°" and "Cut at 36°." are the brand's; "Black. White. Nothing in between." belongs to the campaign.
+- **Words**: the two lines above are the only slogans. Every other sentence is a fact, said the way the owner writes the Instagram captions. No metaphor, no mirrored pair, no sentence about the brand itself.
+- **The door**: the descent ends in the campaign's picture. `door.ts` gives it a place in the side of the blade and the last shot of the camera (`atTheDoor`), and `PlazaHero` moves the real `<picture>` or clip there on every frame (`onView`), so it is never drawn by WebGL. Without a campaign the descent ends in the shade.
 - **First paint without WebGL**: `PlazaPlan` is an SVG in the server's HTML, at the exact place where the 3D view starts (`plaza.test.mjs` compares the two). `use-plaza.ts` loads the renderer when the browser is idle and fades it in.
 - **No 3D library**: `renderer.ts` is raw WebGL2, `glb.ts` reads the Blender file and `shaders.ts` computes the shadows. One canvas is moved between the first and the last screen (`stage.ts`), and it draws only when something changes.
 - **Drawn in a worker**: `painter.ts` hands the canvas to `plaza-worker.ts`, because opening the graphics card alone can freeze a page for a tenth of a second. The page only computes the camera and the light. No `OffscreenCanvas` (Safari 16): `still`.
 - **Live or still**: `plaza-boot.ts` sets `html[data-plaza]` before first paint. `still` (reduced motion, Save-Data, 2G, no WebGL2 in a worker or a lost graphics card) shows the same words and drawings in a normal page, without a sticky scene. `?plaza=still` and `?hour=21` force a state.
-- **Header**: `HeaderStage` sets `html[data-stage]` (`shop`, `picture`, `bare`) from the `[data-immersive]` section under the header; `home.css` does the rest.
+- **Header**: `HeaderStage` sets `html[data-stage]` (`shop`, `picture`, `bare`) from the `[data-immersive]` part under the header, the innermost first; `home.css` does the rest.
 - **3D files** come from Blender: `scripts/plaza/README.md`.
 
 ### Order confirmation (the star)
