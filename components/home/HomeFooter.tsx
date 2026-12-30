@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND } from "@/brand/brand";
 import type { PlazaFormat } from "@/components/plaza/shots";
 import { COLLECTION_PATH, FILM_PATH } from "@/lib/routes";
 import "./home.css";
@@ -11,7 +12,7 @@ const LINKS = [
 export default function HomeFooter({ format }: { format: PlazaFormat }) {
   return (
     <footer className={`home-footer home-footer--${format}`}>
-      <p>Delivered to every governorate of Tunisia. You pay when it arrives.</p>
+      <p>{BRAND.delivery}</p>
       <nav aria-label="Footer" className="flex gap-6">
         {LINKS.map(({ href, label }) => (
           <Link key={href} href={href} className="hit-44 underline-offset-4 hover:underline">

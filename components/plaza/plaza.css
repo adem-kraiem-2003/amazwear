@@ -162,7 +162,7 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-ang
     scale var(--motion-press) linear;
 }
 
-.plaza-hero[data-beat="shade"] .plaza-shop {
+.plaza-hero[data-beat="photo"] .plaza-shop {
   --cut-color: var(--plaza-shade);
   border-color: var(--plaza-shade);
   background: var(--plaza-ground);
@@ -179,7 +179,7 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-ang
     color: var(--plaza-shade);
   }
 
-  .plaza-hero[data-beat="shade"] .plaza-shop:hover {
+  .plaza-hero[data-beat="photo"] .plaza-shop:hover {
     border-color: var(--plaza-ground);
     color: var(--plaza-ground);
   }
@@ -202,27 +202,48 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-ang
   line-height: 0.8;
 }
 
-.plaza-walls > span {
-  display: block;
+.plaza-angle p {
+  text-wrap: pretty;
 }
 
-.plaza-angle li {
-  text-wrap: balance;
-}
-
-.plaza-angle li + li {
-  margin-top: 0.5em;
-}
-
-/* The descent: one screen that stays while the page scrolls past it. */
+/*
+ * The descent: one screen that stays while the page scrolls past it. On a phone it takes the height left once the bars of
+ * the browser are gone (100vh), and the words keep to what is seen with them (100svh).
+ */
 html[data-plaza="live"] .plaza-stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100vh;
 }
 
-html[data-plaza="live"] .plaza-hero--mobile { height: 340svh; }
-html[data-plaza="live"] .plaza-hero--desktop { height: 420vh; }
+html[data-plaza="live"] .plaza-hero--mobile { height: 400svh; }
+html[data-plaza="live"] .plaza-hero--desktop { height: 480vh; }
+
+/* The door in the blade: out of the stage until the camera faces it, then placed by PlazaHero.tsx. */
+html[data-plaza="live"] .plaza-door {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+  transform-origin: 0 0;
+  clip-path: var(--cut-away);
+  transition: clip-path var(--motion-panel) var(--ease-in-out-expo);
+}
+
+html[data-plaza="live"] .plaza-hero:is([data-beat="blade"], [data-beat="dive"], [data-beat="photo"]) .plaza-door {
+  clip-path: var(--uncut);
+  transition: clip-path 720ms var(--ease-cut) 240ms;
+}
+
+html:not([data-plaza="live"]) .plaza-door {
+  transform: none !important;
+}
+
+/* It leaves before the picture passes over it. */
+html[data-plaza="live"] .plaza-hero[data-door]:is([data-beat="dive"], [data-beat="photo"]) .plaza-shop {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--motion-quick) linear, visibility 0s var(--motion-quick);
+}
 
 html[data-plaza="live"] :is(.plaza-walls, .plaza-angle) {
   position: absolute;
@@ -230,14 +251,14 @@ html[data-plaza="live"] :is(.plaza-walls, .plaza-angle) {
   pointer-events: none;
 }
 
-html[data-plaza="live"] .plaza-hero :is(.plaza-title, .plaza-walls, .plaza-angle > h2, .plaza-angle > ul) {
+html[data-plaza="live"] .plaza-hero :is(.plaza-title, .plaza-walls, .plaza-angle > h2, .plaza-angle > p) {
   clip-path: var(--cut-away);
   transition: clip-path var(--motion-panel) var(--ease-in-out-expo);
 }
 
 html[data-plaza="live"] .plaza-hero[data-beat="plan"] .plaza-title,
 html[data-plaza="live"] .plaza-hero[data-beat="walls"] .plaza-walls,
-html[data-plaza="live"] .plaza-hero[data-beat="blade"] :is(.plaza-angle > h2, .plaza-angle > ul) {
+html[data-plaza="live"] .plaza-hero[data-beat="blade"] :is(.plaza-angle > h2, .plaza-angle > p) {
   clip-path: var(--uncut);
   transition: clip-path 720ms var(--ease-cut) 60ms;
 }
@@ -325,14 +346,20 @@ html[data-sky="night"] .at-night {
 
 .plaza-hero--mobile .plaza-plan { top: calc(4rem + (100svh - 25rem) / 2); width: 88vw; }
 .plaza-hero--mobile .plaza-words { gap: 1.25rem; padding: 5rem var(--spacing-margin-mobile) 1.5rem; }
-.plaza-hero--mobile .plaza-title h1 { font-size: clamp(2.5rem, 12.4vw, 4.5rem); }
+.plaza-hero--mobile .plaza-title h1 { font-size: min(clamp(2.5rem, 12.4vw, 4.5rem), 14svh); }
 .plaza-hero--mobile :is(.plaza-walls, .plaza-angle) { inset: 0; margin-inline: var(--spacing-margin-mobile); }
-.plaza-hero--mobile .plaza-walls { font-size: clamp(1.75rem, 9.2vw, 4rem); }
-.plaza-hero--mobile .plaza-angle > h2 { font-size: 46vw; }
-.plaza-hero--mobile .plaza-angle > ul { margin-top: 1.5rem; }
+.plaza-hero--mobile .plaza-walls { font-size: min(clamp(1.75rem, 9.2vw, 4rem), 12svh); }
+.plaza-hero--mobile .plaza-angle > h2 { font-size: min(46vw, 48svh); }
+.plaza-hero--mobile .plaza-angle > p { margin-top: 1.5rem; }
 html[data-plaza="live"] .plaza-hero--mobile .plaza-walls { top: 6rem; }
-html[data-plaza="live"] .plaza-hero--mobile .plaza-angle { top: 21svh; bottom: 6.5rem; }
-html[data-plaza="live"] .plaza-hero--mobile .plaza-angle > ul { position: absolute; bottom: 0; }
+html[data-plaza="live"] .plaza-hero--mobile .plaza-angle { top: 21svh; bottom: calc(100vh - 100svh + 6.5rem); }
+html[data-plaza="live"] .plaza-hero--mobile .plaza-angle > p { position: absolute; bottom: 0; }
+
+/* A phone on its side: the logo stands beside the words. */
+@media (max-height: 26rem) {
+  .plaza-hero--mobile .plaza-plan { left: 70%; top: 34svh; width: 50vw; }
+  .plaza-hero--mobile .plaza-words { gap: 0.5rem; padding-block: 4rem 1rem; }
+}
 
 .plaza-finale--mobile { padding: 5rem var(--spacing-margin-mobile) 2.5rem; }
 .plaza-finale--mobile .plaza-plan { top: 32%; width: 88vw; }
@@ -340,7 +367,7 @@ html[data-plaza="live"] .plaza-hero--mobile .plaza-angle > ul { position: absolu
 
 /* --- Computer --------------------------------------------------------------------------------------------------- */
 
-.plaza-hero--desktop .plaza-plan { top: 37%; width: min(62vw, 108vh); }
+.plaza-hero--desktop .plaza-plan { top: 37vh; width: min(62vw, 108vh); }
 .plaza-hero--desktop .plaza-words {
   grid-template-columns: 1fr minmax(16rem, 22rem);
   gap: 1.75rem 4rem;
@@ -351,11 +378,12 @@ html[data-plaza="live"] .plaza-hero--mobile .plaza-angle > ul { position: absolu
 .plaza-hero--desktop .plaza-shop { grid-area: 2 / 1; justify-self: start; }
 .plaza-hero--desktop .plaza-hour { grid-area: 2 / 2; align-self: end; }
 .plaza-hero--desktop :is(.plaza-walls, .plaza-angle) { margin-inline: var(--spacing-margin-desktop); }
-.plaza-hero--desktop .plaza-walls { font-size: clamp(2.5rem, 4.6vw, 6rem); }
+/* On two lines, clear of the top of the blade. */
+.plaza-hero--desktop .plaza-walls { max-width: 8.5em; font-size: clamp(2.5rem, 4.6vw, 6rem); }
 .plaza-hero--desktop .plaza-angle > h2 { font-size: min(30vw, 50vh); }
 html[data-plaza="live"] .plaza-hero--desktop .plaza-angle > h2 { margin-left: 11vw; }
-.plaza-hero--desktop .plaza-angle > ul { max-width: 26ch; font-size: clamp(0.95rem, 2vh, 1.25rem); }
-html[data-plaza="live"] .plaza-hero--desktop .plaza-angle > ul { position: absolute; bottom: 0; }
+.plaza-hero--desktop .plaza-angle > p { max-width: 26ch; font-size: clamp(0.95rem, 2vh, 1.25rem); }
+html[data-plaza="live"] .plaza-hero--desktop .plaza-angle > p { position: absolute; bottom: 0; }
 html[data-plaza="live"] .plaza-hero--desktop .plaza-walls { top: 17vh; }
 html[data-plaza="live"] .plaza-hero--desktop .plaza-angle { top: 15vh; bottom: 24vh; }
 

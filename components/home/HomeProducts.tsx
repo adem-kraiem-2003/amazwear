@@ -35,7 +35,7 @@ export default function HomeProducts({ products, categories, format }: Props) {
               </Link>
             ))}
           <Link href={collectionPath()} className="hit-44 underline underline-offset-4">
-            See everything
+            See all
           </Link>
         </nav>
       </div>

@@ -28,7 +28,7 @@ export default function FilmStill({ format, onPlay }: Props) {
         <p className="film-still-line">Cut at 36°.</p>
         <div className="film-still-actions">
           <Link href={AFTER_FILM_HREF} className="film-button film-button--solid">
-            Enter RYVO
+            Enter the site
             <PhosphorIcon icon="arrow_forward" size={18} />
           </Link>
           <button type="button" onClick={onPlay} className="film-button film-button--ghost film-play">

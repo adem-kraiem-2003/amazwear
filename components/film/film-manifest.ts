@@ -23,7 +23,7 @@ export type FilmCut = {
   stillFrame: number;
 };
 
-/** Where the film leads: "Skip film", "Enter RYVO". */
+/** Where the film leads: "Skip film", "Enter the site". */
 export const AFTER_FILM_HREF = HOME_PATH;
 
 /** Section progress: the first frame holds until `hold`, the last one is reached at `filmEnd`. */

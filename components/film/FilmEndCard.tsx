@@ -47,7 +47,7 @@ export default function FilmEndCard({ progress, burst }: Props) {
       </motion.div>
       <motion.div className="film-end-cta" style={{ opacity: ctaOpacity, y: ctaY, visibility: ctaVisibility }}>
         <Link href={AFTER_FILM_HREF} className="film-end-link">
-          Enter RYVO
+          Enter the site
           <PhosphorIcon icon="arrow_forward" size={18} />
         </Link>
       </motion.div>

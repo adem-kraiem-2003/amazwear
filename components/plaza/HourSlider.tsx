@@ -15,17 +15,19 @@ export default function HourSlider({ id }: { id: string }) {
   return (
     <div className="plaza-hour" data-ready={hour === null ? undefined : ""}>
       <div className="flex items-baseline justify-between gap-4">
-        <p className="font-body-md text-body-md">
-          <label htmlFor={id}>{isChosen ? "Light at" : `Light in ${BRAND.place}, now`}</label>{" "}
+        <label htmlFor={id} className="font-body-md text-body-md">
+          Move the sun
+        </label>
+        <p className="flex items-baseline gap-4 font-body-md text-body-md">
+          {isChosen && (
+            <button type="button" className="hit-44 underline underline-offset-4" onClick={() => choosePlazaHour(null)}>
+              Back to now
+            </button>
+          )}
           <span className="tabular-nums" aria-hidden="true">
-            {label}
+            {isChosen ? label : `${label} in ${BRAND.place}`}
           </span>
         </p>
-        {isChosen && (
-          <button type="button" className="hit-44 font-body-md text-body-md underline underline-offset-4" onClick={() => choosePlazaHour(null)}>
-            Back to now
-          </button>
-        )}
       </div>
       <input
         id={id}

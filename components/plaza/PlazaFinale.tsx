@@ -48,7 +48,7 @@ export default function PlazaFinale({ format }: { format: PlazaFormat }) {
           <span className="at-day">{BRAND.finale.day}</span>
           <span className="at-night">{BRAND.finale.night}</span>
         </h2>
-        <p className="tabular-nums">{hour === null ? " " : `It is ${clockLabel(hour)} in ${BRAND.place}. The shop is open.`}</p>
+        <p className="tabular-nums">{hour === null ? " " : `It's ${clockLabel(hour)} in ${BRAND.place}.`}</p>
         <Link href={COLLECTION_PATH} className="plaza-shop cut-fill">
           {BRAND.shopLabel}
         </Link>

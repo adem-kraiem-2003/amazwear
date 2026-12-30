@@ -1,5 +1,5 @@
 import { sunDirection } from "../../lib/sun";
-import { planView, viewAt, type Shot } from "./camera";
+import { planView, viewAt, type Shot, type View } from "./camera";
 import type { StageSize } from "./shots";
 import { METRES_PER_UNIT } from "./plan";
 import { RYVO_VIEWBOX } from "../intro/ryvo-logo-data";
@@ -35,6 +35,8 @@ export type PlazaScene = {
   isNegative: () => boolean;
   firstHour: number;
   onProgress?: (progress: number) => void;
+  /** Told of every picture, for what the page itself puts in the scene. */
+  onView?: (view: View, stage: StageSize, progress: number) => void;
   onLost: () => void;
 };
 
@@ -72,6 +74,7 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
   let sky = { from: isNegative, to: isNegative, since: -Infinity };
   let shots: readonly Shot[] = [];
   let size = { width: 0, height: 0 };
+  let box: StageSize = size;
   let frame = 0;
   let before = 0;
   let isOnScreen = false;
@@ -86,6 +89,7 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     if (!stage.width || !plan.width) return;
     const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY) * detail;
     size = { width: Math.round(stage.width * density), height: Math.round(stage.height * density) };
+    box = { width: stage.width, height: stage.height };
     const shift = [
       ((plan.left + plan.width / 2 - stage.left) / stage.width) * 2 - 1,
       1 - ((plan.top + plan.height / 2 - stage.top) / stage.height) * 2,
@@ -130,12 +134,14 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     }
     const turned = Math.min(1, (now - sky.since) / SKY_CHANGE_MS);
 
+    const view = viewAt(shots, progress);
     painter.paint({
       ...size,
-      view: viewAt(shots, progress),
+      view,
       sun: sunDirection(hour),
       negative: { edge: 1 - (1 - turned) ** 3, before: sky.from ? 1 : 0, after: sky.to ? 1 : 0 },
     });
+    scene.onView?.(view, box, progress);
     scene.onProgress?.(progress);
     if (isOnScreen && (progress !== target || hour !== light || turned < 1)) frame = requestAnimationFrame(draw);
     else before = 0;

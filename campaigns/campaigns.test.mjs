@@ -22,7 +22,7 @@ const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
 const SCREENS = { mobile: [390, 844], desktop: [1440, 900] };
 // Shares of the screen covered by the words, measured on the page: [left, top, width, height].
-const WORDS = { heroDesktop: [0.04, 0.68, 0.32, 0.26], closingDesktop: [0.04, 0.7, 0.3, 0.24], closingMobile: [0.05, 0.8, 0.7, 0.16] };
+const HERO_WORDS = [0.04, 0.44, 0.32, 0.5];
 const MOST_UNREADABLE = 0.06;
 
 /** Share of the picture under the words that has not enough contrast with them. */
@@ -40,10 +40,10 @@ async function unreadable({ srcSet }, format, [left, top, width, height], ink, p
 const urlsOf = ({ src, srcSet }) => [src, ...srcSet.split(", ").map((part) => part.split(" ")[0])];
 
 for (const campaign of CAMPAIGNS) {
-  const { id, hero, sequence, closing, assets, palette } = campaign;
+  const { id, hero, sequence, details, assets, palette } = campaign;
 
   test(`${id}: every picture and clip it shows is in its folder, described and light enough`, () => {
-    const pictures = [...(sequence?.steps.map(({ asset }) => asset) ?? []), ...(closing ? [closing.asset] : [])].map((name) => campaignImage(campaign, name));
+    const pictures = [...(sequence?.steps.map(({ asset }) => asset) ?? []), ...(details?.photos.map(({ asset }) => asset) ?? [])].map((name) => campaignImage(campaign, name));
     const media = Object.values(hero.media).map((name) => campaignMedia(campaign, name));
     for (const picture of [...pictures, ...media.map(({ still }) => still)]) {
       assert.ok(picture.alt.length > 15);
@@ -53,7 +53,7 @@ for (const campaign of CAMPAIGNS) {
   });
 
   test(`${id}: every asset of its manifest says where it comes from, and is used`, () => {
-    const used = JSON.stringify([hero, sequence, closing, Object.values(assets).map(({ still }) => still)]);
+    const used = JSON.stringify([hero, sequence, details, Object.values(assets).map(({ still }) => still)]);
     for (const [name, asset] of Object.entries(assets)) {
       assert.ok(SOURCES.includes(asset.source), name);
       assert.ok(asset.version >= 1 && asset.width > 0 && asset.height > 0, name);
@@ -77,19 +77,17 @@ for (const campaign of CAMPAIGNS) {
     assert.ok(contrast(lightOf(channelsOf(palette.ground)), lightOf(channelsOf(palette.ink))) >= 4.5);
   });
 
-  test(`${id}: its words can be read on its pictures`, async () => {
-    const shares = {
-      "top, computer": await unreadable(campaignMedia(campaign, hero.media.desktop).still, "desktop", WORDS.heroDesktop, palette.ink, "top", 4.5),
-      ...(closing && {
-        "closing, computer": await unreadable(campaignImage(campaign, closing.asset), "desktop", WORDS.closingDesktop, "#ffffff", "centre", 3),
-        "closing, phone": await unreadable(campaignImage(campaign, closing.asset), "mobile", WORDS.closingMobile, "#ffffff", "centre", 3),
-      }),
-    };
-    for (const [place, share] of Object.entries(shares)) assert.ok(share <= MOST_UNREADABLE, `${place}: ${Math.round(share * 100)} % of the picture under the words hides them`);
+  test(`${id}: its words can be read on its picture, on a computer`, async () => {
+    const share = await unreadable(campaignMedia(campaign, hero.media.desktop).still, "desktop", HERO_WORDS, palette.ink, "top", 4.5);
+    assert.ok(share <= MOST_UNREADABLE, `${Math.round(share * 100)} % of the picture under the words hides them`);
+  });
+
+  test(`${id}: its close-ups are real photographs`, () => {
+    for (const { asset } of details?.photos ?? []) assert.equal(assets[asset].source, "photograph", asset);
   });
 
   test(`${id}: its links lead inside the shop`, () => {
-    for (const link of [hero.link, hero.film, sequence?.link].filter(Boolean)) assert.match(link.href, /^\/(|home|product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?)$/);
+    for (const link of [hero.link, hero.film, sequence?.link, ...(details?.photos ?? [])].filter(Boolean)) assert.match(link.href, /^\/(|home|product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?)$/);
   });
 }
 

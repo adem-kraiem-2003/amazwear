@@ -4,11 +4,12 @@ import { readFileSync } from "node:fs";
 import { loadTs } from "../../scripts/load-ts.mjs";
 
 const load = (file) => loadTs(new URL(file, import.meta.url));
-const [{ planView, projection, viewAt }, { readGlb }, plan, { descent, rise }] = await Promise.all([
+const [{ planView, projection, viewAt }, { readGlb }, plan, { AT_THE_DOOR, descent, rise }, { doorTransform }] = await Promise.all([
   load("./camera.ts"),
   load("./glb.ts"),
   load("./plan.ts"),
   load("./shots.ts"),
+  load("./door.ts"),
 ]);
 
 const bytes = readFileSync(new URL("../../public/media/plaza/plaza.glb", import.meta.url));
@@ -74,9 +75,34 @@ test("on a short phone the blade stands higher, and nothing else moves", () => {
   const first = { ...planView(300, [0, 0.2]), at: 0 };
   const [tall, short] = [844, 640].map((height) => descent("mobile", first, { width: 375, height }));
   const moved = tall.flatMap((shot, i) => (shot.shift[1] === short[i].shift[1] ? [] : [shot.at]));
-  assert.deepEqual(moved, [0.77, 0.87]);
+  assert.deepEqual(moved, [0.615, 0.7]);
   assert.ok(short[4].shift[1] > tall[4].shift[1] + 0.1);
-  assert.deepEqual(descent("desktop", first, { width: 1280, height: 600 }), descent("desktop", first, { width: 1280, height: 900 }));
+  const [low, high] = [600, 900].map((height) => descent("desktop", first, { width: 1280, height }).slice(0, -1));
+  assert.deepEqual(low, high);
+});
+
+const SCREENS = { mobile: [[390, 844], [360, 640], [844, 390], [820, 1180]], desktop: [[1440, 900], [1024, 1366], [2560, 1080]] };
+
+test("the picture in the door grows until it fills the screen exactly, and stays there", () => {
+  for (const [format, screens] of Object.entries(SCREENS)) {
+    for (const [width, height] of screens) {
+      const size = { width, height };
+      const shots = descent(format, { ...planView(300, [0, 0.2]), at: 0 }, size);
+      const doorAt = (progress) => doorTransform(viewAt(shots, progress), size).match(/-?[\d.]+/g).map(Number);
+      const [far, near] = [0.62, AT_THE_DOOR].map((progress) => doorAt(progress)[2]);
+      assert.ok(far > 0.08 && far < 0.5, `${width} x ${height}: ${far}`);
+      close(near, 1, 1e-3);
+      for (const progress of [AT_THE_DOOR, 1]) [0, 0, 1, 1].forEach((expected, i) => close(doorAt(progress)[i], expected, i < 2 ? 0.5 : 1e-3));
+    }
+  }
+});
+
+test("the door is cut in the blade: its corners stay under the slope", () => {
+  for (const [width, height] of Object.values(SCREENS).flat()) {
+    const door = descent("desktop", { ...planView(300, [0, 0.2]), at: 0 }, { width, height }).at(-1);
+    const nearest = door.target[1] - door.span / 2;
+    assert.ok(nearest > 0 && door.target[2] * 2 < nearest * plan.BLADE_SLOPE, `${width} x ${height}`);
+  }
 });
 
 test("the camera starts and ends on its shots, without a jump on the way", () => {

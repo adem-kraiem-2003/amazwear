@@ -1,9 +1,10 @@
 import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import { activeCampaign } from "@/campaigns";
-import CampaignClosing from "@/components/campaign/CampaignClosing";
+import CampaignDetails from "@/components/campaign/CampaignDetails";
 import CampaignHero from "@/components/campaign/CampaignHero";
 import CampaignSequence from "@/components/campaign/CampaignSequence";
+import CampaignWords from "@/components/campaign/CampaignWords";
 import HeaderStage from "@/components/home/HeaderStage";
 import HomeFooter from "@/components/home/HomeFooter";
 import HomeProducts from "@/components/home/HomeProducts";
@@ -20,8 +21,8 @@ import "@/styles/desktop.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: HOME_PATH },
-  title: { absolute: "RYVO — Clothing at 36° north" },
-  description: "Black, white, and one angle. RYVO clothing, delivered across Tunisia and paid on delivery.",
+  title: { absolute: "RYVO, streetwear from Tunisia" },
+  description: "The RYVO online store. We deliver anywhere in Tunisia, and you pay when it arrives.",
 };
 
 const TREES: { format: PlazaFormat; className: string; limit: number }[] = [
@@ -40,11 +41,11 @@ export default async function HomePage() {
         <div key={format} className={className}>
           {format === "mobile" ? <MobileHeader /> : <DesktopHeader />}
           <main>
-            <PlazaHero format={format} />
-            {campaign && <CampaignHero campaign={campaign} format={format} />}
+            <PlazaHero format={format} door={campaign && <CampaignHero campaign={campaign} format={format} />} />
+            {campaign && format === "mobile" && <CampaignWords campaign={campaign} format={format} />}
             <HomeProducts products={featuredProducts(products, campaign?.featured ?? [], limit)} categories={categories} format={format} />
             {campaign && <CampaignSequence campaign={campaign} format={format} />}
-            {campaign && <CampaignClosing campaign={campaign} format={format} />}
+            {campaign && <CampaignDetails campaign={campaign} format={format} />}
             <PlazaFinale format={format} />
           </main>
           <HomeFooter format={format} />

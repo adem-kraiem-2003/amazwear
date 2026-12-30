@@ -23,6 +23,8 @@ export type AssetManifest = Record<string, ImageAsset | VideoAsset>;
 
 export type CampaignLink = { label: string; href: string };
 
+export type CampaignPhoto = { asset: string; line: string; href: string };
+
 export type Campaign = {
   /** Also the folder of its files: public/media/campaigns/<id>/. */
   id: string;
@@ -34,7 +36,8 @@ export type Campaign = {
   hero: { media: Record<PlazaFormat, string>; link: CampaignLink; film?: CampaignLink };
   /** Photos taken from the same place, uncovered one after the other. */
   sequence?: { title: string; text: string; link: CampaignLink; steps: { asset: string; label: string }[] };
-  closing?: { asset: string; line: string };
+  /** Real photographs of the garments, close up: a large one, a narrow one, then a wide one. */
+  details?: { title: string; photos: [CampaignPhoto, CampaignPhoto, CampaignPhoto] };
   /** Products shown first on the home page, by address. The others follow, new ones first. */
   featured: string[];
 };

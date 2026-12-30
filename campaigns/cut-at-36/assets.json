@@ -135,18 +135,40 @@
       1530
     ]
   },
-  "chest": {
+  "arches-back": {
     "kind": "image",
-    "alt": "The RYVO logo and its star on the chest of the black hoodie",
-    "source": "generated",
+    "alt": "Back of the black RYVO Arches Hoodie: three robed figures walking under two arches, above a row of vases",
+    "source": "photograph",
     "version": 1,
-    "width": 1530,
-    "height": 2720,
+    "width": 1200,
+    "height": 1529,
     "widths": [
       480,
       828,
-      1200,
-      1530
+      1200
+    ]
+  },
+  "sleeve": {
+    "kind": "image",
+    "alt": "Sleeve of the olive RYVO Hoodie, with a painting of a hand in a lace cuff holding a pink ribbon, stitched all around",
+    "source": "photograph",
+    "version": 1,
+    "width": 480,
+    "height": 1160,
+    "widths": [
+      480
+    ]
+  },
+  "embroidery": {
+    "kind": "image",
+    "alt": "RYVO and its star embroidered in white thread on the chest of the olive hoodie",
+    "source": "photograph",
+    "version": 1,
+    "width": 670,
+    "height": 570,
+    "widths": [
+      480,
+      670
     ]
   }
 }
