@@ -24,11 +24,12 @@ export function campaignImage(campaign: Campaign, name: string): CampaignImage {
   };
 }
 
-export type CampaignClip = { sources: { src: string; type: string }[]; still: CampaignImage };
+/** A clip and its last picture, or a picture alone: then there are no sources. */
+export type CampaignMedia = { sources: { src: string; type: string }[]; still: CampaignImage };
 
-export function campaignClip(campaign: Campaign, name: string): CampaignClip {
+export function campaignMedia(campaign: Campaign, name: string): CampaignMedia {
   const asset = assetOf(campaign, name);
-  if (asset.kind !== "video") throw new Error(`"${name}" is not a clip of campaign "${campaign.id}".`);
+  if (asset.kind === "image") return { sources: [], still: campaignImage(campaign, name) };
   const { formats, version, still }: VideoAsset = asset;
   return {
     sources: formats.map((format) => ({ src: `${folderOf(campaign)}/${name}.${format}?v=${version}`, type: `video/${format}` })),

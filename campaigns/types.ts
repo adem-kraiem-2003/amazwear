@@ -30,6 +30,7 @@ export type Campaign = {
   message: string;
   palette: { ground: string; ink: string };
   assets: AssetManifest;
+  /** `media`: for each screen, a clip or a picture. */
   hero: { media: Record<PlazaFormat, string>; link: CampaignLink; film?: CampaignLink };
   /** Photos taken from the same place, uncovered one after the other. */
   sequence?: { title: string; text: string; link: CampaignLink; steps: { asset: string; label: string }[] };

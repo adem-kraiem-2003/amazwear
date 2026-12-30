@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { campaignClip } from "@/campaigns/assets";
+import { campaignMedia } from "@/campaigns/assets";
 import type { Campaign } from "@/campaigns/types";
 import type { PlazaFormat } from "@/components/plaza/shots";
 import CampaignClip from "./CampaignClip";
+import CampaignPicture from "./CampaignPicture";
 import "./campaign.css";
 
 export default function CampaignHero({ campaign, format }: { campaign: Campaign; format: PlazaFormat }) {
   const { title, message, hero, palette } = campaign;
+  const media = campaignMedia(campaign, hero.media[format]);
   return (
     <section
       className={`campaign-hero campaign-hero--${format}`}
@@ -15,7 +17,11 @@ export default function CampaignHero({ campaign, format }: { campaign: Campaign;
       aria-label={title}
     >
       <div className="campaign-hero-media">
-        <CampaignClip clip={campaignClip(campaign, hero.media[format])} format={format} sizes="100vw" />
+        {media.sources.length > 0 ? (
+          <CampaignClip clip={media} format={format} sizes="100vw" />
+        ) : (
+          <CampaignPicture image={media.still} format={format} sizes="100vw" />
+        )}
       </div>
       <div className="campaign-hero-words">
         <h2>{title}</h2>

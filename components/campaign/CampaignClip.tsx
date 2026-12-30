@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CampaignClip as Clip } from "@/campaigns/assets";
+import type { CampaignMedia } from "@/campaigns/assets";
 import type { PlazaFormat } from "@/components/plaza/shots";
 import { useIsShown, usePlazaMode } from "@/components/plaza/use-plaza";
 import CampaignPicture from "./CampaignPicture";
@@ -9,7 +9,7 @@ import CampaignPicture from "./CampaignPicture";
 const HALF_VISIBLE = 0.4;
 
 /** Plays once, without sound, when it comes on screen, then stays on its last picture: the still under it. */
-export default function CampaignClip({ clip, format, sizes }: { clip: Clip; format: PlazaFormat; sizes: string }) {
+export default function CampaignClip({ clip, format, sizes }: { clip: CampaignMedia; format: PlazaFormat; sizes: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [isOver, setIsOver] = useState(false);
   const mode = usePlazaMode();

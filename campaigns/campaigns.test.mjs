@@ -1,15 +1,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
+import sharp from "sharp";
 import { loadTs } from "../scripts/load-ts.mjs";
 
 const root = new URL("../", import.meta.url);
 const { CAMPAIGNS, activeCampaign } = await loadTs(new URL("./index.ts", import.meta.url));
-const { campaignClip, campaignImage } = await loadTs(new URL("./assets.ts", import.meta.url));
+const { campaignMedia, campaignImage } = await loadTs(new URL("./assets.ts", import.meta.url));
 
 const SOURCES = ["photograph", "film", "generated", "3d"];
 const MOST_BYTES = { clip: 1_000_000, picture: 480_000 };
 const fileOf = (url) => new URL(`public${url.split("?")[0]}`, root);
+
+const lightOf = (channels) =>
+  channels
+    .map((value) => value / 255)
+    .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+const channelsOf = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+const SCREENS = { mobile: [390, 844], desktop: [1440, 900] };
+// Shares of the screen covered by the words, measured on the page: [left, top, width, height].
+const WORDS = { heroDesktop: [0.04, 0.68, 0.32, 0.26], closingDesktop: [0.04, 0.7, 0.3, 0.24], closingMobile: [0.05, 0.8, 0.7, 0.16] };
+const MOST_UNREADABLE = 0.06;
+
+/** Share of the picture under the words that has not enough contrast with them. */
+async function unreadable({ srcSet }, format, [left, top, width, height], ink, position, least) {
+  const [w, h] = SCREENS[format];
+  const file = fileOf(srcSet.split(", ").at(-1).split(" ")[0]);
+  const screen = await sharp(readFileSync(file)).resize(w, h, { fit: "cover", position }).removeAlpha().toBuffer();
+  const area = { left: Math.round(left * w), top: Math.round(top * h), width: Math.round(width * w), height: Math.round(height * h) };
+  const pixels = await sharp(screen).extract(area).toColourspace("srgb").raw().toBuffer();
+  const count = pixels.length / 3;
+  const inkLight = lightOf(channelsOf(ink));
+  return Array.from({ length: count }, (_, i) => pixels.subarray(i * 3, i * 3 + 3)).filter((pixel) => contrast(lightOf([...pixel]), inkLight) < least).length / count;
+}
+
 const urlsOf = ({ src, srcSet }) => [src, ...srcSet.split(", ").map((part) => part.split(" ")[0])];
 
 for (const campaign of CAMPAIGNS) {
@@ -17,12 +44,12 @@ for (const campaign of CAMPAIGNS) {
 
   test(`${id}: every picture and clip it shows is in its folder, described and light enough`, () => {
     const pictures = [...(sequence?.steps.map(({ asset }) => asset) ?? []), ...(closing ? [closing.asset] : [])].map((name) => campaignImage(campaign, name));
-    const clips = Object.values(hero.media).map((name) => campaignClip(campaign, name));
-    for (const picture of [...pictures, ...clips.map(({ still }) => still)]) {
+    const media = Object.values(hero.media).map((name) => campaignMedia(campaign, name));
+    for (const picture of [...pictures, ...media.map(({ still }) => still)]) {
       assert.ok(picture.alt.length > 15);
       for (const url of urlsOf(picture)) assert.ok(statSync(fileOf(url)).size < MOST_BYTES.picture, url);
     }
-    for (const { src } of clips.flatMap(({ sources }) => sources)) assert.ok(statSync(fileOf(src)).size < MOST_BYTES.clip, src);
+    for (const { src } of media.flatMap(({ sources }) => sources)) assert.ok(statSync(fileOf(src)).size < MOST_BYTES.clip, src);
   });
 
   test(`${id}: every asset of its manifest says where it comes from, and is used`, () => {
@@ -47,19 +74,33 @@ for (const campaign of CAMPAIGNS) {
   });
 
   test(`${id}: its words can be read on its background`, () => {
-    const light = (hex) =>
-      [1, 3, 5]
-        .map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
-        .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
-        .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
-    const [low, high] = [light(palette.ground), light(palette.ink)].sort((a, b) => a - b);
-    assert.ok((high + 0.05) / (low + 0.05) >= 4.5);
+    assert.ok(contrast(lightOf(channelsOf(palette.ground)), lightOf(channelsOf(palette.ink))) >= 4.5);
+  });
+
+  test(`${id}: its words can be read on its pictures`, async () => {
+    const shares = {
+      "top, computer": await unreadable(campaignMedia(campaign, hero.media.desktop).still, "desktop", WORDS.heroDesktop, palette.ink, "top", 4.5),
+      ...(closing && {
+        "closing, computer": await unreadable(campaignImage(campaign, closing.asset), "desktop", WORDS.closingDesktop, "#ffffff", "centre", 3),
+        "closing, phone": await unreadable(campaignImage(campaign, closing.asset), "mobile", WORDS.closingMobile, "#ffffff", "centre", 3),
+      }),
+    };
+    for (const [place, share] of Object.entries(shares)) assert.ok(share <= MOST_UNREADABLE, `${place}: ${Math.round(share * 100)} % of the picture under the words hides them`);
   });
 
   test(`${id}: its links lead inside the shop`, () => {
     for (const link of [hero.link, hero.film, sequence?.link].filter(Boolean)) assert.match(link.href, /^\/(product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?|film)$/);
   });
 }
+
+test("the top of a campaign is a clip or a picture alone", () => {
+  const [campaign] = CAMPAIGNS;
+  const [clip] = Object.keys(campaign.assets).filter((name) => campaign.assets[name].kind === "video");
+  const picture = campaign.assets[clip].still;
+  assert.ok(campaignMedia(campaign, clip).sources.length > 0);
+  assert.deepEqual(campaignMedia(campaign, picture), { sources: [], still: campaignImage(campaign, picture) });
+  assert.throws(() => campaignMedia(campaign, "typo"), /no asset called "typo"/);
+});
 
 test("a campaign can be chosen by name, or none at all, and a wrong name stops the build", () => {
   assert.equal(activeCampaign("none"), null);

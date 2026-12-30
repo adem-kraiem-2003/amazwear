@@ -28,6 +28,6 @@ To see a campaign before it goes live, set `NEXT_PUBLIC_CAMPAIGN=<id>` for one b
 
 ## What works best
 
-- **Hero clip**: 5 seconds, one vertical 9:16 and one horizontal 16:9, and the last picture is the one that stays.
+- **Hero clip**: 5 seconds, one vertical 9:16 and one horizontal 16:9, and the last picture is the one that stays. A photo alone works too, on both screens or on one of them.
 - **Sequence**: photos with the same pose, place and light, where only the colour of the garment changes. The page pulls one over the other along a line at 36 degrees.
 - **Garments** are photographed, never modelled in 3D and never redrawn: a shop shows what it sells.
