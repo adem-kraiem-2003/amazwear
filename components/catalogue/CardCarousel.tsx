@@ -7,14 +7,9 @@ import PhotoPosition from "@/components/shared/PhotoPosition";
 import ProductImage from "@/components/shared/ProductImage";
 import { noteCardPhoto } from "@/lib/card-photo";
 import { prefersReducedMotion } from "@/lib/motion";
+import { CARD_CONTROL, CARD_CONTROL_REVEAL } from "./card-controls";
 
 const HOVER_ADVANCE_MS = 1200;
-
-/** Controls laid over a photo: out of sight until the card is pointed at or reached with the keyboard. */
-export const CARD_CONTROL_REVEAL =
-  "opacity-0 pointer-events-none transition-opacity group-hover:opacity-100 group-hover:pointer-events-auto group-has-focus-visible:opacity-100 group-has-focus-visible:pointer-events-auto";
-export const CARD_CONTROL =
-  "cut-fill flex items-center justify-center bg-surface text-primary hover:text-on-primary active:scale-[0.96]";
 
 const ARROW_FRAME = `absolute top-1/2 -translate-y-1/2 z-10 ${CARD_CONTROL_REVEAL}`;
 
