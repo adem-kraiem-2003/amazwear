@@ -1,7 +1,7 @@
 export const INTRO_SEEN_KEY = "ryvo-intro-seen";
 
-/** The intro opens the site's first page, the film. */
-export const INTRO_PATHS: readonly string[] = ["/"];
+/** The intro opens the film. */
+export const INTRO_PATHS: readonly string[] = ["/film"];
 
 export const INTRO_BOOT_SCRIPT = `(function () {
   var html = document.documentElement;

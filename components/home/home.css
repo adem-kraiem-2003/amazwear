@@ -1,0 +1,105 @@
+/*
+ * The header lies over the plaza and the campaign's clip without a background, blended with them like the words: black on
+ * the light, white in the shade. It takes its own background back over the rest of the page (data-stage: HeaderStage.tsx).
+ */
+.home > header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+html:not([data-stage="shop"]) .home > header {
+  mix-blend-mode: difference;
+  background: transparent;
+}
+
+html:not([data-stage="shop"]) .home > header::after {
+  content: none;
+}
+
+html:not([data-stage="shop"]) .home > header :is(.text-primary, .text-secondary) {
+  color: #fff;
+}
+
+html:not([data-stage="shop"]) .home > header .border-primary {
+  border-color: #fff;
+}
+
+html:not([data-stage="shop"]) .home > header .bg-primary {
+  background: #fff;
+  color: #000;
+}
+
+html:not([data-stage="shop"]) .home > header :focus-visible {
+  outline-color: #fff;
+}
+
+@media (forced-colors: active) {
+  html:not([data-stage="shop"]) .home > header {
+    mix-blend-mode: normal;
+  }
+}
+
+/* Over the plaza seen from above, which is the logo itself, and over the face of a campaign. */
+.home [data-header-logo] {
+  opacity: 0;
+  transition: opacity var(--motion-move) linear;
+}
+
+html[data-stage]:not([data-stage="bare"]) .home [data-header-logo] {
+  opacity: 1;
+}
+
+.home-products h2[id] {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.home-products-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+}
+
+.home-products-list {
+  display: grid;
+}
+
+.home-products--mobile { padding: 5rem var(--spacing-margin-mobile); }
+.home-products--mobile h2[id] { font-size: clamp(2.25rem, 11vw, 4rem); }
+.home-products--mobile .home-products-list { gap: 3rem 1rem; margin-top: 2rem; }
+
+@media (width >= 40rem) {
+  .home-products--mobile .home-products-list { grid-template-columns: 1fr 1fr; }
+}
+
+.home-products--desktop { max-width: 1440px; margin-inline: auto; padding: 9rem var(--spacing-margin-desktop) 10rem; }
+.home-products--desktop h2[id] { font-size: clamp(3rem, 5.2vw, 6rem); }
+.home-products--desktop .home-products-list {
+  grid-template-columns: repeat(var(--columns), minmax(0, 34rem));
+  gap: 5rem clamp(2rem, 6vw, 7rem);
+  justify-content: space-between;
+  margin-top: 4rem;
+}
+/* Each column starts lower than the one before it, along one slanted line. */
+.home-products--desktop .home-products-list > * { margin-top: calc(var(--column, 0) * 5rem); }
+.home-products--desktop .home-products-list[data-columns="2"] > :nth-child(2n),
+.home-products--desktop .home-products-list[data-columns="3"] > :nth-child(3n + 2) { --column: 1; }
+.home-products--desktop .home-products-list[data-columns="3"] > :nth-child(3n) { --column: 2; }
+
+.home-footer {
+  display: flex;
+  background: var(--plaza-shade);
+  color: var(--plaza-ground);
+}
+
+.home-footer :focus-visible {
+  outline-color: currentColor;
+}
+
+.home-footer--mobile { flex-direction: column; gap: 1.5rem; padding: 2rem var(--spacing-margin-mobile) 2.5rem; }
+.home-footer--desktop { align-items: center; justify-content: space-between; gap: 2rem; padding: 2rem var(--spacing-margin-desktop); }

@@ -8,7 +8,7 @@ export default function DesktopFooter() {
           <RyvoLogo className="h-16 w-auto text-primary" title="RYVO" />
         </div>
         <div className="flex-1 flex justify-center">
-          <span className="font-label-sm text-label-sm text-secondary">&copy; 2024 RYVO. All rights reserved.</span>
+          <span className="font-label-sm text-label-sm text-secondary">&copy; {new Date().getFullYear()} RYVO. All rights reserved.</span>
         </div>
         <div className="flex-1" />
       </div>
