@@ -1,4 +1,4 @@
-import { COLLECTION_PATH } from "@/lib/routes";
+import { HOME_PATH } from "@/lib/routes";
 import { FILM_FPS, FILM_FRAMES, FILM_VERSION } from "./film-frames";
 import type { FilmTimeline } from "./film-math";
 
@@ -23,8 +23,8 @@ export type FilmCut = {
   stillFrame: number;
 };
 
-/** The film leads to the collection: "Skip film", "Discover the collection". */
-export const COLLECTION_HREF = COLLECTION_PATH;
+/** Where the film leads: "Skip film", "Enter RYVO". */
+export const AFTER_FILM_HREF = HOME_PATH;
 
 /** Section progress: the first frame holds until `hold`, the last one is reached at `filmEnd`. */
 export const FILM_TIMELINE: FilmTimeline = { hold: 0.012, filmEnd: 0.86 };

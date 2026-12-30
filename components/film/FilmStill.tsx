@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
-import { COLLECTION_HREF, FILM, type FilmFormat } from "./film-manifest";
+import { AFTER_FILM_HREF, FILM, type FilmFormat } from "./film-manifest";
 import FilmLogo from "./FilmLogo";
 import FilmPicture from "./FilmPicture";
 
@@ -27,8 +27,8 @@ export default function FilmStill({ format, onPlay }: Props) {
         <FilmLogo className="film-still-logo" />
         <p className="film-still-line">Cut at 36°.</p>
         <div className="film-still-actions">
-          <Link href={COLLECTION_HREF} className="film-button film-button--solid">
-            Discover the collection
+          <Link href={AFTER_FILM_HREF} className="film-button film-button--solid">
+            Enter RYVO
             <PhosphorIcon icon="arrow_forward" size={18} />
           </Link>
           <button type="button" onClick={onPlay} className="film-button film-button--ghost film-play">

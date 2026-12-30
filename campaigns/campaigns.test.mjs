@@ -89,7 +89,7 @@ for (const campaign of CAMPAIGNS) {
   });
 
   test(`${id}: its links lead inside the shop`, () => {
-    for (const link of [hero.link, hero.film, sequence?.link].filter(Boolean)) assert.match(link.href, /^\/(product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?|film)$/);
+    for (const link of [hero.link, hero.film, sequence?.link].filter(Boolean)) assert.match(link.href, /^\/(|home|product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?)$/);
   });
 }
 

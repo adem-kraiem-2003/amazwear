@@ -6,7 +6,7 @@ import { loadTs } from "../../scripts/load-ts.mjs";
 const { INTRO_BOOT_SCRIPT, INTRO_SEEN_KEY } = await loadTs(new URL("./intro-boot.ts", import.meta.url));
 
 function runBootScript({
-  pathname = "/film",
+  pathname = "/",
   search = "",
   visibility = "visible",
   reducedMotion = false,

@@ -12,7 +12,7 @@ const campaign: Campaign = {
   hero: {
     media: { mobile: "hero-mobile", desktop: "hero-desktop" },
     link: { label: "See the hoodie", href: HOODIE },
-    film: { label: "Watch the film", href: "/film" },
+    film: { label: "Watch the film", href: "/" },
   },
   sequence: {
     title: "One cut, six colours.",
