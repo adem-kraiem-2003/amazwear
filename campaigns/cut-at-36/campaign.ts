@@ -30,11 +30,20 @@ const campaign: Campaign = {
   },
   details: {
     title: "Up close.",
-    photos: [
-      { asset: "arches-back", line: "The back of the Arches Hoodie.", href: ARCHES_HOODIE },
-      { asset: "sleeve", line: "There's a painting sewn on the sleeve of the RYVO Hoodie.", href: HOODIE },
-      { asset: "embroidery", line: "The name and the star are embroidered.", href: HOODIE },
-    ],
+    text: "The print covers the hood, the shoulder and the sleeve.",
+    garment: {
+      asset: "hoodie",
+      link: { label: "See the hoodie", href: HOODIE },
+      closeUps: [
+        { asset: "hoodie-painting", x: 0.0237, y: 0.4127, width: 0.2761 },
+        { asset: "hoodie-embroidery", x: 0.558, y: 0.398, width: 0.1804 },
+      ],
+      stops: [
+        { line: "The name and the star are embroidered.", place: { x: 0.624, y: 0.463, width: 0.15, height: 0.1, turn: -5.5 } },
+        { line: "There's a painting sewn on the sleeve.", place: { x: 0.156, y: 0.541, width: 0.2, height: 0.27, turn: 30 } },
+      ],
+    },
+    last: { asset: "arches-back", line: "The back of the Arches Hoodie.", link: { label: "See the Arches Hoodie", href: ARCHES_HOODIE } },
   },
   featured: ["ryvo-hoodie", "ryvo-arches-hoodie"],
 };

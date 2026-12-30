@@ -41,9 +41,10 @@ const urlsOf = ({ src, srcSet }) => [src, ...srcSet.split(", ").map((part) => pa
 
 for (const campaign of CAMPAIGNS) {
   const { id, hero, sequence, details, assets, palette } = campaign;
+  const closeUps = details ? [details.garment, ...details.garment.closeUps, details.last].filter(Boolean) : [];
 
   test(`${id}: every picture and clip it shows is in its folder, described and light enough`, () => {
-    const pictures = [...(sequence?.steps.map(({ asset }) => asset) ?? []), ...(details?.photos.map(({ asset }) => asset) ?? [])].map((name) => campaignImage(campaign, name));
+    const pictures = [...(sequence?.steps.map(({ asset }) => asset) ?? []), ...closeUps.map(({ asset }) => asset)].map((name) => campaignImage(campaign, name));
     const media = Object.values(hero.media).map((name) => campaignMedia(campaign, name));
     for (const picture of [...pictures, ...media.map(({ still }) => still)]) {
       assert.ok(picture.alt.length > 15);
@@ -83,11 +84,19 @@ for (const campaign of CAMPAIGNS) {
   });
 
   test(`${id}: its close-ups are real photographs`, () => {
-    for (const { asset } of details?.photos ?? []) assert.equal(assets[asset].source, "photograph", asset);
+    for (const { asset } of closeUps) assert.equal(assets[asset].source, "photograph", asset);
+  });
+
+  test(`${id}: every detail the camera goes to is on the garment`, () => {
+    for (const { line, place } of details?.garment.stops ?? []) {
+      for (const [middle, size] of [[place.x, place.width], [place.y, place.height]]) {
+        assert.ok(size > 0 && middle - size / 2 >= 0 && middle + size / 2 <= 1, line);
+      }
+    }
   });
 
   test(`${id}: its links lead inside the shop`, () => {
-    for (const link of [hero.link, hero.film, sequence?.link, ...(details?.photos ?? [])].filter(Boolean)) assert.match(link.href, /^\/(|home|product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?)$/);
+    for (const link of [hero.link, hero.film, sequence?.link, details?.garment.link, details?.last?.link].filter(Boolean)) assert.match(link.href, /^\/(|home|product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?)$/);
   });
 }
 

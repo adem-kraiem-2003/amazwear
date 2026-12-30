@@ -45,7 +45,7 @@ export default async function HomePage() {
             {campaign && format === "mobile" && <CampaignWords campaign={campaign} format={format} />}
             <HomeProducts products={featuredProducts(products, campaign?.featured ?? [], limit)} categories={categories} format={format} />
             {campaign && <CampaignSequence campaign={campaign} format={format} />}
-            {campaign && <CampaignDetails campaign={campaign} format={format} />}
+            {campaign && <CampaignDetails campaign={campaign} products={products} format={format} />}
             <PlazaFinale format={format} />
           </main>
           <HomeFooter format={format} />

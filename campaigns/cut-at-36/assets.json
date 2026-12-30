@@ -42,7 +42,7 @@
     "kind": "video",
     "alt": "Man facing us in the black RYVO Hoodie, in front of a wall cut at 36 degrees into black and white",
     "source": "film",
-    "version": 1,
+    "version": 2,
     "width": 1600,
     "height": 900,
     "formats": [
@@ -137,38 +137,53 @@
   },
   "arches-back": {
     "kind": "image",
-    "alt": "Back of the black RYVO Arches Hoodie: three robed figures walking under two arches, above a row of vases",
+    "alt": "The back of the black Arches Hoodie: three figures walk under arches, above a row of vases.",
     "source": "photograph",
-    "version": 1,
-    "width": 1200,
-    "height": 1529,
+    "version": 2,
+    "width": 1600,
+    "height": 1747,
     "widths": [
       480,
       828,
-      1200
+      1200,
+      1600
     ]
   },
-  "sleeve": {
+  "hoodie": {
     "kind": "image",
-    "alt": "Sleeve of the olive RYVO Hoodie, with a painting of a hand in a lace cuff holding a pink ribbon, stitched all around",
+    "alt": "The RYVO Hoodie in olive, whole: white baroque print on the hood, the shoulder and the sleeve, a painting sewn on the same sleeve, the RYVO name on the chest.",
     "source": "photograph",
     "version": 1,
-    "width": 480,
-    "height": 1160,
-    "widths": [
-      480
-    ]
-  },
-  "embroidery": {
-    "kind": "image",
-    "alt": "RYVO and its star embroidered in white thread on the chest of the olive hoodie",
-    "source": "photograph",
-    "version": 1,
-    "width": 670,
-    "height": 570,
+    "width": 1104,
+    "height": 1428,
     "widths": [
       480,
-      670
+      828,
+      1104
+    ]
+  },
+  "hoodie-painting": {
+    "kind": "image",
+    "alt": "Close-up of the painting on the sleeve: a hand holding a pink bow, on black.",
+    "source": "photograph",
+    "version": 1,
+    "width": 762,
+    "height": 967,
+    "widths": [
+      480,
+      762
+    ]
+  },
+  "hoodie-embroidery": {
+    "kind": "image",
+    "alt": "Close-up of the embroidery: the RYVO name and its star in white thread.",
+    "source": "photograph",
+    "version": 1,
+    "width": 797,
+    "height": 957,
+    "widths": [
+      480,
+      797
     ]
   }
 }
