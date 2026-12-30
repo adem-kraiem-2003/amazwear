@@ -1,5 +1,5 @@
 // Turns a picture or a clip into the files of a campaign and writes it in the campaign's manifest.
-// node scripts/campaign/add-asset.mjs <campaign> <name> <file> --source photograph|film|generated|3d --alt "..." [--seconds 4.95]
+// node scripts/campaign/add-asset.mjs <campaign> <name> <file> --source photograph|film|generated|3d --alt "..." [--start 0] [--seconds 4.95]
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { extname } from "node:path";
@@ -16,7 +16,7 @@ const SOURCES = ["photograph", "film", "generated", "3d"];
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
-  options: { source: { type: "string" }, alt: { type: "string" }, seconds: { type: "string" } },
+  options: { source: { type: "string" }, alt: { type: "string" }, seconds: { type: "string" }, start: { type: "string" } },
 });
 const [campaign, name, file] = positionals;
 
@@ -44,7 +44,7 @@ async function addVideo() {
   const seconds = Math.min(Number(options.seconds ?? MAX_SECONDS), MAX_SECONDS);
   const still = `${name}-still`;
   const lastFrame = `${folder}/${still}.png`;
-  const ffmpeg = (...args) => execFileSync("ffmpeg", ["-v", "error", "-y", "-t", String(seconds), "-i", file, "-an", ...args]);
+  const ffmpeg = (...args) => execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", options.start ?? "0", "-t", String(seconds), "-i", file, "-an", ...args]);
   const size = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", file]);
   const [sourceWidth, sourceHeight] = String(size).trim().split(",").map(Number);
   const width = Math.min(sourceWidth, sourceHeight > sourceWidth ? VIDEO_WIDTH.tall : VIDEO_WIDTH.wide);
