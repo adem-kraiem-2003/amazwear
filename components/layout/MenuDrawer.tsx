@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCartStore } from "@/stores/cart-store";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { COLLECTION_PATH } from "@/lib/routes";
@@ -17,6 +19,10 @@ export default function MenuDrawer() {
   const menuOpen = useCartStore((s) => s.menuOpen);
   const setMenuOpen = useCartStore((s) => s.setMenuOpen);
   const close = () => setMenuOpen(false);
+
+  // On a phone no link on screen leads to the shop, so nothing would fetch it before this menu is opened.
+  const router = useRouter();
+  useEffect(() => router.prefetch(COLLECTION_PATH), [router]);
 
   // Drawn exactly over the page's own header: the panel slides under it, and the menu button becomes the close button.
   const header = (

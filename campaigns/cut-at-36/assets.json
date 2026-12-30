@@ -1,0 +1,189 @@
+{
+  "hero-mobile-still": {
+    "kind": "image",
+    "alt": "Man facing us in the black RYVO Hoodie, in front of a wall cut at 36 degrees into black and white",
+    "source": "film",
+    "version": 1,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "hero-mobile": {
+    "kind": "video",
+    "alt": "Man facing us in the black RYVO Hoodie, in front of a wall cut at 36 degrees into black and white",
+    "source": "film",
+    "version": 1,
+    "width": 720,
+    "height": 1280,
+    "formats": [
+      "mp4"
+    ],
+    "still": "hero-mobile-still"
+  },
+  "hero-desktop-still": {
+    "kind": "image",
+    "alt": "Man facing us in the black RYVO Hoodie, in front of a wall cut at 36 degrees into black and white",
+    "source": "film",
+    "version": 1,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "hero-desktop": {
+    "kind": "video",
+    "alt": "Man facing us in the black RYVO Hoodie, in front of a wall cut at 36 degrees into black and white",
+    "source": "film",
+    "version": 2,
+    "width": 1600,
+    "height": 900,
+    "formats": [
+      "webm",
+      "mp4"
+    ],
+    "still": "hero-desktop-still"
+  },
+  "ecru": {
+    "kind": "image",
+    "alt": "RYVO Hoodie in ecru, worn under a concrete colonnade",
+    "source": "generated",
+    "version": 1,
+    "width": 1530,
+    "height": 2720,
+    "widths": [
+      480,
+      828,
+      1200,
+      1530
+    ]
+  },
+  "olive": {
+    "kind": "image",
+    "alt": "RYVO Hoodie in olive, worn under the same colonnade",
+    "source": "generated",
+    "version": 1,
+    "width": 1530,
+    "height": 2720,
+    "widths": [
+      480,
+      828,
+      1200,
+      1530
+    ]
+  },
+  "bottle-green": {
+    "kind": "image",
+    "alt": "RYVO Hoodie in bottle green, worn while walking through the colonnade",
+    "source": "generated",
+    "version": 1,
+    "width": 1530,
+    "height": 2720,
+    "widths": [
+      480,
+      828,
+      1200,
+      1530
+    ]
+  },
+  "blue": {
+    "kind": "image",
+    "alt": "RYVO Hoodie in blue, worn next to a concrete pillar",
+    "source": "generated",
+    "version": 1,
+    "width": 1530,
+    "height": 2720,
+    "widths": [
+      480,
+      828,
+      1200,
+      1530
+    ]
+  },
+  "plum": {
+    "kind": "image",
+    "alt": "RYVO Hoodie in plum, worn sitting on a concrete step",
+    "source": "generated",
+    "version": 1,
+    "width": 1530,
+    "height": 2720,
+    "widths": [
+      480,
+      828,
+      1200,
+      1530
+    ]
+  },
+  "black": {
+    "kind": "image",
+    "alt": "RYVO Hoodie in black, worn leaning against a concrete pillar",
+    "source": "generated",
+    "version": 1,
+    "width": 1530,
+    "height": 2720,
+    "widths": [
+      480,
+      828,
+      1200,
+      1530
+    ]
+  },
+  "arches-back": {
+    "kind": "image",
+    "alt": "The back of the black Arches Hoodie: three figures walk under arches, above a row of vases.",
+    "source": "photograph",
+    "version": 2,
+    "width": 1600,
+    "height": 1747,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "hoodie": {
+    "kind": "image",
+    "alt": "The RYVO Hoodie in olive, whole: white baroque print on the hood, the shoulder and the sleeve, a painting sewn on the same sleeve, the RYVO name on the chest.",
+    "source": "photograph",
+    "version": 1,
+    "width": 1104,
+    "height": 1428,
+    "widths": [
+      480,
+      828,
+      1104
+    ]
+  },
+  "hoodie-painting": {
+    "kind": "image",
+    "alt": "Close-up of the painting on the sleeve: a hand holding a pink bow, on black.",
+    "source": "photograph",
+    "version": 1,
+    "width": 762,
+    "height": 967,
+    "widths": [
+      480,
+      762
+    ]
+  },
+  "hoodie-embroidery": {
+    "kind": "image",
+    "alt": "Close-up of the embroidery: the RYVO name and its star in white thread.",
+    "source": "photograph",
+    "version": 1,
+    "width": 797,
+    "height": 957,
+    "widths": [
+      480,
+      797
+    ]
+  }
+}

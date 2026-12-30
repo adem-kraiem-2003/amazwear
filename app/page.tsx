@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   description: "A short RYVO film: the black Arches hoodie, cut at 36°.",
 };
 
-// The site opens on the full-screen film, with no header; "Skip film" and the closing card lead to the collection.
-export default function HomePage() {
+// The site opens on the full-screen film, with no header; "Skip film" and the closing card lead to the home page.
+export default function FilmPage() {
   return (
     <ViewTransition exit="film-exit" default="none">
       <main>

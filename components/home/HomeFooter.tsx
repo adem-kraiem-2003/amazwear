@@ -1,0 +1,26 @@
+import Link from "next/link";
+import { BRAND } from "@/brand/brand";
+import type { PlazaFormat } from "@/components/plaza/shots";
+import { COLLECTION_PATH, FILM_PATH } from "@/lib/routes";
+import "./home.css";
+
+const LINKS = [
+  { href: COLLECTION_PATH, label: "Collection" },
+  { href: FILM_PATH, label: "The film" },
+];
+
+export default function HomeFooter({ format }: { format: PlazaFormat }) {
+  return (
+    <footer className={`home-footer home-footer--${format}`}>
+      <p>{BRAND.delivery}</p>
+      <nav aria-label="Footer" className="flex gap-6">
+        {LINKS.map(({ href, label }) => (
+          <Link key={href} href={href} className="hit-44 underline-offset-4 hover:underline">
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <p>&copy; {new Date().getFullYear()} RYVO</p>
+    </footer>
+  );
+}

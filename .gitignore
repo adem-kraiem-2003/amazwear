@@ -44,3 +44,6 @@ next-env.d.ts
 
 # local agent tooling, not part of the shop
 /.agents/
+
+# Python scripts of scripts/plaza
+__pycache__/

@@ -15,6 +15,7 @@ function transpile(path) {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   });
   return outputText.replace(RELATIVE_IMPORT, (_match, head, specifier, tail) => {
+    if (specifier.endsWith(".json")) return `${head}${toDataUrl(`export default ${readFileSync(resolve(dirname(path), specifier), "utf8")}`)}${tail}`;
     const file = resolve(dirname(path), specifier.endsWith(".ts") ? specifier : `${specifier}.ts`);
     return `${head}${toDataUrl(transpile(file))}${tail}`;
   });

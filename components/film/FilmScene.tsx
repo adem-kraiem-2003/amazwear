@@ -62,7 +62,7 @@ export default function FilmScene({ format }: Props) {
         aria-label="RYVO film"
       >
         <p className="sr-only">
-          Scroll to play a short film about the RYVO Arches hoodie, or use Skip film to go straight to the collection.
+          Scroll to play a short film about the RYVO Arches hoodie, or use Skip film to go straight to the home page.
         </p>
         <motion.div className="film-backdrop" style={{ opacity: backdrop }} aria-hidden="true" />
         <div ref={stageRef} className="film-stage">

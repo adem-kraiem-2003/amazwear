@@ -11,6 +11,7 @@ import OrderMomentHost from "@/components/order-moment/OrderMomentHost";
 import BrandIntro from "@/components/intro/BrandIntro";
 import { INTRO_BOOT_SCRIPT } from "@/components/intro/intro-boot";
 import { FILM_BOOT_SCRIPT } from "@/components/film/film-boot";
+import { PLAZA_BOOT_SCRIPT } from "@/components/plaza/plaza-boot";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -33,6 +34,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
         {/* Static constant, no user input: picks the film or its still before first paint (kept across client navigations). */}
         <script dangerouslySetInnerHTML={{ __html: FILM_BOOT_SCRIPT }} />
+        {/* Static constant, no user input: day or night on the plaza, in 3D or still, before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: PLAZA_BOOT_SCRIPT }} />
       </head>
       <body className="bg-background text-on-background font-body-md min-h-screen flex flex-col">
         <BrandIntro />

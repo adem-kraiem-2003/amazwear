@@ -1,28 +1,33 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { Product } from "@/lib/types";
+import type { Category, Product } from "@/lib/types";
 import ProductCard from "./ProductCard";
 import Pagination from "./Pagination";
 import SearchBar from "./SearchBar";
 import { searchProducts } from "@/lib/search";
+import { useAddressCategory } from "@/lib/use-address-category";
 import { showFromStart } from "@/lib/scroll";
 import FadeInSection from "@/components/shared/FadeInSection";
 import { useHydrated } from "@/components/shared/use-hydrated";
 
 type Props = {
   products: Product[];
+  categories: Category[];
 };
 
 const ITEMS_PER_PAGE = 6;
 
-export default function MobileCatalogue({ products }: Props) {
+export default function MobileCatalogue({ products, categories }: Props) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   // Coming from another page, the page change is the only movement.
   const [isStill, setIsStill] = useState(useHydrated());
   const list = useRef<HTMLElement>(null);
-  const found = searchProducts(products, query);
+  const askedCategory = useAddressCategory(categories);
+  const [isEverythingShown, setIsEverythingShown] = useState(false);
+  const category = isEverythingShown ? undefined : askedCategory;
+  const found = searchProducts(category ? products.filter((p) => p.category === category.id) : products, query);
   const totalPages = Math.ceil(found.length / ITEMS_PER_PAGE);
   const start = (page - 1) * ITEMS_PER_PAGE;
   const visible = found.slice(start, start + ITEMS_PER_PAGE);
@@ -41,6 +46,21 @@ export default function MobileCatalogue({ products }: Props) {
     <main className="px-margin-mobile pt-6 flex flex-col gap-8">
       <h1 className="sr-only">Ready to Wear</h1>
       <SearchBar value={query} onChange={handleSearch} />
+      {category && (
+        <p className="flex items-baseline justify-between font-body-md text-body-md text-primary">
+          {category.name}
+          <button
+            type="button"
+            onClick={() => {
+              setIsEverythingShown(true);
+              setPage(1);
+            }}
+            className="hit-44 underline underline-offset-4"
+          >
+            Show everything
+          </button>
+        </p>
+      )}
       {searched && found.length === 0 && (
         <div className="py-16 text-center">
           <p className="font-body-md text-body-md text-secondary">No products match “{searched}”.</p>

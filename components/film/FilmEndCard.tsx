@@ -6,7 +6,7 @@ import { motion, useTransform, type MotionValue } from "framer-motion";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { RYVO_STAR, RYVO_VIEWBOX } from "@/components/intro/ryvo-logo-data";
 import { clamp, slantedWipe } from "./film-math";
-import { COLLECTION_HREF, END_CARD, LOGO_SLANT } from "./film-manifest";
+import { AFTER_FILM_HREF, END_CARD, LOGO_SLANT } from "./film-manifest";
 import FilmLogo, { LOGO_LETTERS, LOGO_RAYS } from "./FilmLogo";
 
 type Props = {
@@ -46,8 +46,8 @@ export default function FilmEndCard({ progress, burst }: Props) {
         </motion.div>
       </motion.div>
       <motion.div className="film-end-cta" style={{ opacity: ctaOpacity, y: ctaY, visibility: ctaVisibility }}>
-        <Link href={COLLECTION_HREF} className="film-end-link">
-          Discover the collection
+        <Link href={AFTER_FILM_HREF} className="film-end-link">
+          Enter the site
           <PhosphorIcon icon="arrow_forward" size={18} />
         </Link>
       </motion.div>

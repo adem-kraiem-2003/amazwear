@@ -1,7 +1,7 @@
 import Link from "next/link";
 import CartButton from "./CartButton";
 import HeaderSearch from "./HeaderSearch";
-import { COLLECTION_PATH } from "@/lib/routes";
+import { COLLECTION_PATH, HOME_PATH } from "@/lib/routes";
 import RyvoLogo from "@/components/shared/RyvoLogo";
 import "./header.css";
 
@@ -21,7 +21,7 @@ export default function DesktopHeader({ search }: Props) {
       <div className="desktop-header-row flex justify-between items-center w-full px-margin-desktop py-6 max-w-[1440px] mx-auto">
         <div className="flex-1 flex items-center">{search && <HeaderSearch {...search} />}</div>
         <div className="flex-1 flex justify-center">
-          <Link href={COLLECTION_PATH} className="flex items-center text-primary">
+          <Link href={HOME_PATH} className="flex items-center text-primary">
             <span data-header-logo className="[view-transition-name:ryvo-logo] desktop-header-logo">
               <RyvoLogo className="h-16 w-auto" title="RYVO" />
             </span>

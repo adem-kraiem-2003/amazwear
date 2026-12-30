@@ -1,18 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useState, type Ref } from "react";
-import Link from "next/link";
 import type { Category, Product } from "@/lib/types";
 import FilterSidebar, { FilterState, DEFAULT_FILTERS } from "./FilterSidebar";
 import Pagination from "./Pagination";
-import CardCarousel, { CARD_CONTROL, CARD_CONTROL_REVEAL } from "./CardCarousel";
-import QuickAddButton from "./QuickAddButton";
-import ProductBadge from "@/components/shared/ProductBadge";
-import { cardImages } from "@/lib/card-images";
-import { priceLabel } from "@/lib/price";
-import OldPrice from "@/components/shared/OldPrice";
+import DesktopProductCard from "./DesktopProductCard";
 import DesktopHeader from "@/components/layout/DesktopHeader";
 import { searchProducts } from "@/lib/search";
+import { useAddressCategory } from "@/lib/use-address-category";
 import { showFromStart } from "@/lib/scroll";
 import { keepShown, revealStyle } from "@/components/shared/reveal";
 import { useHydrated } from "@/components/shared/use-hydrated";
@@ -43,44 +38,7 @@ function DesktopProductGrid({ products, entrance, ref }: GridProps) {
           className={`group flex flex-col gap-4 ${entrance === "none" ? "" : "reveal"}`}
           style={revealStyle(entrance === "cascade" ? idx * STAGGER : 0, { shift: 14, duration: 0.45 })}
         >
-          <CardCarousel
-            productId={p.id}
-            images={cardImages(p)}
-            name={p.name}
-            href={`/product/${p.id}`}
-            sharedName={`photo-d-${p.id}`}
-            isPriority={idx === 0}
-          >
-            <ProductBadge soldOut={p.soldOut} isNew={p.isNew} className="absolute top-3 left-3 z-10 pointer-events-none" />
-            <div className={`absolute bottom-4 inset-x-3 flex items-center justify-between ${CARD_CONTROL_REVEAL}`}>
-              <Link href={`/product/${p.id}`} className={`${CARD_CONTROL} h-10 px-5 font-label-sm text-label-sm uppercase tracking-widest`}>
-                View
-              </Link>
-              <QuickAddButton product={p} iconSize={18} className={`${CARD_CONTROL} size-10`} />
-            </div>
-          </CardCarousel>
-
-          <Link href={`/product/${p.id}`} className="flex flex-col gap-1">
-            <h2 className="font-body-md text-body-md text-primary font-medium leading-snug">
-              {p.name}
-            </h2>
-            <div className="flex items-center gap-2 font-body-md text-body-md">
-              <span className="text-primary">{priceLabel(p.price, p.currency)}</span>
-              <OldPrice price={p.price} originalPrice={p.originalPrice} currency={p.currency} />
-            </div>
-            {p.colors.length > 0 && (
-              <div className="flex gap-1.5 mt-1">
-                {p.colors.map((c) => (
-                  <span
-                    key={c.name}
-                    className="w-3.5 h-3.5 rounded-full border border-outline-variant"
-                    style={{ backgroundColor: c.hex }}
-                    title={c.name}
-                  />
-                ))}
-              </div>
-            )}
-          </Link>
+          <DesktopProductCard product={p} isPriority={idx === 0} />
         </article>
       ))}
     </section>
@@ -95,7 +53,9 @@ type Props = {
 const ITEMS_PER_PAGE = 12;
 
 export default function DesktopCatalogue({ products, categories }: Props) {
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+  const askedCategory = useAddressCategory(categories)?.id ?? "";
+  const [chosenFilters, setFilters] = useState<FilterState | null>(null);
+  const filters = useMemo(() => chosenFilters ?? { ...DEFAULT_FILTERS, category: askedCategory }, [chosenFilters, askedCategory]);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   // Coming from another page, the page change is the only movement.

@@ -1,7 +1,7 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
-import { CARD_CONTROL_REVEAL } from "@/components/catalogue/CardCarousel";
+import { CARD_CONTROL_REVEAL } from "@/components/catalogue/card-controls";
 import ProductImage from "@/components/shared/ProductImage";
 import { noteCardPhoto } from "@/lib/card-photo";
 import { priceLabel } from "@/lib/price";
