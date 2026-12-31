@@ -1,0 +1,142 @@
+/*
+ * The looks of the opening picture: the first one, the next ones over it, the end of the wall in front of the edge that
+ * moves, and on top an empty row that the browser scrolls (looks-stage.ts reads it).
+ */
+.campaign-looks {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+}
+
+.campaign-look-first {
+  height: 100%;
+}
+
+.campaign-look {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: #e3e3e3;
+}
+
+.campaign-look:nth-of-type(odd) {
+  background: #222;
+}
+
+.campaign-wall-end {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 0.16;
+  visibility: hidden;
+  background-size: 100% 100%;
+  transform-origin: 100% 0;
+}
+
+.campaign-looks-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.campaign-looks-track::-webkit-scrollbar {
+  display: none;
+}
+
+.campaign-looks-track[data-dragging] {
+  cursor: grabbing;
+}
+
+.campaign-looks-track > * {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Black on the light half of the wall, white on the dark one, and cut in two by the edge that passes. */
+.campaign-looks-names {
+  position: absolute;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.campaign-looks-names label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.campaign-looks-names label > span {
+  position: relative;
+  opacity: 0.7;
+  transition: translate var(--motion-move) var(--ease-out-expo), opacity var(--motion-quick) linear;
+}
+
+.campaign-looks-names label > span::before {
+  content: "";
+  position: absolute;
+  top: 0.32em;
+  right: calc(100% + 0.6em);
+  width: 0.4em;
+  height: 0.86em;
+  background: currentColor;
+  transform: skewX(-36deg) scaleY(0);
+  transition: transform var(--motion-move) var(--ease-out-expo);
+}
+
+.campaign-looks-names :checked + span {
+  opacity: 1;
+  font-weight: 600;
+  translate: 1.35em;
+}
+
+.campaign-looks-names :checked + span::before {
+  transform: skewX(-36deg);
+}
+
+.campaign-looks-names :focus-visible + span {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .campaign-looks-names label:hover > span { opacity: 1; }
+}
+
+.campaign-hero--mobile .campaign-looks-names { bottom: 1.25rem; left: var(--spacing-margin-mobile); font-size: 0.875rem; }
+.campaign-hero--mobile .campaign-looks-names label { height: 2rem; }
+.campaign-hero--desktop .campaign-looks-names { right: var(--spacing-margin-desktop); bottom: 4rem; min-width: 8.5rem; }
+.campaign-hero--desktop .campaign-looks-names label { height: 2.25rem; }
+
+/* On a phone the stage is as high as the screen without the bars of the browser: the names stay above them. */
+html[data-plaza="live"] .campaign-hero--mobile .campaign-looks-names { bottom: calc(100vh - 100svh + 1.25rem); }
+
+/* The door is small and moves until it is a picture that fills the screen: it can't be swiped before. */
+html[data-plaza="live"] .plaza-hero:not([data-beat="photo"]) .campaign-looks-track { pointer-events: none; }
+
+html[data-plaza="live"] .campaign-looks-names {
+  clip-path: var(--cut-away);
+  transition: clip-path var(--motion-panel) var(--ease-in-out-expo);
+}
+
+html[data-plaza="live"] [data-beat="photo"] .campaign-looks:is([data-awake], :focus-within) .campaign-looks-names {
+  clip-path: var(--uncut);
+  transition: clip-path 720ms var(--ease-cut) 60ms;
+}
+
+@media (forced-colors: active) {
+  .campaign-looks-names {
+    padding-inline: 1rem;
+    background: Canvas;
+    mix-blend-mode: normal;
+  }
+
+  .campaign-looks-names label > span::before { forced-color-adjust: none; background: CanvasText; }
+}

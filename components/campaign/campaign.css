@@ -81,7 +81,11 @@ html[data-plaza="live"] .plaza-door :is(.campaign-hero, .campaign-hero-media) { 
 .campaign-words--mobile { padding: 2.5rem var(--spacing-margin-mobile) 4.5rem; background: var(--campaign-ground); }
 .campaign-words--mobile h2 { font-size: clamp(2.5rem, 12.4vw, 4.5rem); }
 
+/* White on the black half of the wall, black on the white one: the looks of the picture change it under them. */
 .campaign-words--desktop {
+  --campaign-ink: #fff;
+  --campaign-ground: #000;
+  mix-blend-mode: difference;
   position: absolute;
   inset: auto auto 4rem var(--spacing-margin-desktop);
   max-width: 30vw;
@@ -89,6 +93,14 @@ html[data-plaza="live"] .plaza-door :is(.campaign-hero, .campaign-hero-media) { 
 .campaign-words--desktop h2 { font-size: clamp(2.75rem, 4.8vw, 6rem); }
 /* One under the other on a small screen, where the light side of the picture comes closer. */
 .campaign-words--desktop > div { max-width: 24vw; }
+
+@media (forced-colors: active) {
+  .campaign-words--desktop {
+    padding: 1rem;
+    background: Canvas;
+    mix-blend-mode: normal;
+  }
+}
 
 /* They wait for the picture to fill the screen. */
 html[data-plaza="live"] .campaign-words--desktop {

@@ -185,5 +185,140 @@
       480,
       797
     ]
+  },
+  "look-ecru-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the ecru RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-ecru-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the ecru RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "look-olive-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the olive RYVO Hoodie. The wall is now black on the left and white on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-olive-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the olive RYVO Hoodie. The wall is now black on the left and white on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "look-bottle-green-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the bottle green RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-bottle-green-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the bottle green RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "look-blue-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the blue RYVO Hoodie. The wall is now black on the left and white on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-blue-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the blue RYVO Hoodie. The wall is now black on the left and white on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "look-plum-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the plum RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-plum-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the plum RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 1,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
   }
 }

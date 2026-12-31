@@ -14,13 +14,14 @@ type Props = {
   format: PlazaFormat;
   sizes: string;
   className?: string;
+  loading?: "lazy" | "eager";
 };
 
-export default function CampaignPicture({ image: { src, srcSet, alt, width, height }, format, sizes, className }: Props) {
+export default function CampaignPicture({ image: { src, srcSet, alt, width, height }, format, sizes, className, loading = "lazy" }: Props) {
   return (
     <picture>
       <source media={OTHER_TREE[format]} srcSet={BLANK_PIXEL} />
-      <img src={src} srcSet={srcSet} sizes={sizes} alt={alt} width={width} height={height} className={className} loading="lazy" decoding="async" />
+      <img src={src} srcSet={srcSet} sizes={sizes} alt={alt} width={width} height={height} className={className} loading={loading} decoding="async" />
     </picture>
   );
 }

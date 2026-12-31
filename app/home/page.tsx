@@ -41,8 +41,8 @@ export default async function HomePage() {
         <div key={format} className={className}>
           {format === "mobile" ? <MobileHeader /> : <DesktopHeader />}
           <main>
-            <PlazaHero format={format} door={campaign && <CampaignHero campaign={campaign} format={format} />} />
-            {campaign && format === "mobile" && <CampaignWords campaign={campaign} format={format} />}
+            <PlazaHero format={format} door={campaign && <CampaignHero campaign={campaign} products={products} format={format} />} />
+            {campaign && format === "mobile" && <CampaignWords campaign={campaign} products={products} format={format} />}
             <HomeProducts products={featuredProducts(products, campaign?.featured ?? [], limit)} categories={categories} format={format} />
             {campaign && <CampaignSequence campaign={campaign} format={format} />}
             {campaign && <CampaignDetails campaign={campaign} products={products} format={format} />}
