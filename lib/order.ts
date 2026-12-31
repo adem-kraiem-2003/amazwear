@@ -4,6 +4,7 @@ import type { CartItem } from "../stores/cart-store";
 import type { OrderPayload } from "./types";
 
 export type ShippingForm = Omit<OrderPayload, "cartItems" | "orderKey">;
+export type Delivery = Pick<ShippingForm, "fullName" | "governorate" | "city" | "address">;
 
 // The order API refuses more: see MAX_UNITS_PER_ORDER in django_ecomerce/api/serializers/commande.py.
 export const MAX_ITEMS_PER_ORDER = 10;
@@ -25,6 +26,10 @@ export function buildOrderPayload(form: ShippingForm, items: ReadonlyArray<CartI
     ...form,
     cartItems: items.map(({ id, color, size, quantity, price }) => ({ id, color, size, quantity, price })),
   };
+}
+
+export function deliveryOf({ fullName, governorate, city, address }: ShippingForm): Delivery {
+  return { fullName: fullName.trim(), governorate, city: city.trim(), address: address.trim() };
 }
 
 // The order API resolves every line to a product variant, so it rejects a line without a colour and a size.

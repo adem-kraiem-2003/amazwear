@@ -6,7 +6,7 @@ import { coverPageFrom, prepareOrderMoment } from "@/components/order-moment/ord
 import { useHydrated } from "@/components/shared/use-hydrated";
 import { useCartStore, type CartItem } from "@/stores/cart-store";
 import { ApiError, createOrder } from "@/lib/api";
-import { buildOrderPayload, cartTotal, missingVariantItems, orderFailureMessage, tooManyItemsMessage } from "@/lib/order";
+import { buildOrderPayload, cartTotal, deliveryOf, missingVariantItems, orderFailureMessage, tooManyItemsMessage } from "@/lib/order";
 import { forgetOrderKey, orderKeyFor } from "@/lib/order-key";
 import { formatPrice } from "@/lib/price";
 import { ORDER_CONFIRMED_PATH } from "@/lib/routes";
@@ -162,7 +162,13 @@ export default function CheckoutForm({ direct }: Props) {
 
     if (result.success && result.orderId !== undefined) {
       forgetOrderKey();
-      setLastOrder({ orderId: result.orderId, items: lines, total: result.total ?? cartTotal(lines), phone });
+      setLastOrder({
+        orderId: result.orderId,
+        items: lines,
+        total: result.total ?? cartTotal(lines),
+        phone,
+        shipping: deliveryOf(formData),
+      });
       if (!direct) setPlacedItems(lines);
       await coverPageFrom(pressedButton.current);
       router.push(ORDER_CONFIRMED_PATH);
