@@ -16,8 +16,11 @@ import { normalizeTunisianPhone, typedPhone } from "@/lib/phone";
 import { glideTo } from "@/lib/scroll";
 import { SHIPPING_FIELDS, validateShipping, type ShippingErrors, type ShippingField } from "@/lib/shipping";
 import CheckoutField from "./CheckoutField";
+import CityField from "./CityField";
 import OrderButton from "./OrderButton";
 import "./checkout-form.css";
+
+const INPUT_CLASS = "input-underline w-full font-body-md text-body-md text-primary placeholder-outline";
 
 export type DirectOrder = {
   line: CartItem;
@@ -101,7 +104,11 @@ export default function CheckoutForm({ direct }: Props) {
   };
 
   const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: field === "phone" ? typedPhone(value, prev.phone) : value }));
+    setFormData((prev) => {
+      const next = { ...prev, [field]: field === "phone" ? typedPhone(value, prev.phone) : value };
+      // A city belongs to its governorate.
+      return field === "governorate" && value !== prev.governorate ? { ...next, city: "" } : next;
+    });
     if (field in errors) setErrors((prev) => ({ ...prev, [field]: undefined }));
     if (apiError) setApiError(null);
     if (sendFailed) setSendFailed(false);
@@ -168,10 +175,7 @@ export default function CheckoutForm({ direct }: Props) {
     setApiError(orderFailureMessage(result.error instanceof ApiError ? result.error.details : null));
   };
 
-  const inputClass = (field: ShippingField | "note") =>
-    `input-underline w-full font-body-md text-body-md text-primary placeholder-outline ${
-      field !== "note" && errors[field] ? "error" : ""
-    }`;
+  const inputClass = (field: ShippingField | "note") => `${INPUT_CLASS} ${field !== "note" && errors[field] ? "error" : ""}`;
 
   const controlProps = (field: ShippingField | "note") => {
     const invalid = field !== "note" && Boolean(errors[field]);
@@ -206,7 +210,7 @@ export default function CheckoutForm({ direct }: Props) {
       <p role="status" className="sr-only">{processing ? "Sending your order" : ""}</p>
       {direct?.placeSubmit(submit)}
       <div className="space-y-8">
-        <section className="space-y-6">
+        <section className="@container space-y-6">
           <h2 className="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-4">{direct ? "Order directly" : "Shipping Details"}</h2>
           <CheckoutField {...fieldProps("fullName", "Full name")}>
             <input {...controlProps("fullName")} className={inputClass("fullName")} autoComplete="name" maxLength={100} aria-required />
@@ -224,7 +228,8 @@ export default function CheckoutForm({ direct }: Props) {
               />
             </div>
           </CheckoutField>
-          <div className="grid grid-cols-2 gap-4 items-start">
+          {/* Side by side, a city's name is cut off under 448px. */}
+          <div className="grid items-start gap-x-4 gap-y-6 @md:grid-cols-2">
             <CheckoutField {...fieldProps("governorate", "Governorate")}>
               <select {...controlProps("governorate")} className={inputClass("governorate")} autoComplete="address-level1" aria-required>
                 <option value="">Choose</option>
@@ -234,7 +239,13 @@ export default function CheckoutForm({ direct }: Props) {
               </select>
             </CheckoutField>
             <CheckoutField {...fieldProps("city", "City")}>
-              <input {...controlProps("city")} className={inputClass("city")} autoComplete="address-level2" maxLength={60} aria-required />
+              <CityField
+                key={formData.governorate}
+                governorate={formData.governorate}
+                control={controlProps("city")}
+                onCity={(city) => handleChange("city", city)}
+                className={INPUT_CLASS}
+              />
             </CheckoutField>
           </div>
           <CheckoutField {...fieldProps("address", "Street address")}>
