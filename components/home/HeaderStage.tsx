@@ -13,6 +13,7 @@ function isBare({ immersive, beat, door }: DOMStringMap): boolean {
 /**
  * Tells the header what it lies over: "shop" (an ordinary part of the page), "picture" (one marked data-immersive) or
  * "bare", a picture where the header would be one logo too many. A picture can hold another one, which counts first.
+ * Over data-immersive="hidden" the header leaves, keeping the look it had until it is back over something else.
  */
 export default function HeaderStage() {
   useEffect(() => {
@@ -24,6 +25,9 @@ export default function HeaderStage() {
         const { top, bottom } = picture.getBoundingClientRect();
         return top <= HEADER_LINE && bottom > HEADER_LINE;
       });
+      const isAway = under?.dataset.immersive === "hidden";
+      root.toggleAttribute("data-header-away", isAway);
+      if (isAway) return;
       const stage = !under ? "shop" : isBare(under.dataset) ? "bare" : "picture";
       if (root.dataset.stage !== stage) root.dataset.stage = stage;
     };
@@ -40,6 +44,7 @@ export default function HeaderStage() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       delete root.dataset.stage;
+      root.removeAttribute("data-header-away");
     };
   }, []);
 

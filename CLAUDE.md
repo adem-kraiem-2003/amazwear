@@ -87,7 +87,7 @@ Components in `components/` are organized by feature (`catalogue/`, `product/`, 
 - **No 3D library**: `renderer.ts` is raw WebGL2, `glb.ts` reads the Blender file and `shaders.ts` computes the shadows. One canvas is moved between the first and the last screen (`stage.ts`), and it draws only when something changes.
 - **Drawn in a worker**: `painter.ts` hands the canvas to `plaza-worker.ts`, because opening the graphics card alone can freeze a page for a tenth of a second. The page only computes the camera and the light. No `OffscreenCanvas` (Safari 16): `still`.
 - **Live or still**: `plaza-boot.ts` sets `html[data-plaza]` before first paint. `still` (reduced motion, Save-Data, 2G, no WebGL2 in a worker or a lost graphics card) shows the same words and drawings in a normal page, without a sticky scene. `?plaza=still` and `?hour=21` force a state.
-- **Header**: `HeaderStage` sets `html[data-stage]` (`shop`, `picture`, `bare`) from the `[data-immersive]` part under the header, the innermost first; `home.css` does the rest.
+- **Header**: `HeaderStage` sets `html[data-stage]` (`shop`, `picture`, `bare`) from the `[data-immersive]` part under the header, the innermost first; over `data-immersive="hidden"` it sets `html[data-header-away]` and the header slides out. `home.css` does the rest.
 - **3D files** come from Blender: `scripts/plaza/README.md`.
 
 ### Order confirmation (the star)

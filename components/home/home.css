@@ -41,6 +41,22 @@ html:not([data-stage="shop"]) .home > header :focus-visible {
   }
 }
 
+/* Over the colour photos the header leaves the screen. It comes back for the keyboard. */
+html[data-header-away] .home > header:not(:has(:focus-visible)) {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home > header {
+    transition: translate var(--motion-move) var(--ease-out-expo);
+  }
+
+  html[data-header-away] .home > header {
+    transition-duration: var(--motion-quick);
+    transition-timing-function: var(--ease-in-out-expo);
+  }
+}
+
 /* Over the plaza seen from above, which is the logo itself, and over the face of a campaign. */
 .home [data-header-logo] {
   opacity: 0;

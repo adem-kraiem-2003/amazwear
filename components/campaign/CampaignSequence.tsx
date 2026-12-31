@@ -65,6 +65,7 @@ export default function CampaignSequence({ campaign, format }: { campaign: Campa
       className={`campaign-sequence campaign-sequence--${format}`}
       style={{ "--steps": sequence.steps.length - 1 } as React.CSSProperties}
       aria-label={sequence.title}
+      data-immersive="hidden"
     >
       <div className="campaign-sequence-stage">
         <div className="campaign-sequence-words">
