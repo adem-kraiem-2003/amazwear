@@ -101,3 +101,12 @@ test("the slanted wipe hides everything at 0 and shows everything at 1", () => {
   assert.equal(math.slantedWipe(1, slant), "polygon(0% 0%, 129.63% 0%, 100.00% 100%, 0% 100%)");
   assert.equal(math.slantedWipe(2, slant), math.slantedWipe(1, slant));
 });
+
+test("a wipe over the screen stays out until it starts and ends past the right edge", () => {
+  assert.equal(math.screenWipe(-1), math.screenWipe(0));
+  assert.equal(math.screenWipe(2), math.screenWipe(1));
+  assert.equal(
+    math.screenWipe(0.5),
+    "polygon(0% 0%, calc((100% + var(--lean)) * 0.5000) 0%, calc((100% + var(--lean)) * 0.5000 - var(--lean)) 100%, 0% 100%)",
+  );
+});

@@ -124,3 +124,9 @@ export function slantedWipe(amount: number, slant: number): string {
   const bottom = (lead - slant * 100).toFixed(2);
   return `polygon(0% 0%, ${top}% 0%, ${bottom}% 100%, 0% 100%)`;
 }
+
+/** The same wipe over the whole screen, whose shape is not known here: `--lean` is the run of the edge over its height. */
+export function screenWipe(amount: number): string {
+  const top = `(100% + var(--lean)) * ${clamp(amount, 0, 1).toFixed(4)}`;
+  return `polygon(0% 0%, calc(${top}) 0%, calc(${top} - var(--lean)) 100%, 0% 100%)`;
+}

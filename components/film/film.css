@@ -36,12 +36,12 @@ html[data-film="scrub"] .film-still {
 }
 
 .film-scrub--desktop {
-  height: 440vh;
+  height: 330vh;
 }
 
 .film-scrub--mobile {
-  height: 380vh;
-  height: 380svh;
+  height: 300vh;
+  height: 300svh;
 }
 
 .film-backdrop {
@@ -81,7 +81,7 @@ html[data-film="scrub"] .film-still {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* Captions: white with a difference blend, so they stay legible on black and turn black on the white half of the set. */
+/* Captions: a white label cut like the logo, legible whatever goes by under it. */
 .film-cues {
   position: absolute;
   left: var(--film-gutter);
@@ -94,22 +94,25 @@ html[data-film="scrub"] .film-still {
   position: absolute;
   left: 0;
   bottom: 0;
+  width: max-content;
+  max-width: 100%;
   margin: 0;
-  max-width: 13ch;
-  color: #fff;
-  mix-blend-mode: difference;
+  padding: 0.4em 1.9em 0.45em 0.7em;
+  background: #fff;
+  clip-path: polygon(0 0, calc(100% - 1.42em) 0, 100% 100%, 0 100%);
+  color: #0b0b0c;
   font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .film-scrub--desktop .film-cue {
-  font-size: clamp(3rem, 1.8rem + 3.2vw, 5.5rem);
+  font-size: clamp(1.5rem, 1rem + 1.2vw, 2.25rem);
 }
 
 .film-scrub--mobile .film-cue {
-  font-size: clamp(2.125rem, 9vw, 3rem);
+  font-size: clamp(1.0625rem, 5vw, 1.5rem);
 }
 
 .film-hint {
@@ -177,13 +180,13 @@ html[data-film="scrub"] .film-still {
 
 .film-skip {
   position: absolute;
-  top: calc(1rem + env(safe-area-inset-top, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   right: 1rem;
   z-index: 1;
 }
 
 .film-scrub--desktop .film-skip {
-  top: 1.75rem;
+  bottom: 1.75rem;
   right: 2.5rem;
 }
 
@@ -215,13 +218,21 @@ html[data-film="scrub"] .film-still {
   background: rgb(10 10 10 / 0.88);
 }
 
-/* Closing card: the film washes to the page colour and the real logo lands where the light burst was. */
+/* Closing card: the page colour is cut across the last frame, then the real logo is drawn on it. */
 .film-end {
   position: absolute;
   inset: 0;
   pointer-events: none;
   color: var(--color-primary);
   --logo-w: min(40vw, 34rem);
+  /* The run of a 36° edge over the height of the stage. */
+  --lean: 72.65vh;
+}
+
+@supports (height: 100svh) {
+  .film-end {
+    --lean: calc(max(100svh, 26rem) * 0.7265);
+  }
 }
 
 .film-scrub--mobile .film-end {
@@ -236,8 +247,8 @@ html[data-film="scrub"] .film-still {
 
 .film-end-logo {
   position: absolute;
-  left: var(--burst-x);
-  top: var(--burst-y);
+  left: var(--logo-x);
+  top: var(--logo-y);
   width: var(--logo-w);
   aspect-ratio: 429 / 175;
   translate: -49.88% -60.71%;
@@ -259,7 +270,7 @@ html[data-film="scrub"] .film-still {
 .film-end-cta {
   position: absolute;
   left: 50%;
-  top: calc(var(--burst-y) + var(--logo-w) * 0.1603 + 2.75rem);
+  top: calc(var(--logo-y) + var(--logo-w) * 0.1603 + 2.75rem);
   translate: -50% 0;
   pointer-events: auto;
   display: flex;
