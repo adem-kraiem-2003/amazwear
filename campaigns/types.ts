@@ -68,7 +68,6 @@ export type Campaign = {
   /** `media`: for each screen, a clip or a picture. */
   hero: { media: Record<PlazaFormat, string>; link: CampaignLink; film?: CampaignLink; looks?: CampaignLooks };
   /** Photos taken from the same place, uncovered one after the other. */
-  sequence?: { title: string; text: string; link: CampaignLink; steps: { asset: string; label: string }[] };
   details?: CampaignDetails;
   /** Products shown first on the home page, by address. The others follow, new ones first. */
   featured: string[];

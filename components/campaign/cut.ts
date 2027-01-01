@@ -1,13 +1,4 @@
 export const SLANT = Math.tan((36 * Math.PI) / 180);
-// Each photo is seen whole for a moment before the next one starts to cover it.
-const REST = 0.35;
-
-/** How far photo `index` (from 0) has come over the one before it, for the whole scroll of the section. */
-export function cutShare(progress: number, index: number, count: number): number {
-  const share = (progress * count - index - REST / 2) / (1 - REST);
-  return Math.min(1, Math.max(0, share));
-}
-
 /** Where that edge meets the top of the frame. */
 export const cutTop = (share: number, width: number, height: number): number => Math.round((1 - share) * (width + height * SLANT));
 

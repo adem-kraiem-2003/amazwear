@@ -23,19 +23,6 @@ const campaign: Campaign = {
       others: [look("Ecru", "ecru"), look("Olive", "olive"), look("Bottle Green", "bottle-green"), look("Blue", "blue"), look("Plum", "plum")],
     },
   },
-  sequence: {
-    title: "The RYVO Hoodie in six colours.",
-    text: "Same embroidery, same painting on the sleeve. Only the colour changes.",
-    link: { label: "Pick a colour", href: HOODIE },
-    steps: [
-      { asset: "ecru", label: "Ecru" },
-      { asset: "olive", label: "Olive" },
-      { asset: "bottle-green", label: "Bottle Green" },
-      { asset: "blue", label: "Blue" },
-      { asset: "plum", label: "Plum" },
-      { asset: "black", label: "Black" },
-    ],
-  },
   details: {
     title: "Up close.",
     text: "The print covers the hood, the shoulder and the sleeve.",

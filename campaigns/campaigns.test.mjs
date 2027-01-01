@@ -39,12 +39,12 @@ async function unreadable({ srcSet }, format, [left, top, width, height], positi
 const urlsOf = ({ src, srcSet }) => [src, ...srcSet.split(", ").map((part) => part.split(" ")[0])];
 
 for (const campaign of CAMPAIGNS) {
-  const { id, hero, sequence, details, assets, palette } = campaign;
+  const { id, hero, details, assets, palette } = campaign;
   const looks = hero.looks?.others ?? [];
   const closeUps = details ? [details.garment, ...details.garment.closeUps, details.last].filter(Boolean) : [];
 
   test(`${id}: every picture and clip it shows is in its folder, described and light enough`, () => {
-    const pictures = [...looks.flatMap(({ pictures }) => Object.values(pictures)), ...(sequence?.steps.map(({ asset }) => asset) ?? []), ...closeUps.map(({ asset }) => asset)].map((name) => campaignImage(campaign, name));
+    const pictures = [...looks.flatMap(({ pictures }) => Object.values(pictures)), ...closeUps.map(({ asset }) => asset)].map((name) => campaignImage(campaign, name));
     const media = Object.values(hero.media).map((name) => campaignMedia(campaign, name));
     for (const picture of [...pictures, ...media.map(({ still }) => still)]) {
       assert.ok(picture.alt.length > 15);
@@ -54,7 +54,7 @@ for (const campaign of CAMPAIGNS) {
   });
 
   test(`${id}: every asset of its manifest says where it comes from, and is used`, () => {
-    const used = JSON.stringify([hero, sequence, details, Object.values(assets).map(({ still }) => still)]);
+    const used = JSON.stringify([hero, details, Object.values(assets).map(({ still }) => still)]);
     for (const [name, asset] of Object.entries(assets)) {
       assert.ok(SOURCES.includes(asset.source), name);
       assert.ok(asset.version >= 1 && asset.width > 0 && asset.height > 0, name);
@@ -111,7 +111,7 @@ for (const campaign of CAMPAIGNS) {
   });
 
   test(`${id}: its links lead inside the shop`, () => {
-    for (const link of [hero.link, hero.film, sequence?.link, details?.garment.link, details?.last?.link].filter(Boolean)) assert.match(link.href, /^\/(|home|product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?)$/);
+    for (const link of [hero.link, hero.film, details?.garment.link, details?.last?.link].filter(Boolean)) assert.match(link.href, /^\/(|home|product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?)$/);
   });
 }
 
