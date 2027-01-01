@@ -77,7 +77,7 @@ export default function MobileCatalogue({ products, categories }: Props) {
         ref={list}
         tabIndex={-1}
         aria-label="Products"
-        className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 outline-none"
+        className="grid grid-cols-1 min-[22.5rem]:grid-cols-2 gap-x-3 gap-y-10 outline-none"
       >
         {visible.map((p, idx) => (
           <FadeInSection key={p.id} delay={idx * 0.04} isFirstScreen={idx === 0} isStill={isStill}>

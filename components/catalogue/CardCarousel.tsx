@@ -22,6 +22,8 @@ type Props = {
   sharedName: string;
   isLinkHidden?: boolean;
   isPriority?: boolean;
+  /** Off on a phone, where a finger turns the photos and the card is too narrow for buttons over them. */
+  hasArrows?: boolean;
   /** Badges and buttons laid over the photo. */
   children?: ReactNode;
 };
@@ -34,6 +36,7 @@ export default function CardCarousel({
   sharedName,
   isLinkHidden = false,
   isPriority = false,
+  hasArrows = true,
   children,
 }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -141,7 +144,7 @@ export default function CardCarousel({
           </Link>
         </ViewTransition>
         {children}
-        {hasControls && (
+        {hasControls && hasArrows && (
           <>
             <div className={`${ARROW_FRAME} left-3`}>
               <button type="button" aria-label={`Previous photo of ${name}`} onClick={() => step(-1)} className={`${CARD_CONTROL} size-9`}>
