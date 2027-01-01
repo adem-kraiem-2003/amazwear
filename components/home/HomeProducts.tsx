@@ -3,6 +3,7 @@ import DesktopProductCard from "@/components/catalogue/DesktopProductCard";
 import ProductCard from "@/components/catalogue/ProductCard";
 import type { PlazaFormat } from "@/components/plaza/shots";
 import FadeInSection from "@/components/shared/FadeInSection";
+import { OUTLINE_BUTTON } from "@/components/shared/button-looks";
 import { collectionPath } from "@/lib/routes";
 import type { Category, Product } from "@/lib/types";
 import "./home.css";
@@ -52,6 +53,9 @@ export default function HomeProducts({ products, categories, format }: Props) {
           </FadeInSection>
         ))}
       </div>
+      <Link href={collectionPath()} className={`home-products-all ${OUTLINE_BUTTON}`}>
+        See all
+      </Link>
     </section>
   );
 }

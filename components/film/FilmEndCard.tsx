@@ -4,6 +4,8 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { motion, useTransform, type MotionValue } from "framer-motion";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
+import { BRAND } from "@/brand/brand";
+import { COLLECTION_PATH } from "@/lib/routes";
 import { RYVO_STAR, RYVO_VIEWBOX } from "@/components/intro/ryvo-logo-data";
 import { clamp, slantedWipe } from "./film-math";
 import { AFTER_FILM_HREF, END_CARD, LOGO_SLANT } from "./film-manifest";
@@ -46,9 +48,12 @@ export default function FilmEndCard({ progress, burst }: Props) {
         </motion.div>
       </motion.div>
       <motion.div className="film-end-cta" style={{ opacity: ctaOpacity, y: ctaY, visibility: ctaVisibility }}>
-        <Link href={AFTER_FILM_HREF} className="film-end-link">
-          Enter the site
+        <Link href={COLLECTION_PATH} className="film-end-link film-end-link--solid">
+          {BRAND.shopLabel}
           <PhosphorIcon icon="arrow_forward" size={18} />
+        </Link>
+        <Link href={AFTER_FILM_HREF} className="film-end-enter">
+          Enter the site
         </Link>
       </motion.div>
     </div>

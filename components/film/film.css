@@ -262,6 +262,24 @@ html[data-film="scrub"] .film-still {
   top: calc(var(--burst-y) + var(--logo-w) * 0.1603 + 2.75rem);
   translate: -50% 0;
   pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.film-end-enter {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .film-end-link {
@@ -284,6 +302,16 @@ html[data-film="scrub"] .film-still {
 .film-end-link:hover {
   background: var(--color-primary);
   color: var(--color-on-primary);
+}
+
+.film-end-link--solid {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.film-end-link--solid:hover {
+  background: transparent;
+  color: var(--color-primary);
 }
 
 /* Still: one frame, the brand line and the two ways forward. */

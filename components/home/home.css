@@ -69,6 +69,12 @@ html[data-stage]:not([data-stage="bare"]) .home [data-header-logo] {
   display: grid;
 }
 
+.home-products-all {
+  width: 100%;
+  max-width: 20rem;
+  margin: 3rem auto 0;
+}
+
 .home-products--mobile { padding: 5rem var(--spacing-margin-mobile); }
 .home-products--mobile h2[id] { font-size: clamp(2.25rem, 11vw, 4rem); }
 .home-products--mobile .home-products-list { gap: 3rem 1rem; margin-top: 2rem; }

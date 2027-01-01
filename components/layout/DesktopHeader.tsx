@@ -1,7 +1,8 @@
 import Link from "next/link";
 import CartButton from "./CartButton";
 import HeaderSearch from "./HeaderSearch";
-import { COLLECTION_PATH, HOME_PATH } from "@/lib/routes";
+import DesktopShopNav from "./DesktopShopNav";
+import { HOME_PATH } from "@/lib/routes";
 import RyvoLogo from "@/components/shared/RyvoLogo";
 import "./header.css";
 
@@ -28,10 +29,7 @@ export default function DesktopHeader({ search }: Props) {
           </Link>
         </div>
         <div className="flex-1 flex justify-end items-center gap-8">
-          <nav className="hidden md:flex items-center gap-6">
-            <Link href={COLLECTION_PATH} className="font-label-sm text-label-sm uppercase tracking-widest text-secondary pb-1 hover:text-primary transition-colors">New In</Link>
-            <Link href={COLLECTION_PATH} className="font-label-sm text-label-sm uppercase tracking-widest text-primary border-b border-primary pb-1">Ready to Wear</Link>
-          </nav>
+          <DesktopShopNav />
           <CartButton className="-mx-2.5 flex size-11 items-center justify-center text-primary transition-[transform,opacity] hover:opacity-70 active:scale-90" />
         </div>
       </div>

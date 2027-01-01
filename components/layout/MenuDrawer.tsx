@@ -5,20 +5,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/stores/cart-store";
 import PhosphorIcon from "@/components/shared/PhosphorIcon";
-import { COLLECTION_PATH } from "@/lib/routes";
+import { COLLECTION_PATH, FILM_PATH, shopLinks } from "@/lib/routes";
 import RyvoLogo from "@/components/shared/RyvoLogo";
 import Drawer from "./Drawer";
 import MenuIcon from "./MenuIcon";
-
-const navLinks = [
-  { href: COLLECTION_PATH, label: "New In" },
-  { href: COLLECTION_PATH, label: "Ready to Wear" },
-];
+import { useShopCategories } from "./shop-categories";
 
 export default function MenuDrawer() {
   const menuOpen = useCartStore((s) => s.menuOpen);
   const setMenuOpen = useCartStore((s) => s.setMenuOpen);
   const close = () => setMenuOpen(false);
+  const navLinks = [...shopLinks(useShopCategories()), { href: FILM_PATH, label: "The film" }];
 
   // On a phone no link on screen leads to the shop, so nothing would fetch it before this menu is opened.
   const router = useRouter();

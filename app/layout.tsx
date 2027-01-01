@@ -6,6 +6,8 @@ import "@fontsource/inter/700.css";
 import "@/styles/globals.css";
 import "@/styles/page-transitions.css";
 import Drawers from "@/components/layout/Drawers";
+import { CategoriesProvider } from "@/components/layout/shop-categories";
+import { getCategories } from "@/lib/api";
 import PageChange from "@/components/layout/PageChange";
 import OrderMomentHost from "@/components/order-moment/OrderMomentHost";
 import BrandIntro from "@/components/intro/BrandIntro";
@@ -22,11 +24,14 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Without the API the menus keep "Shop all".
+  const categories = await getCategories().catch(() => []);
+
   return (
     <html lang="en" className="light h-full antialiased" suppressHydrationWarning>
       <head>
@@ -39,8 +44,10 @@ export default function RootLayout({
       </head>
       <body className="bg-background text-on-background font-body-md min-h-screen flex flex-col">
         <BrandIntro />
-        {children}
-        <Drawers />
+        <CategoriesProvider categories={categories}>
+          {children}
+          <Drawers />
+        </CategoriesProvider>
         <PageChange />
         <OrderMomentHost />
       </body>

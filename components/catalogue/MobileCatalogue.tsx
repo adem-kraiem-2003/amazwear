@@ -24,8 +24,12 @@ export default function MobileCatalogue({ products, categories }: Props) {
   // Coming from another page, the page change is the only movement.
   const [isStill, setIsStill] = useState(useHydrated());
   const list = useRef<HTMLElement>(null);
-  const askedCategory = useAddressCategory(categories);
   const [isEverythingShown, setIsEverythingShown] = useState(false);
+  const askedCategory = useAddressCategory(categories, () => {
+    setIsEverythingShown(false);
+    setQuery("");
+    setPage(1);
+  });
   const category = isEverythingShown ? undefined : askedCategory;
   const found = searchProducts(category ? products.filter((p) => p.category === category.id) : products, query);
   const totalPages = Math.ceil(found.length / ITEMS_PER_PAGE);
