@@ -156,12 +156,11 @@ html[data-plaza="live"] .plaza-stage {
 html[data-plaza="live"] .plaza-hero--mobile { height: 320svh; }
 html[data-plaza="live"] .plaza-hero--desktop { height: 380vh; }
 
-/* The door in the blade: out of the stage until the camera faces it, then placed by PlazaHero.tsx. */
+/* The picture of the door: out of the stage until the camera stands in front of it; the 3D shows it on the wall till then. */
 html[data-plaza="live"] .plaza-door {
   position: absolute;
   inset: 0;
   transform: translateY(100%);
-  transform-origin: 0 0;
   clip-path: var(--cut-away);
   transition: clip-path var(--motion-panel) var(--ease-in-out-expo);
 }
@@ -188,15 +187,21 @@ html[data-plaza="live"] .plaza-angle {
   pointer-events: none;
 }
 
-html[data-plaza="live"] .plaza-hero :is(.plaza-title, .plaza-angle > h2, .plaza-angle > p) {
+/* The words leave together and fast; they come back one after the other. */
+html[data-plaza="live"] .plaza-hero :is(.plaza-title > *, .plaza-angle > *) {
   clip-path: var(--cut-away);
-  transition: clip-path var(--motion-panel) var(--ease-in-out-expo);
+  transition: clip-path var(--motion-move) var(--ease-in-out-expo);
 }
 
-html[data-plaza="live"] .plaza-hero[data-beat="plan"] .plaza-title,
-html[data-plaza="live"] .plaza-hero[data-beat="blade"] :is(.plaza-angle > h2, .plaza-angle > p) {
+html[data-plaza="live"] .plaza-hero[data-beat="plan"] .plaza-title > *,
+html[data-plaza="live"] .plaza-hero[data-beat="blade"] .plaza-angle > * {
   clip-path: var(--uncut);
   transition: clip-path 720ms var(--ease-cut) 60ms;
+}
+
+html[data-plaza="live"] .plaza-hero[data-beat="plan"] .plaza-title > p,
+html[data-plaza="live"] .plaza-hero[data-beat="blade"] .plaza-angle > p {
+  transition-delay: 140ms;
 }
 
 html[data-plaza="live"] .plaza-hero .plaza-hour {
