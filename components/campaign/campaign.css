@@ -41,6 +41,22 @@
   color: var(--campaign-ink);
 }
 
+.campaign-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+/* The grey of the shop can't be read on the ground of a campaign. */
+.campaign-price s {
+  color: inherit;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
 .campaign-words :focus-visible {
   outline-color: var(--campaign-ink);
 }

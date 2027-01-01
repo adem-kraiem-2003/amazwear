@@ -70,6 +70,8 @@
 .campaign-looks-names label {
   display: flex;
   align-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
   cursor: pointer;
 }
 
@@ -110,13 +112,11 @@
   .campaign-looks-names label:hover > span { opacity: 1; }
 }
 
-.campaign-hero--mobile .campaign-looks-names { bottom: 1.25rem; left: var(--spacing-margin-mobile); font-size: 0.875rem; }
-.campaign-hero--mobile .campaign-looks-names label { height: 2rem; }
+.campaign-hero--mobile .campaign-looks-names { bottom: 0.75rem; left: var(--spacing-margin-mobile); font-size: 0.875rem; }
 .campaign-hero--desktop .campaign-looks-names { right: var(--spacing-margin-desktop); bottom: 4rem; min-width: 8.5rem; }
-.campaign-hero--desktop .campaign-looks-names label { height: 2.25rem; }
 
 /* On a phone the stage is as high as the screen without the bars of the browser: the names stay above them. */
-html[data-plaza="live"] .campaign-hero--mobile .campaign-looks-names { bottom: calc(100vh - 100svh + 1.25rem); }
+html[data-plaza="live"] .campaign-hero--mobile .campaign-looks-names { bottom: calc(100vh - 100svh + 0.75rem); }
 
 /* The door is small and moves until it is a picture that fills the screen: it can't be swiped before. */
 html[data-plaza="live"] .plaza-hero:not([data-beat="photo"]) .campaign-looks-track { pointer-events: none; }
