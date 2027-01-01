@@ -25,6 +25,8 @@ const INPUT_CLASS = "input-underline w-full font-body-md text-body-md text-prima
 export type DirectOrder = {
   line: CartItem;
   blockedLabel?: string;
+  /** What the button does instead of ordering, when what blocks it can be fixed on the page. */
+  onBlocked?: () => void;
   // The page puts the order button where its main action sits, away from the fields.
   placeSubmit: (submit: ReactNode) => ReactNode;
   belowFields?: (submit: ReactNode) => ReactNode;
@@ -122,7 +124,11 @@ export default function CheckoutForm({ direct }: Props) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (isSending.current || direct?.blockedLabel) return;
+    if (isSending.current) return;
+    if (direct?.blockedLabel) {
+      direct.onBlocked?.();
+      return;
+    }
 
     const found = validateShipping(formData);
     setErrors(found);
@@ -206,7 +212,7 @@ export default function CheckoutForm({ direct }: Props) {
     <OrderButton
       label={direct?.blockedLabel ?? (sendFailed ? "Try again" : direct ? "Order now" : "Complete Order")}
       isReady={isHydrated}
-      isBlocked={Boolean(direct?.blockedLabel)}
+      isBlocked={Boolean(direct?.blockedLabel) && !direct?.onBlocked}
       isSending={processing}
     />
   );

@@ -17,6 +17,7 @@ import ProductInfo from "./ProductInfo";
 import QuickOrder from "./QuickOrder";
 import RelatedProducts from "./RelatedProducts";
 import { useOpening } from "./use-opening";
+import { useSizePrompt } from "./use-size-prompt";
 
 // `loading` gives the panel its own boundary: without it the whole page hides while the panel loads.
 const MobileSizeCheck = dynamic(() => import("@/components/size-check/MobileSizeCheck"), { loading: () => null });
@@ -36,6 +37,7 @@ function BottomBar({ children }: { children: ReactNode }) {
 
 export default function MobileProductDetail({ product, relatedProducts }: Props) {
   const opening = useOpening(product);
+  const { sizes, askForSize } = useSizePrompt();
   const [colorState, setColorState] = useState({ productId: product.id, color: opening.color });
   const [chosenSize, setChosenSize] = useState(opening.size);
 
@@ -104,7 +106,9 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
       />
       <section className="px-margin-mobile py-6 flex flex-col gap-6">
         <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onAim={(color) => loadPhoto(product.colorImages?.[color]?.[0])} onChange={chooseColor} />
-        <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} onSizeCheck={guide ? () => setSizeCheck("open") : undefined} />
+        <div ref={sizes}>
+          <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} onSizeCheck={guide ? () => setSizeCheck("open") : undefined} />
+        </div>
       </section>
       {!product.soldOut && (
         <section className="px-margin-mobile py-6 border-t border-surface-container">
@@ -114,6 +118,7 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
             size={selectedSize}
             image={cartImage}
             soldOut={choiceSoldOut}
+            onSizeMissing={askForSize}
             placeSubmit={(submit) => (
               <BottomBar>
                 {!blocked && addToCart}
