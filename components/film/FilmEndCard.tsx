@@ -3,7 +3,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { BRAND } from "@/brand/brand";
 import { COLLECTION_PATH } from "@/lib/routes";
 import { RYVO_STAR, RYVO_VIEWBOX } from "@/components/intro/ryvo-logo-data";
@@ -48,11 +47,10 @@ export default function FilmEndCard({ progress, logoAt }: Props) {
         </motion.div>
       </motion.div>
       <motion.div className="film-end-cta" style={{ opacity: ctaOpacity, y: ctaY, visibility: ctaVisibility }}>
-        <Link href={COLLECTION_PATH} className="film-end-link film-end-link--solid">
+        <Link href={COLLECTION_PATH} className="plaza-shop cut-fill">
           {BRAND.shopLabel}
-          <PhosphorIcon icon="arrow_forward" size={18} />
         </Link>
-        <Link href={AFTER_FILM_HREF} className="film-end-enter">
+        <Link href={AFTER_FILM_HREF} className="hit-44 underline underline-offset-4">
           Enter the site
         </Link>
       </motion.div>

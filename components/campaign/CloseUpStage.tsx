@@ -42,6 +42,7 @@ export default function CloseUpStage({ format, places, journeys, style, labelled
     <section
       ref={section}
       className={`campaign-details campaign-details--${format}`}
+      data-ground=""
       style={{ ...style, "--journeys": journeys } as CSSProperties}
       aria-labelledby={labelledBy}
       onFocus={goToItsStop}

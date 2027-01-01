@@ -4,6 +4,7 @@ import { activeCampaign } from "@/campaigns";
 import CampaignDetails from "@/components/campaign/CampaignDetails";
 import CampaignHero from "@/components/campaign/CampaignHero";
 import CampaignWords from "@/components/campaign/CampaignWords";
+import { campaignColours } from "@/components/campaign/colours";
 import HeaderStage from "@/components/home/HeaderStage";
 import HomeFooter from "@/components/home/HomeFooter";
 import HomeProducts from "@/components/home/HomeProducts";
@@ -37,7 +38,7 @@ export default async function HomePage() {
   return (
     <ViewTransition default="none">
       {TREES.map(({ format, className, limit }) => (
-        <div key={format} className={className}>
+        <div key={format} className={className} style={campaign ? campaignColours(campaign) : undefined}>
           {format === "mobile" ? <MobileHeader /> : <DesktopHeader />}
           <main>
             <PlazaHero format={format} door={campaign && <CampaignHero campaign={campaign} products={products} format={format} />} />

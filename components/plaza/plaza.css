@@ -2,36 +2,6 @@
  * The plaza: the page's own drawing first, the 3D picture over it once it is ready. The words above it are white and
  * blended as a difference: black on what is lit, white on what is in the shade, and cut in two where the light is.
  */
-html {
-  --plaza-ground: #ececec;
-  --plaza-shade: #131313;
-  --plaza-cast: #202020;
-  --plaza-top: #ffffff;
-  --plaza-ink: #040404;
-  --plaza-ink-lit: #f0f0f0;
-  --plaza-word: #fff;
-  --plaza-word-edge: #000;
-}
-
-html[data-sky="night"],
-html .plaza-finale {
-  --plaza-ground: #131313;
-  --plaza-shade: #ececec;
-  --plaza-cast: #dfdfdf;
-  --plaza-top: #000000;
-  --plaza-ink: #fbfbfb;
-  --plaza-ink-lit: #0f0f0f;
-}
-
-html[data-sky="night"] .plaza-finale {
-  --plaza-ground: #ececec;
-  --plaza-shade: #131313;
-  --plaza-cast: #202020;
-  --plaza-top: #ffffff;
-  --plaza-ink: #040404;
-  --plaza-ink-lit: #f0f0f0;
-}
-
 /* A line at 36° whatever the size of the box: it goes from one side to the other over a full screen of height. */
 .plaza-hero,
 .plaza-finale {
@@ -139,26 +109,6 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-angle, .plaza-far
   margin-top: 1rem;
 }
 
-/* The way to the shop is never blended: it has to be read at a glance whatever goes by under it. */
-.plaza-shop {
-  --cut-color: var(--plaza-ground);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 3.25rem;
-  padding-inline: 1.75rem;
-  border: 1px solid var(--plaza-ground);
-  border-radius: var(--radius-DEFAULT);
-  background: var(--plaza-shade);
-  color: var(--plaza-ground);
-  font-weight: 500;
-  transition:
-    background-color var(--motion-move) linear,
-    border-color var(--motion-quick) linear,
-    color var(--motion-quick) linear,
-    scale var(--motion-press) linear;
-}
-
 .plaza-hero[data-beat="photo"] .plaza-shop {
   --cut-color: var(--plaza-shade);
   border-color: var(--plaza-shade);
@@ -166,16 +116,7 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-angle, .plaza-far
   color: var(--plaza-shade);
 }
 
-.plaza-shop:active {
-  scale: 0.98;
-}
-
 @media (hover: hover) {
-  .plaza-shop:hover {
-    border-color: var(--plaza-shade);
-    color: var(--plaza-shade);
-  }
-
   .plaza-hero[data-beat="photo"] .plaza-shop:hover {
     border-color: var(--plaza-ground);
     color: var(--plaza-ground);

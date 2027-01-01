@@ -21,6 +21,7 @@ export default function CampaignWords({ campaign, products, format }: Props) {
       className={`campaign-words campaign-words--${format}`}
       style={format === "mobile" ? campaignColours(campaign) : undefined}
       aria-label={title}
+      data-ground={format === "mobile" ? "" : undefined}
     >
       <h2>{title}</h2>
       <p>

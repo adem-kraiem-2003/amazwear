@@ -379,3 +379,65 @@ html[data-locked] {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* The plaza's two tones, by the hour in Tunis (data-sky): the film ends on the same ground as the home page starts on. */
+html {
+  --plaza-ground: #ececec;
+  --plaza-shade: #131313;
+  --plaza-cast: #202020;
+  --plaza-top: #ffffff;
+  --plaza-ink: #040404;
+  --plaza-ink-lit: #f0f0f0;
+  --plaza-word: #fff;
+  --plaza-word-edge: #000;
+}
+
+html[data-sky="night"],
+html .plaza-finale {
+  --plaza-ground: #131313;
+  --plaza-shade: #ececec;
+  --plaza-cast: #dfdfdf;
+  --plaza-top: #000000;
+  --plaza-ink: #fbfbfb;
+  --plaza-ink-lit: #0f0f0f;
+}
+
+html[data-sky="night"] .plaza-finale {
+  --plaza-ground: #ececec;
+  --plaza-shade: #131313;
+  --plaza-cast: #202020;
+  --plaza-top: #ffffff;
+  --plaza-ink: #040404;
+  --plaza-ink-lit: #f0f0f0;
+}
+
+/* The way to the shop is never blended: it has to be read at a glance whatever goes by under it. */
+.plaza-shop {
+  --cut-color: var(--plaza-ground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.25rem;
+  padding-inline: 1.75rem;
+  border: 1px solid var(--plaza-ground);
+  border-radius: var(--radius-DEFAULT);
+  background: var(--plaza-shade);
+  color: var(--plaza-ground);
+  font-weight: 500;
+  transition:
+    background-color var(--motion-move) linear,
+    border-color var(--motion-quick) linear,
+    color var(--motion-quick) linear,
+    scale var(--motion-press) linear;
+}
+
+.plaza-shop:active {
+  scale: 0.98;
+}
+
+@media (hover: hover) {
+  .plaza-shop:hover {
+    border-color: var(--plaza-shade);
+    color: var(--plaza-shade);
+  }
+}

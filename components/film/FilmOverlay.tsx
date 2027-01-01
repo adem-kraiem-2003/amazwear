@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import PhosphorIcon from "@/components/shared/PhosphorIcon";
 import { cueRange } from "./film-math";
 import { AFTER_FILM_HREF, CUE_FADE_SECONDS, END_CARD, FILM_TIMELINE, type FilmCue } from "./film-manifest";
 
@@ -50,9 +49,8 @@ export default function FilmOverlay({ progress, cues, duration }: Props) {
       </div>
 
       <motion.div className="film-skip" style={{ opacity: skipOpacity, visibility: skipVisibility }}>
-        <Link href={AFTER_FILM_HREF} className="film-skip-link">
+        <Link href={AFTER_FILM_HREF} className="film-skip-link cut-fill">
           Skip film
-          <PhosphorIcon icon="arrow_forward" size={16} />
         </Link>
       </motion.div>
     </>

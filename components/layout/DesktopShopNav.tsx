@@ -15,7 +15,7 @@ export default function DesktopShopNav() {
           key={href}
           href={href}
           aria-current={href === address ? "page" : undefined}
-          className="font-label-sm text-label-sm uppercase tracking-widest pb-1 border-b border-transparent text-secondary transition-colors hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
+          className="whitespace-nowrap font-label-sm text-label-sm uppercase tracking-widest pb-1 border-b border-transparent text-secondary transition-colors hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
         >
           {label}
         </Link>

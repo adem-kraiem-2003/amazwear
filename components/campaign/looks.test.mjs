@@ -1,10 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { loadTs } from "../../scripts/load-ts.mjs";
 
 const { lookShare, peekShift, edgeAt, WALL_END, PEEK_MS } = await loadTs(new URL("./looks.ts", import.meta.url));
 const SCREENS = [[357, 745], [768, 1024], [1440, 900], [844, 390]];
+
+test("the colour names keep all their ink: faded, they can't be read over the picture", () => {
+  const rules = readFileSync(new URL("./looks.css", import.meta.url), "utf8").split("}");
+  const faded = rules.filter((rule) => rule.includes(".campaign-looks-names") && /\sopacity\s*:/.test(rule));
+  assert.deepEqual(faded, []);
+});
 
 test("one swipe brings one look, and each look comes over the one before it", () => {
   const at = (position) => [1, 2, 3].map((index) => lookShare(position, index));

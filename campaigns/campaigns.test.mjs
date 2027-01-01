@@ -23,6 +23,7 @@ const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 const SCREENS = { mobile: [390, 844], desktop: [1440, 900] };
 // Shares of the screen covered by the words, measured on the page: [left, top, width, height].
 const HERO_WORDS = [0.04, 0.44, 0.32, 0.5];
+const COLOUR_NAMES = { mobile: [0.05, 0.673, 0.27, 0.31], desktop: [0.861, 0.636, 0.094, 0.293] };
 const MOST_UNREADABLE = 0.06;
 
 /** Share of the picture under the words that has not enough contrast with them: they are its negative. */
@@ -83,6 +84,16 @@ for (const campaign of CAMPAIGNS) {
     for (const picture of pictures) {
       const share = await unreadable(picture, "desktop", HERO_WORDS, "top", 4.5);
       assert.ok(share <= MOST_UNREADABLE, `${picture.src}: ${Math.round(share * 100)} % of the picture under the words hides them`);
+    }
+  });
+
+  test(`${id}: its colour names can be read on every look, on both screens`, async () => {
+    for (const [format, area] of Object.entries(COLOUR_NAMES)) {
+      const pictures = [campaignMedia(campaign, hero.media[format]).still, ...looks.map(({ pictures }) => campaignImage(campaign, pictures[format]))];
+      for (const picture of looks.length ? pictures : []) {
+        const share = await unreadable(picture, format, area, "top", 4.5);
+        assert.ok(share <= MOST_UNREADABLE, `${picture.src}: ${Math.round(share * 100)} % of the picture under the names hides them`);
+      }
     }
   });
 

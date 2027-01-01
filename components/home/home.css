@@ -41,6 +41,37 @@ html:not([data-stage="shop"]) .home > header :focus-visible {
   }
 }
 
+/* Over the dark parts of the campaign: their own ground, with the fade under it so that nothing shows through the menu. */
+html[data-ground] .home > header {
+  mix-blend-mode: normal;
+  background: var(--campaign-ground);
+}
+
+html[data-ground] .home > header::after {
+  inset: 100% 0 auto;
+  height: 1.5rem;
+  background: linear-gradient(var(--campaign-ground), transparent);
+  animation: none;
+  pointer-events: none;
+}
+
+html[data-ground] .home > header :is(.text-primary, .text-secondary) {
+  color: var(--campaign-ink);
+}
+
+html[data-ground] .home > header .border-primary {
+  border-color: var(--campaign-ink);
+}
+
+html[data-ground] .home > header .bg-primary {
+  background: var(--campaign-ink);
+  color: var(--campaign-ground);
+}
+
+html[data-ground] .home > header :focus-visible {
+  outline-color: var(--campaign-ink);
+}
+
 /* Over the plaza seen from above, which is the logo itself, and over the face of a campaign. */
 .home [data-header-logo] {
   opacity: 0;
