@@ -17,10 +17,9 @@ import "./plaza.css";
 // At four, the shadow of the blade lies on a ray of the star, and its side towards us is black.
 const BLADE_HOUR = 16;
 const PLAN_LEAVES = 0.05;
-const WALLS = { from: 0.32, to: 0.48 };
-// The light waits for the words about it to be read, then sweeps the ground while the camera goes round the blade.
-const LIGHT_MOVES = { from: 0.47, to: 0.61 };
-const BLADE = { from: 0.56, to: 0.73 };
+// The light sweeps the ground while the camera goes round the blade.
+const LIGHT_MOVES = { from: 0.4, to: 0.58 };
+const BLADE = { from: 0.5, to: 0.73 };
 // The door is in place a little before it opens.
 const DOOR_STANDS = 0.53;
 const PHOTO = 0.9;
@@ -29,7 +28,6 @@ const share = (value: number, from: number, to: number) => Math.min(1, Math.max(
 
 function beatAt(progress: number): string {
   if (progress < PLAN_LEAVES) return "plan";
-  if (progress >= WALLS.from && progress < WALLS.to) return "walls";
   if (progress >= BLADE.from && progress < BLADE.to) return "blade";
   if (progress >= PHOTO) return "photo";
   return progress >= BLADE.to ? "dive" : "way";
@@ -143,7 +141,6 @@ export default function PlazaHero({ format, door }: Props) {
           </Link>
         </div>
 
-        <h2 className="plaza-walls">{BRAND.shadows}</h2>
         <div className="plaza-angle">
           <h2>{BRAND.angle}</h2>
           <p>{BRAND.angleText}</p>

@@ -11,6 +11,8 @@ export type Point = { x: number; y: number };
 const REST = 0.3;
 // How far the camera steps back between two close views: the value van Wijk and Nuij found the most natural.
 const STEP_BACK = Math.SQRT2;
+// How long before the camera arrives on a detail its words are shown. Earlier, it is not whole in the frame yet.
+const WORDS_LEAD = 0.2;
 
 const ease = (share: number) => share * share * (3 - 2 * share);
 const mix = (from: number, to: number, share: number) => from + (to - from) * share;
@@ -22,6 +24,9 @@ export function stopAt(progress: number, journeys: number): number {
   const share = (position - from - REST / 2) / (1 - REST);
   return from + ease(Math.min(Math.max(share, 0), 1));
 }
+
+/** The stop whose words are on screen, for a camera at `stop`. */
+export const wordsAt = (stop: number): number => Math.floor(stop + WORDS_LEAD);
 
 /**
  * The view on the way from one to the other, along the path of "Smooth and Efficient Zooming and Panning" (van Wijk and
