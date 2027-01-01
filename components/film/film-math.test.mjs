@@ -5,6 +5,14 @@ import { loadTs } from "../../scripts/load-ts.mjs";
 const math = await loadTs(new URL("./film-math.ts", import.meta.url));
 const TIMELINE = { hold: 0.04, filmEnd: 0.84 };
 
+test("what arrives brakes: it starts fast, slows down and lands exactly", () => {
+  assert.equal(math.braked(0), 0);
+  assert.equal(math.braked(1), 1);
+  assert.equal(math.braked(2), 1);
+  const steps = [0, 0.25, 0.5, 0.75, 1].map(math.braked).map((value, i, all) => value - (all[i - 1] ?? 0)).slice(1);
+  assert.ok(steps.every((step, i) => step > 0 && (i === 0 || step < steps[i - 1])), `${steps}`);
+});
+
 test("section progress stays between 0 and 1 and survives an empty travel", () => {
   assert.equal(math.sectionProgress(-50, 1000), 0);
   assert.equal(math.sectionProgress(250, 1000), 0.25);

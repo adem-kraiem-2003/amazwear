@@ -285,6 +285,9 @@ html[data-sky="night"] .at-night {
 .plaza-hero--mobile .plaza-title h1 { font-size: min(clamp(2.5rem, 12.4vw, 4.5rem), 14svh); }
 .plaza-hero--mobile .plaza-angle { inset: 0; margin-inline: var(--spacing-margin-mobile); }
 .plaza-hero--mobile .plaza-angle > h2 { font-size: min(46vw, 48svh); }
+/* Held upright, the number stays above the blade, which stands higher on a short phone. */
+@media (orientation: portrait) { .plaza-hero--mobile .plaza-angle > h2 { font-size: min(46vw, 21svh); } }
+@media (orientation: portrait) and (max-height: 46rem) { .plaza-hero--mobile .plaza-angle > h2 { font-size: 19svh; } }
 .plaza-hero--mobile .plaza-angle > p { margin-top: 1.5rem; }
 html[data-plaza="live"] .plaza-hero--mobile .plaza-angle { top: 21svh; bottom: calc(100vh - 100svh + 6.5rem); }
 html[data-plaza="live"] .plaza-hero--mobile .plaza-angle > p { position: absolute; bottom: 0; }
@@ -313,7 +316,7 @@ html[data-plaza="live"] .plaza-hero--mobile .plaza-angle > p { position: absolut
 .plaza-hero--desktop .plaza-hour { grid-area: 2 / 2; align-self: end; }
 .plaza-hero--desktop .plaza-angle { margin-inline: var(--spacing-margin-desktop); }
 /* On two lines, clear of the top of the blade. */
-.plaza-hero--desktop .plaza-angle > h2 { font-size: min(30vw, 50vh); }
+.plaza-hero--desktop .plaza-angle > h2 { font-size: min(29.5vw, 50vh); }
 html[data-plaza="live"] .plaza-hero--desktop .plaza-angle > h2 { margin-left: 11vw; }
 .plaza-hero--desktop .plaza-angle > p { max-width: 26ch; font-size: clamp(0.95rem, 2vh, 1.25rem); }
 html[data-plaza="live"] .plaza-hero--desktop .plaza-angle > p { position: absolute; bottom: 0; }

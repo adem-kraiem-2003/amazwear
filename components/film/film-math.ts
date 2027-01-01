@@ -11,6 +11,11 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+/** For what comes in with the scroll: fast at first, then slower, until it lands. */
+export function braked(share: number): number {
+  return 1 - (1 - clamp(share, 0, 1)) ** 3;
+}
+
 export function sectionProgress(scrolled: number, travel: number): number {
   if (travel <= 0) return 0;
   return clamp(scrolled / travel, 0, 1);

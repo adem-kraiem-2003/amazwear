@@ -15,7 +15,8 @@ export type View = {
   shift: Point;
 };
 
-export type Shot = View & { at: number };
+/** `rest`: the camera comes to a stop there. It goes through the other shots without braking. */
+export type Shot = View & { at: number; rest?: boolean };
 
 const RADIANS = Math.PI / 180;
 const FLAT_LENS = 3;
@@ -27,25 +28,52 @@ export function planView(span: number, shift: Point): View {
   return { target: [...PLAN_CENTRE, 0], azimuth: 0, elevation: 90, lens: FLAT_LENS, span, shift };
 }
 
-const mix = (from: number, to: number, share: number) => from + (to - from) * share;
-const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+// Places and angles are mixed as they are, sizes by ratio: a camera that goes ten times closer would rush at the end.
+const channelsOf = ({ target, azimuth, elevation, lens, span, shift }: View): number[] => [
+  ...target,
+  azimuth,
+  elevation,
+  Math.log(lens),
+  Math.log(span),
+  ...shift,
+];
 
+const viewOf = ([x, y, z, azimuth, elevation, lens, span, left, up]: readonly number[]): View => ({
+  target: [x, y, z],
+  azimuth,
+  elevation,
+  lens: Math.exp(lens),
+  span: Math.exp(span),
+  shift: [left, up],
+});
+
+/** The speeds of all the channels through a shot: none at a rest, at an end or where one turns back. */
+function speedsAt(shots: readonly Shot[], index: number): number[] {
+  const here = channelsOf(shots[index]);
+  if (index === 0 || index === shots.length - 1 || shots[index].rest) return here.map(() => 0);
+  const [previous, next] = [shots[index - 1], shots[index + 1]];
+  const [from, to] = [channelsOf(previous), channelsOf(next)];
+  return here.map((value, i) => {
+    const before = (value - from[i]) / (shots[index].at - previous.at);
+    const after = (to[i] - value) / (next.at - shots[index].at);
+    // The harmonic mean is never more than twice the slower side, so nothing goes past the next shot.
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  });
+}
+
+/** Through the shots on quintic curves without acceleration at them: speed and acceleration never jump. */
 export function viewAt(shots: readonly Shot[], progress: number): View {
+  if (progress <= shots[0].at) return shots[0];
   const next = shots.findIndex((shot) => shot.at > progress);
-  if (next === 0) return shots[0];
   if (next === -1) return shots[shots.length - 1];
-  const [from, to] = [shots[next - 1], shots[next]];
-  const share = ease((progress - from.at) / (to.at - from.at));
-  // Sizes change by a constant ratio: a camera that goes ten times closer would rush at the end otherwise.
-  const scale = (a: number, b: number) => a * (b / a) ** share;
-  return {
-    target: [0, 1, 2].map((axis) => mix(from.target[axis], to.target[axis], share)) as unknown as View["target"],
-    azimuth: mix(from.azimuth, to.azimuth, share),
-    elevation: mix(from.elevation, to.elevation, share),
-    lens: scale(from.lens, to.lens),
-    span: scale(from.span, to.span),
-    shift: [mix(from.shift[0], to.shift[0], share), mix(from.shift[1], to.shift[1], share)],
-  };
+  const [from, to] = [channelsOf(shots[next - 1]), channelsOf(shots[next])];
+  const [leaving, coming] = [speedsAt(shots, next - 1), speedsAt(shots, next)];
+  const length = shots[next].at - shots[next - 1].at;
+  const t = (progress - shots[next - 1].at) / length;
+  const arrived = t * t * t * (t * (t * 6 - 15) + 10);
+  const carried = t - t * t * t * (t * (t * 3 - 8) + 6);
+  const taken = t * t * t * (t * (7 - 3 * t) - 4);
+  return viewOf(from.map((value, i) => value + (to[i] - value) * arrived + length * (leaving[i] * carried + coming[i] * taken)));
 }
 
 /** Column-major matrix from the plaza to the screen. */

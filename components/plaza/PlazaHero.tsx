@@ -17,11 +17,11 @@ import "./plaza.css";
 // At four, the shadow of the blade lies on a ray of the star, and its side towards us is black.
 const BLADE_HOUR = 16;
 const PLAN_LEAVES = 0.05;
-// The light sweeps the ground while the camera goes round the blade.
-const LIGHT_MOVES = { from: 0.4, to: 0.58 };
-const BLADE = { from: 0.5, to: 0.73 };
+// The light sweeps the ground while the camera goes round the blade, and both have stopped before the words come (shots.ts).
+const LIGHT_MOVES = { from: 0.36, to: 0.52 };
+const BLADE = { from: 0.555, to: 0.71 };
 // The door is in place a little before it opens.
-const DOOR_STANDS = 0.53;
+const DOOR_STANDS = 0.545;
 const PHOTO = 0.9;
 
 const share = (value: number, from: number, to: number) => Math.min(1, Math.max(0, (value - from) / (to - from)));

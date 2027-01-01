@@ -75,8 +75,8 @@ test("on a short phone the blade stands higher, and nothing else moves", () => {
   const first = { ...planView(300, [0, 0.2]), at: 0 };
   const [tall, short] = [844, 640].map((height) => descent("mobile", first, { width: 375, height }));
   const moved = tall.flatMap((shot, i) => (shot.shift[1] === short[i].shift[1] ? [] : [shot.at]));
-  assert.deepEqual(moved, [0.615, 0.7]);
-  assert.ok(short[4].shift[1] > tall[4].shift[1] + 0.1);
+  assert.deepEqual(moved, [0.18, 0.34, 0.52, 0.72]);
+  assert.ok(short[3].shift[1] > tall[3].shift[1] + 0.1);
   const [low, high] = [600, 900].map((height) => descent("desktop", first, { width: 1280, height }).slice(0, -1));
   assert.deepEqual(low, high);
 });
@@ -105,6 +105,55 @@ test("the door is cut in the blade: its corners stay under the slope", () => {
   }
 });
 
+const channels = ({ target, azimuth, elevation, lens, span, shift }) => [...target, azimuth, elevation, Math.log(lens), Math.log(span), ...shift];
+const PHONES_AND_COMPUTERS = [["mobile", 390, 844], ["mobile", 375, 640], ["mobile", 430, 932], ["desktop", 1440, 900], ["desktop", 1024, 768], ["desktop", 1920, 1080]];
+const descentOn = (format, width, height) => descent(format, { ...planView(300, [0, 0.45]), at: 0 }, { width, height });
+
+test("the camera goes through its shots at one speed, and stops only where it rests", () => {
+  for (const [format, width, height] of PHONES_AND_COMPUTERS) {
+    const shots = descentOn(format, width, height);
+    assert.equal(shots.filter(({ rest }) => rest).length, 2, "the blade, then the way to the door");
+    for (const shot of shots.slice(1, -1)) {
+      const step = 1e-5;
+      const [before, on, after] = [-step, 0, step].map((offset) => channels(viewAt(shots, shot.at + offset)));
+      const into = on.map((value, i) => (value - before[i]) / step);
+      const out = after.map((value, i) => (value - on[i]) / step);
+      into.forEach((speed, i) => close(out[i], speed, 0.01));
+      const moving = Math.hypot(into[3] / 57, into[4] / 57, into[6]);
+      if (shot.rest) assert.ok(moving < 1e-3, `${format} ${width}: still moving at ${shot.at}`);
+      else assert.ok(moving > 0.5, `${format} ${width}: stops at ${shot.at}`);
+    }
+  }
+});
+
+test("between two shots nothing goes too far or comes back", () => {
+  for (const [format, width, height] of PHONES_AND_COMPUTERS) {
+    const shots = descentOn(format, width, height);
+    shots.slice(1).forEach((to, n) => {
+      const from = shots[n];
+      const [start, end] = [channels(from), channels(to)];
+      let last = start;
+      for (let step = 1; step <= 100; step++) {
+        const now = channels(viewAt(shots, from.at + ((to.at - from.at) * step) / 100));
+        now.forEach((value, i) => assert.ok((value - last[i]) * Math.sign(end[i] - start[i]) >= -1e-9 && Math.abs(value - start[i]) <= Math.abs(end[i] - start[i]) + 1e-9, `${format} ${width}: channel ${i} after ${from.at}`));
+        last = now;
+      }
+    });
+  }
+});
+
+test("from the plan to the blade, the camera never turns back on anything", () => {
+  for (const [format, width, height] of PHONES_AND_COMPUTERS) {
+    const shots = descentOn(format, width, height);
+    const blade = shots.findIndex(({ rest }) => rest);
+    const way = shots.slice(0, blade + 1).map(channels);
+    way[0].forEach((_, i) => {
+      const steps = way.slice(1).map((values, n) => Math.sign(Math.round((values[i] - way[n][i]) * 1e6))).filter(Boolean);
+      assert.equal(new Set(steps).size <= 1, true, `${format} ${width} x ${height}: channel ${i} goes ${steps}`);
+    });
+  }
+});
+
 test("the camera starts and ends on its shots, without a jump on the way", () => {
   const first = { ...planView(300, [0, 0.2]), at: 0 };
   for (const format of ["mobile", "desktop"]) {
@@ -118,6 +167,25 @@ test("the camera starts and ends on its shots, without a jump on the way", () =>
       assert.ok(Math.abs(view.azimuth - before.azimuth) < 3 && Math.abs(view.elevation - before.elevation) < 3);
       assert.ok(view.span / before.span > 0.8 && view.span / before.span < 1.25);
       before = view;
+    }
+  }
+});
+
+test("the picture lies on the wall of the door from the moment it stands there", () => {
+  for (const [format, width, height] of PHONES_AND_COMPUTERS) {
+    const size = { width, height };
+    const shots = descentOn(format, width, height);
+    const end = shots.at(-1);
+    const [wide, high] = [end.span, end.target[2] * 2];
+    for (let progress = 0.545; progress <= 1; progress += 0.005) {
+      const view = viewAt(shots, progress);
+      const matrix = projection(view, width / height);
+      const [left, top, across, down] = doorTransform(view, size).match(/-?[\d.]+/g).map(Number);
+      for (const [u, v] of [0, 0.5, 1].flatMap((u) => [0, 0.5, 1].map((v) => [u, v]))) {
+        const [x, y] = onScreen(matrix, [end.target[0], end.target[1] - wide / 2 + u * wide, high * (1 - v)]);
+        close(((x + 1) / 2) * width, left + across * u * width, 1);
+        close(((1 - y) / 2) * height, top + down * v * height, 1);
+      }
     }
   }
 });
