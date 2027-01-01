@@ -119,3 +119,27 @@ void main() {
   value += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 90.;
   color = vec4(vec3(value), 1.);
 }`;
+
+// The picture of the door: drawn as it is, without light or shadow, so that the page's own copy can take its place.
+export const PICTURE_VERTEX = `#version 300 es
+uniform mat4 camera;
+uniform vec3 corners[4];
+out vec2 uv;
+void main() {
+  uv = vec2(gl_VertexID == 1 || gl_VertexID == 2 ? 1. : 0., gl_VertexID >= 2 ? 0. : 1.);
+  gl_Position = camera * vec4(corners[gl_VertexID], 1.);
+}`;
+
+// It opens behind an edge at 36 degrees: "shape" is its width over its height.
+export const PICTURE_FRAGMENT = `#version 300 es
+precision highp float;
+uniform sampler2D picture;
+uniform vec4 crop;
+uniform float open, shape;
+in vec2 uv;
+out vec4 color;
+const float SLANT = ${float(BLADE_SLOPE)};
+void main() {
+  if (uv.x * shape + uv.y * SLANT > open * (shape + SLANT)) discard;
+  color = vec4(texture(picture, crop.xy + uv * crop.zw).rgb, 1.);
+}`;

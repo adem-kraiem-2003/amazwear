@@ -113,7 +113,7 @@ export default function CampaignLooks({ format, title, first, others }: Props) {
   }, [isShown, isTouched, label]);
 
   return (
-    <div ref={box} className="campaign-looks" data-awake={isAwake ? "" : undefined}>
+    <div ref={box} className="campaign-looks" data-awake={isAwake ? "" : undefined} data-shown={current}>
       <div className="campaign-look-first" aria-hidden={chosen !== 0}>
         <CampaignClip clip={first.media} format={format} sizes="100vw" isPaused={current !== 0} onOver={endClip} />
       </div>

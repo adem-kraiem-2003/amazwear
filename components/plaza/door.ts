@@ -1,4 +1,4 @@
-import { projection, type Shot, type View } from "./camera";
+import type { Shot } from "./camera";
 import { BLADE_SLOPE, BLADE_WIDTH } from "./plan";
 
 export type StageSize = { width: number; height: number };
@@ -21,17 +21,19 @@ export function atTheDoor(at: number, size: StageSize): Shot {
   return { at, target: [BLADE_WIDTH / 2, FROM_THE_STAR, high / 2], azimuth: 90, elevation: 0, lens: 34, span: wide, shift: [0, 0] };
 }
 
-/** Moves a picture as large as the stage into the door, wherever the camera sees it from. */
-export function doorTransform(view: View, size: StageSize): string {
-  const { width, height } = size;
+type Point = readonly [number, number, number];
+
+/** The four corners of the door on the wall, the foot first then round, so that its face is towards the camera. */
+export function doorCorners(size: StageSize): readonly Point[] {
   const { wide, high } = doorSize(size);
-  const matrix = projection(view, width / height);
-  const onStage = (y: number, z: number) => {
-    const at = (row: number) => matrix[row] * (BLADE_WIDTH / 2) + matrix[4 + row] * y + matrix[8 + row] * z + matrix[12 + row];
-    return [((at(0) / at(3) + 1) / 2) * width, ((1 - at(1) / at(3)) / 2) * height];
-  };
-  const [left, bottom] = onStage(FROM_THE_STAR - wide / 2, 0);
-  const [right, top] = onStage(FROM_THE_STAR + wide / 2, high);
-  const scale = [(right - left) / width, (bottom - top) / height].map((share) => share.toFixed(5));
-  return `translate(${left.toFixed(2)}px, ${top.toFixed(2)}px) scale(${scale.join(", ")})`;
+  const x = BLADE_WIDTH / 2;
+  const [near, far] = [FROM_THE_STAR - wide / 2, FROM_THE_STAR + wide / 2];
+  return [[x, near, 0], [x, far, 0], [x, far, high], [x, near, high]];
+}
+
+/** The part of a picture that `object-fit: cover` shows in a box: its corner and its size, as shares of the picture. */
+export function coverCrop(picture: StageSize, box: StageSize, [x, y]: readonly [number, number]): readonly [number, number, number, number] {
+  const scale = Math.max(box.width / picture.width, box.height / picture.height);
+  const [wide, high] = [box.width / (picture.width * scale), box.height / (picture.height * scale)];
+  return [(1 - wide) * x, (1 - high) * y, wide, high];
 }

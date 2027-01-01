@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { loadTs } from "../../scripts/load-ts.mjs";
 
 const load = (file) => loadTs(new URL(file, import.meta.url));
-const [{ planView, projection, viewAt }, { readGlb }, plan, { AT_THE_DOOR, descent, rise }, { doorTransform }] = await Promise.all([
+const [{ planView, projection, viewAt }, { readGlb }, plan, { AT_THE_DOOR, descent, rise }, { coverCrop, doorCorners }] = await Promise.all([
   load("./camera.ts"),
   load("./glb.ts"),
   load("./plan.ts"),
@@ -83,16 +83,23 @@ test("on a short phone the blade stands higher, and nothing else moves", () => {
 
 const SCREENS = { mobile: [[390, 844], [360, 640], [844, 390], [820, 1180]], desktop: [[1440, 900], [1024, 1366], [2560, 1080]] };
 
-test("the picture in the door grows until it fills the screen exactly, and stays there", () => {
+/** Where the picture of the door lies on the screen: the box of its four corners on the wall. */
+function doorOnScreen(view, size) {
+  const matrix = projection(view, size.width / size.height);
+  return doorCorners(size).map((corner) => {
+    const [x, y] = onScreen(matrix, corner);
+    return [((x + 1) / 2) * size.width, ((1 - y) / 2) * size.height];
+  });
+}
+
+test("the picture in the door grows until the camera stands in front of it", () => {
   for (const [format, screens] of Object.entries(SCREENS)) {
     for (const [width, height] of screens) {
       const size = { width, height };
       const shots = descent(format, { ...planView(300, [0, 0.2]), at: 0 }, size);
-      const doorAt = (progress) => doorTransform(viewAt(shots, progress), size).match(/-?[\d.]+/g).map(Number);
-      const [far, near] = [0.62, AT_THE_DOOR].map((progress) => doorAt(progress)[2]);
-      assert.ok(far > 0.08 && far < 0.5, `${width} x ${height}: ${far}`);
-      close(near, 1, 1e-3);
-      for (const progress of [AT_THE_DOOR, 1]) [0, 0, 1, 1].forEach((expected, i) => close(doorAt(progress)[i], expected, i < 2 ? 0.5 : 1e-3));
+      const [left, right] = doorOnScreen(viewAt(shots, 0.62), size);
+      const share = (right[0] - left[0]) / width;
+      assert.ok(share > 0.08 && share < 0.5, `${width} x ${height}: ${share}`);
     }
   }
 });
@@ -171,21 +178,23 @@ test("the camera starts and ends on its shots, without a jump on the way", () =>
   }
 });
 
-test("the picture lies on the wall of the door from the moment it stands there", () => {
+test("in front of the door, the picture on the wall covers the stage: the page's own copy takes over unseen", () => {
   for (const [format, width, height] of PHONES_AND_COMPUTERS) {
     const size = { width, height };
-    const shots = descentOn(format, width, height);
-    const end = shots.at(-1);
-    const [wide, high] = [end.span, end.target[2] * 2];
-    for (let progress = 0.545; progress <= 1; progress += 0.005) {
-      const view = viewAt(shots, progress);
-      const matrix = projection(view, width / height);
-      const [left, top, across, down] = doorTransform(view, size).match(/-?[\d.]+/g).map(Number);
-      for (const [u, v] of [0, 0.5, 1].flatMap((u) => [0, 0.5, 1].map((v) => [u, v]))) {
-        const [x, y] = onScreen(matrix, [end.target[0], end.target[1] - wide / 2 + u * wide, high * (1 - v)]);
-        close(((x + 1) / 2) * width, left + across * u * width, 1);
-        close(((1 - y) / 2) * height, top + down * v * height, 1);
-      }
+    for (const progress of [AT_THE_DOOR, 1]) {
+      const seen = doorOnScreen(viewAt(descentOn(format, width, height), progress), size);
+      // Foot first, then round, so that the face of the picture is the one towards us.
+      [[0, height], [width, height], [width, 0], [0, 0]].forEach(([x, y], corner) => {
+        close(seen[corner][0], x, 1);
+        close(seen[corner][1], y, 1);
+      });
     }
   }
+});
+
+test("the picture on the wall is cut as the page cuts it: it covers the box, at the same place", () => {
+  assert.deepEqual(coverCrop({ width: 900, height: 1600 }, { width: 450, height: 800 }, [0.5, 0.08]), [0, 0, 1, 1]);
+  // A wider box loses height, mostly at the foot; a taller one loses the sides equally.
+  assert.deepEqual(coverCrop({ width: 1000, height: 1000 }, { width: 500, height: 250 }, [0.5, 0.08]), [0, 0.04, 1, 0.5]);
+  assert.deepEqual(coverCrop({ width: 1000, height: 1000 }, { width: 250, height: 500 }, [0.5, 0.08]), [0.25, 0, 0.5, 1]);
 });

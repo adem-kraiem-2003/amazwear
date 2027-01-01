@@ -1,15 +1,18 @@
 import type { Frame } from "./renderer";
 
-export type PainterOrder = { canvas: OffscreenCanvas; file: string } | Frame;
-export type PainterNews = "ready" | "refused" | "shown" | "lost";
+export type PainterOrder = { canvas: OffscreenCanvas; file: string } | { hang: ImageBitmap } | Frame;
+export type PainterNews = "ready" | "refused" | "shown" | "hung" | "lost";
+type SceneNews = Extract<PainterNews, "shown" | "hung" | "lost">;
 
 export type Painter = {
   canvas: HTMLCanvasElement;
   paint: (frame: Frame) => void;
+  /** Gives the picture of the door to the graphics card; "hung" once it is there. */
+  hang: (picture: ImageBitmap) => void;
   /** True when the graphics card is late: one more picture would only wait. */
   isBusy: () => boolean;
   /** Called every time a picture has reached the screen, then once if the graphics card is lost. */
-  listen: (onNews: (news: "shown" | "lost") => void) => () => void;
+  listen: (onNews: (news: SceneNews) => void) => () => void;
   dispose: () => void;
 };
 
@@ -24,7 +27,7 @@ export function openPainter(file: string): Promise<Painter | null> {
   if (!("transferControlToOffscreen" in canvas)) return Promise.resolve(null);
 
   const worker = new Worker(new URL("./plaza-worker.ts", import.meta.url), { type: "module" });
-  const listeners = new Set<(news: "shown" | "lost") => void>();
+  const listeners = new Set<(news: SceneNews) => void>();
   let waiting = 0;
 
   const painter: Painter = {
@@ -33,6 +36,7 @@ export function openPainter(file: string): Promise<Painter | null> {
       waiting += 1;
       worker.postMessage(frame satisfies PainterOrder);
     },
+    hang: (picture) => worker.postMessage({ hang: picture } satisfies PainterOrder, [picture]),
     isBusy: () => waiting >= MOST_WAITING,
     listen(onNews) {
       listeners.add(onNews);

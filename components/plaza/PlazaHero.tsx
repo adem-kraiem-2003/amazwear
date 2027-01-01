@@ -8,9 +8,9 @@ import { COLLECTION_PATH } from "@/lib/routes";
 import HourSlider from "./HourSlider";
 import PlazaPlan, { FIRST_HOUR } from "./PlazaPlan";
 import { plazaHour, usePlazaHour } from "./hour-store";
-import type { Shot, View } from "./camera";
-import { doorTransform } from "./door";
-import { descent, type PlazaFormat, type StageSize } from "./shots";
+import type { Shot } from "./camera";
+import { doorPicture, watchDoorPicture } from "./door-picture";
+import { AT_THE_DOOR, descent, type PlazaFormat, type StageSize } from "./shots";
 import { useIsShown, usePlaza, usePlazaMode } from "./use-plaza";
 import "./plaza.css";
 
@@ -20,11 +20,17 @@ const PLAN_LEAVES = 0.05;
 // The light sweeps the ground while the camera goes round the blade, and both have stopped before the words come (shots.ts).
 const LIGHT_MOVES = { from: 0.36, to: 0.52 };
 const BLADE = { from: 0.555, to: 0.71 };
-// The door is in place a little before it opens.
-const DOOR_STANDS = 0.545;
-const PHOTO = 0.9;
+const DOOR_OPENS = { from: 0.57, to: 0.66 };
+// The camera stands in front of the door: the page's own picture comes, with its words.
+const PHOTO = AT_THE_DOOR;
 
 const share = (value: number, from: number, to: number) => Math.min(1, Math.max(0, (value - from) / (to - from)));
+
+// It starts and ends gently, and follows the hand both ways.
+function doorOpening(progress: number): number {
+  const way = share(progress, DOOR_OPENS.from, DOOR_OPENS.to);
+  return way * way * (3 - 2 * way);
+}
 
 function beatAt(progress: number): string {
   if (progress < PLAN_LEAVES) return "plan";
@@ -59,10 +65,8 @@ export default function PlazaHero({ format, door }: Props) {
   const follow = useCallback((at: number) => {
     const beat = beatAt(at);
     if (section.current && section.current.dataset.beat !== beat) section.current.dataset.beat = beat;
-  }, []);
-
-  const placeDoor = useCallback((view: View, size: StageSize, at: number) => {
-    if (frame.current) frame.current.style.transform = at < DOOR_STANDS ? "" : doorTransform(view, size);
+    // Until then it waits below the stage, and the 3D shows it on the wall.
+    if (frame.current) frame.current.style.transform = at < PHOTO ? "" : "none";
   }, []);
 
   // A link of the picture can be reached with the keyboard before the camera gets there.
@@ -70,6 +74,7 @@ export default function PlazaHero({ format, door }: Props) {
     if (mode === "live" && section.current?.dataset.beat !== "photo") section.current?.scrollIntoView({ block: "end" });
   };
 
+  const hasDoor = Boolean(door);
   const sceneOf = useCallback(
     (element: HTMLElement) =>
       plan.current && {
@@ -85,9 +90,15 @@ export default function PlazaHero({ format, door }: Props) {
         isNegative: () => isNight(plazaHour()),
         firstHour: FIRST_HOUR,
         onProgress: follow,
-        onView: placeDoor,
+        door: hasDoor
+          ? {
+              picture: () => frame.current && doorPicture(frame.current),
+              open: doorOpening,
+              watch: (onChange: () => void) => (frame.current ? watchDoorPicture(frame.current, onChange) : () => {}),
+            }
+          : undefined,
       },
-    [follow, format, placeDoor, progress],
+    [follow, format, hasDoor, progress],
   );
   usePlaza(host, isShown && mode === "live", sceneOf);
 
@@ -107,10 +118,7 @@ export default function PlazaHero({ format, door }: Props) {
   useEffect(() => {
     if (!isShown) return;
     const update = () => {
-      if (host.current?.dataset.drawn !== undefined) return;
-      const at = progress();
-      follow(at);
-      if (frame.current) frame.current.style.transform = at < PHOTO ? "" : "none";
+      if (host.current?.dataset.drawn === undefined) follow(progress());
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
