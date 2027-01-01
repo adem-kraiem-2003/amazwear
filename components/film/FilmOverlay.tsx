@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { cueRange } from "./film-math";
+import { cueRange, cueWipe } from "./film-math";
 import { AFTER_FILM_HREF, CUE_FADE_SECONDS, END_CARD, FILM_TIMELINE, type FilmCue } from "./film-manifest";
 
 type Props = {
@@ -15,12 +15,11 @@ const HINT_END = 0.025;
 
 function Cue({ cue, duration, progress }: { cue: FilmCue; duration: number; progress: MotionValue<number> }) {
   const range = cueRange(cue.start, cue.end, duration, FILM_TIMELINE, CUE_FADE_SECONDS);
-  const opacity = useTransform(progress, range, [0, 1, 1, 0]);
-  const y = useTransform(progress, range, [16, 0, 0, -16]);
+  const clipPath = useTransform(progress, (value) => cueWipe(value, range));
   return (
-    <motion.p className="film-cue" style={{ opacity, y }}>
-      {cue.text}
-    </motion.p>
+    <motion.div className="film-cue-cut" style={{ clipPath }}>
+      <p className="film-cue">{cue.text}</p>
+    </motion.div>
   );
 }
 

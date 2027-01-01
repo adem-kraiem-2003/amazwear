@@ -118,3 +118,35 @@ test("a wipe over the screen stays out until it starts and ends past the right e
     "polygon(0% 0%, calc((100% + var(--lean)) * 0.5000) 0%, calc((100% + var(--lean)) * 0.5000 - var(--lean)) 100%, 0% 100%)",
   );
 });
+
+// Where the points of a wipe fall on a label this wide, whose edge runs `lean` over its height.
+const corners = (polygon, width, lean) =>
+  polygon
+    .slice("polygon(".length, -1)
+    .split(", ")
+    .map((point) => {
+      const x = point.slice(0, point.lastIndexOf(" ")).replaceAll("calc", "").replaceAll("100%", width).replaceAll("0%", "0");
+      return Function(`return ${x.replaceAll("var(--lean)", lean)}`)();
+    });
+
+test("a caption is uncovered by an edge at 36°, stays whole, then the same edge takes it away", () => {
+  const range = [0.1, 0.2, 0.4, 0.5];
+  const [width, lean] = [300, 30];
+  const at = (progress) => corners(math.cueWipe(progress, range), width, lean);
+
+  const [, before, beforeFoot] = at(0.05);
+  assert.ok(before <= 0 && beforeFoot <= 0);
+  const [, coming, comingFoot] = at(0.13);
+  assert.equal(coming - comingFoot, lean);
+
+  for (const progress of [0.2, 0.3, 0.399]) {
+    const [, , foot] = at(progress);
+    assert.ok(foot >= width);
+  }
+
+  const [going, end, , goingFoot] = at(0.45);
+  assert.equal(going - goingFoot, lean);
+  assert.ok(going > 0 && end >= width);
+  const [gone, , , goneFoot] = at(0.5);
+  assert.ok(gone >= width && goneFoot >= width);
+});

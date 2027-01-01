@@ -135,3 +135,16 @@ export function screenWipe(amount: number): string {
   const top = `(100% + var(--lean)) * ${clamp(amount, 0, 1).toFixed(4)}`;
   return `polygon(0% 0%, calc(${top}) 0%, calc(${top} - var(--lean)) 100%, 0% 100%)`;
 }
+
+/** The other half of screenWipe: the edge goes on, and takes away what it had uncovered. */
+export function screenErase(amount: number): string {
+  const right = "100% + var(--lean)";
+  const top = `(${right}) * ${clamp(amount, 0, 1).toFixed(4)}`;
+  return `polygon(calc(${top}) 0%, calc(${right}) 0%, calc(${right}) 100%, calc(${top} - var(--lean)) 100%)`;
+}
+
+/** A caption through its range: uncovered by the edge, whole, then taken away by it. */
+export function cueWipe(progress: number, [from, shown, leaving, gone]: readonly [number, number, number, number]): string {
+  if (progress < leaving) return screenWipe(braked((progress - from) / (shown - from)));
+  return screenErase((progress - leaving) / (gone - leaving));
+}

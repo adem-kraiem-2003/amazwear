@@ -119,18 +119,16 @@ html[data-page-change] body::after {
   to { transform: skewX(36deg) translateX(calc(-100vw - 100svh * 0.7266)); }
 }
 
+/* The film's logo travels to the one logo of the next page and turns into it: the header's, or the plaza seen from above. */
 ::view-transition-group(ryvo-logo) {
   z-index: 300;
   animation-duration: 420ms;
   animation-timing-function: var(--ease-drawer);
 }
 
-::view-transition-old(ryvo-logo):not(:only-child) {
-  display: none;
-}
-
-::view-transition-new(ryvo-logo):not(:only-child) {
-  animation: none;
+::view-transition-old(ryvo-logo),
+::view-transition-new(ryvo-logo) {
+  animation-duration: 420ms;
 }
 
 /* Film skipped: the header's logo waits for the edge to have passed. */

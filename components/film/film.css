@@ -90,12 +90,17 @@ html[data-film="scrub"] .film-still {
   pointer-events: none;
 }
 
-.film-cue {
+/* The edge that brings a caption in and takes it away, at the slant of its own end. */
+.film-cue-cut {
+  --lean: 1.42em;
   position: absolute;
   left: 0;
   bottom: 0;
   width: max-content;
   max-width: 100%;
+}
+
+.film-cue {
   margin: 0;
   padding: 0.4em 1.9em 0.45em 0.7em;
   background: #fff;
@@ -107,11 +112,11 @@ html[data-film="scrub"] .film-still {
   text-wrap: balance;
 }
 
-.film-scrub--desktop .film-cue {
+.film-scrub--desktop .film-cue-cut {
   font-size: clamp(1.5rem, 1rem + 1.2vw, 2.25rem);
 }
 
-.film-scrub--mobile .film-cue {
+.film-scrub--mobile .film-cue-cut {
   font-size: clamp(1.0625rem, 5vw, 1.5rem);
 }
 
