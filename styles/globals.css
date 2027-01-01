@@ -427,8 +427,8 @@ html[data-sky="night"] .plaza-finale {
   transition:
     background-color var(--motion-move) linear,
     border-color var(--motion-quick) linear,
-    color var(--motion-quick) linear,
-    scale var(--motion-press) linear;
+    color 90ms linear 45ms,
+    scale var(--motion-press) var(--ease-out-expo);
 }
 
 .plaza-shop:active {
