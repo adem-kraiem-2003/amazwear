@@ -80,7 +80,10 @@ export function followScroll(box: HTMLElement, format: PlazaFormat, stops: Place
 
   const draw = (now: number) => {
     request = 0;
-    const wanted = stopAt(-box.getBoundingClientRect().top / (box.offsetHeight - parts.stage.offsetHeight), journeys);
+    const scrollRoom = box.offsetHeight - parts.stage.offsetHeight;
+    // A page that is being left has no size any more: the share of its scroll would not be a number.
+    if (scrollRoom <= 0) return;
+    const wanted = stopAt(-box.getBoundingClientRect().top / scrollRoom, journeys);
     // The time of a frame can be a little before the moment it was asked for.
     const elapsed = Math.min(Math.max(now - drawnAt, 0), LONGEST_FRAME_MS);
     const share = 1 - Math.exp(-elapsed / CATCH_UP_MS);
