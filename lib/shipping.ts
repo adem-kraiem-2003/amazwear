@@ -9,7 +9,7 @@ const MISSING: Record<ShippingField, string> = {
   fullName: "Enter your full name.",
   phone: "Enter your phone number so we can call you.",
   governorate: "Choose your governorate.",
-  city: "Enter your city.",
+  city: "Choose your city.",
   address: "Enter your street address.",
 };
 

@@ -24,8 +24,12 @@ export default function MobileCatalogue({ products, categories }: Props) {
   // Coming from another page, the page change is the only movement.
   const [isStill, setIsStill] = useState(useHydrated());
   const list = useRef<HTMLElement>(null);
-  const askedCategory = useAddressCategory(categories);
   const [isEverythingShown, setIsEverythingShown] = useState(false);
+  const askedCategory = useAddressCategory(categories, () => {
+    setIsEverythingShown(false);
+    setQuery("");
+    setPage(1);
+  });
   const category = isEverythingShown ? undefined : askedCategory;
   const found = searchProducts(category ? products.filter((p) => p.category === category.id) : products, query);
   const totalPages = Math.ceil(found.length / ITEMS_PER_PAGE);
@@ -73,7 +77,7 @@ export default function MobileCatalogue({ products, categories }: Props) {
         ref={list}
         tabIndex={-1}
         aria-label="Products"
-        className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-10 outline-none"
+        className="grid grid-cols-1 min-[22.5rem]:grid-cols-2 gap-x-3 gap-y-10 outline-none"
       >
         {visible.map((p, idx) => (
           <FadeInSection key={p.id} delay={idx * 0.04} isFirstScreen={idx === 0} isStill={isStill}>

@@ -14,11 +14,15 @@ type Props = {
   isPriority?: boolean;
 };
 
+// More dots than this would not fit under a photo that is half a phone wide.
+const MOST_DOTS = 4;
+
 export default function ProductCard({ product, isPriority = false }: Props) {
   const href = `/product/${product.id}`;
+  const moreColors = product.colors.length - MOST_DOTS;
 
   return (
-    <article className="flex flex-col gap-4 group">
+    <article className="flex flex-col gap-3 group">
       <CardCarousel
         productId={product.id}
         images={cardImages(product)}
@@ -26,28 +30,29 @@ export default function ProductCard({ product, isPriority = false }: Props) {
         href={href}
         sharedName={`photo-m-${product.id}`}
         isLinkHidden
+        hasArrows={false}
         isPriority={isPriority}
       >
-        <ProductBadge soldOut={product.soldOut} isNew={product.isNew} className="absolute top-3 left-3 z-10 pointer-events-none" />
+        <ProductBadge soldOut={product.soldOut} isNew={product.isNew} className="absolute top-2 left-2 z-10 pointer-events-none" />
         <QuickAddButton
           product={product}
           iconSize={22}
-          className="absolute bottom-4 right-4 z-10 bg-primary text-on-primary w-12 h-12 rounded-full flex items-center justify-center md:hidden active:scale-90 transition-transform"
+          className="absolute bottom-2 right-2 z-10 bg-primary text-on-primary size-11 rounded-full flex items-center justify-center md:hidden active:scale-90 transition-transform"
         />
       </CardCarousel>
       <Link href={href} className="flex flex-col gap-1.5">
-        <h2 className="font-body-md text-body-md text-primary font-medium leading-snug">
+        <h2 className="font-body-md text-body-md text-primary font-medium leading-snug line-clamp-2">
           {product.name}
         </h2>
-        <div className="flex items-center gap-2 font-body-md text-body-md">
+        <div className="flex flex-wrap items-center gap-x-2 font-body-md text-body-md">
           <span className="text-primary">
             {priceLabel(product.price, product.currency)}
           </span>
           <OldPrice price={product.price} originalPrice={product.originalPrice} currency={product.currency} />
         </div>
         {product.colors.length > 0 && (
-          <div className="flex gap-1.5 mt-0.5">
-            {product.colors.map((c) => (
+          <div className="flex items-center gap-1.5 mt-0.5">
+            {product.colors.slice(0, MOST_DOTS).map((c) => (
               <span
                 key={c.name}
                 className="w-4 h-4 rounded-full border border-outline-variant"
@@ -55,11 +60,14 @@ export default function ProductCard({ product, isPriority = false }: Props) {
                 title={c.name}
               />
             ))}
+            {moreColors > 0 && (
+              <span className="font-label-sm text-label-sm text-secondary">
+                <span aria-hidden="true">+{moreColors}</span>
+                <span className="sr-only">and {moreColors} more colors</span>
+              </span>
+            )}
           </div>
         )}
-        <span className="mt-1 font-label-sm text-label-sm text-secondary underline underline-offset-2 group-hover:text-primary transition-colors w-max">
-          View product
-        </span>
       </Link>
     </article>
   );

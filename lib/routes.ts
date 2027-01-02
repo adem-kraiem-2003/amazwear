@@ -8,3 +8,8 @@ export const ORDER_CONFIRMED_PATH = "/order-confirmed";
 export function collectionPath(category?: string): string {
   return category ? `${COLLECTION_PATH}?category=${encodeURIComponent(category)}` : COLLECTION_PATH;
 }
+
+/** The ways into the shop a menu offers: the whole collection, then each category. */
+export function shopLinks(categories: readonly { id: string; name: string }[]): { href: string; label: string }[] {
+  return [{ href: COLLECTION_PATH, label: "Shop all" }, ...categories.map(({ id, name }) => ({ href: collectionPath(id), label: name }))];
+}

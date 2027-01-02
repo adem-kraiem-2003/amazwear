@@ -1,8 +1,8 @@
-"""Build the homepage scroll film from the four generated masters.
+"""Build the homepage scroll film from the generated masters: one scene, or two joined by a dip to black.
 
 Run from the storefront folder:
     python scripts/film/build_film.py --v1-wide V1_16x9.mp4 --v1-tall V1_9x16.mp4 \
-        --v2-wide V2_16x9.mp4 --v2-tall V2_9x16.mp4 [--grade red|bw|none]
+        [--v2-wide V2_16x9.mp4 --v2-tall V2_9x16.mp4] [--grade red|bw|none]
 
 Needs ffmpeg on PATH, numpy and Pillow. Writes public/media/film/<format>/f_###.webp and the
 generated module components/film/film-frames.ts that the site reads.
@@ -17,6 +17,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 from PIL import Image
@@ -94,22 +95,29 @@ def grade(image: Image.Image, mode: str) -> Image.Image:
     return Image.fromarray(np.clip(out * 255.0 + 0.5, 0, 255).astype(np.uint8), "RGB")
 
 
-def extract(fmt: Format, v1: Path, v2: Path, out_dir: Path) -> None:
-    first = fmt.v1.end - fmt.v1.start
-    graph = (
-        f"[0:v]trim=start={fmt.v1.start}:end={fmt.v1.end},setpts=PTS-STARTPTS,fps=24,settb=AVTB,format=yuv420p[a];"
-        f"[1:v]trim=start={fmt.v2.start}:end={fmt.v2.end},setpts=PTS-STARTPTS,fps=24,settb=AVTB,format=yuv420p[b];"
-        f"[a][b]xfade=transition=fadeblack:duration={DIP_SECONDS}:offset={first - DIP_SECONDS:.3f},"
-        f"fps={FPS},scale={fmt.width}:{fmt.height}:flags=lanczos[out]"
-    )
+def scene(index: int, cut: Cut, label: str) -> str:
+    return f"[{index}:v]trim=start={cut.start}:end={cut.end},setpts=PTS-STARTPTS,fps=24,settb=AVTB,format=yuv420p[{label}];"
+
+
+def extract(fmt: Format, v1: Path, v2: Optional[Path], out_dir: Path) -> None:
+    sources = [v1]
+    graph = scene(0, fmt.v1, "a")
+    last = "[a]"
+    if v2:
+        sources.append(v2)
+        offset = fmt.v1.end - fmt.v1.start - DIP_SECONDS
+        graph += scene(1, fmt.v2, "b") + f"[a][b]xfade=transition=fadeblack:duration={DIP_SECONDS}:offset={offset:.3f}[joined];"
+        last = "[joined]"
+    graph += f"{last}fps={FPS},scale={fmt.width}:{fmt.height}:flags=lanczos[out]"
+    inputs = [part for source in sources for part in ("-i", str(source))]
     subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(v1), "-i", str(v2),
+        ["ffmpeg", "-v", "error", "-y", *inputs,
          "-filter_complex", graph, "-map", "[out]", str(out_dir / "raw_%03d.png")],
         check=True,
     )
 
 
-def build_format(fmt: Format, v1: Path, v2: Path, mode: str, workdir: Path) -> dict:
+def build_format(fmt: Format, v1: Path, v2: Optional[Path], mode: str, workdir: Path) -> dict:
     raw_dir = workdir / fmt.name
     raw_dir.mkdir()
     extract(fmt, v1, v2, raw_dir)
@@ -123,7 +131,7 @@ def build_format(fmt: Format, v1: Path, v2: Path, mode: str, workdir: Path) -> d
     target.mkdir(parents=True)
 
     # Only the second hoodie carries red; on the first scene the mask could only catch skin.
-    first_red = round((fmt.v1.end - fmt.v1.start - DIP_SECONDS / 2) * FPS) + 1
+    first_red = round((fmt.v1.end - fmt.v1.start - DIP_SECONDS / 2) * FPS) + 1 if v2 else len(raw_frames) + 1
     digest = hashlib.sha256()
     total = 0
     for index, raw in enumerate(raw_frames, start=1):
@@ -165,12 +173,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--v1-wide", type=Path, required=True)
     parser.add_argument("--v1-tall", type=Path, required=True)
-    parser.add_argument("--v2-wide", type=Path, required=True)
-    parser.add_argument("--v2-tall", type=Path, required=True)
+    parser.add_argument("--v2-wide", type=Path)
+    parser.add_argument("--v2-tall", type=Path)
     parser.add_argument("--grade", choices=["red", "bw", "none"], default="red")
     args = parser.parse_args()
 
-    for source in (args.v1_wide, args.v1_tall, args.v2_wide, args.v2_tall):
+    if bool(args.v2_wide) != bool(args.v2_tall):
+        sys.exit("Give both --v2-wide and --v2-tall, or neither")
+    for source in filter(None, (args.v1_wide, args.v1_tall, args.v2_wide, args.v2_tall)):
         if not source.is_file():
             sys.exit(f"Missing video: {source}")
 

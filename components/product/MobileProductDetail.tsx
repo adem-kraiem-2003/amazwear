@@ -17,6 +17,9 @@ import ProductInfo from "./ProductInfo";
 import QuickOrder from "./QuickOrder";
 import RelatedProducts from "./RelatedProducts";
 import { useOpening } from "./use-opening";
+import { useSizePrompt } from "./use-size-prompt";
+import OldPrice from "@/components/shared/OldPrice";
+import { priceLabel } from "@/lib/price";
 
 // `loading` gives the panel its own boundary: without it the whole page hides while the panel loads.
 const MobileSizeCheck = dynamic(() => import("@/components/size-check/MobileSizeCheck"), { loading: () => null });
@@ -26,16 +29,25 @@ type Props = {
   relatedProducts: Product[];
 };
 
-function BottomBar({ children }: { children: ReactNode }) {
+/** The price stays in sight: on a short phone, the one under the photo is below this bar when the page opens. */
+function BottomBar({ product, children }: { product: Product; children: ReactNode }) {
   return (
-    <div className="purchase-bar fixed bottom-0 left-0 w-full grid grid-flow-col auto-cols-fr gap-3 bg-background border-t border-surface-container p-4 pb-6 z-50">
-      {children}
+    <div className="purchase-bar fixed bottom-0 left-0 w-full flex flex-col gap-3 bg-background border-t border-surface-container px-4 pt-3 pb-6 z-50">
+      <p aria-hidden="true" className="flex items-baseline justify-between gap-4 font-body-md text-body-md text-primary">
+        <span className="truncate">{product.name}</span>
+        <span className="flex shrink-0 items-baseline gap-2">
+          {priceLabel(product.price, product.currency)}
+          <OldPrice price={product.price} originalPrice={product.originalPrice} currency={product.currency} />
+        </span>
+      </p>
+      <div className="grid grid-flow-col auto-cols-fr gap-3">{children}</div>
     </div>
   );
 }
 
 export default function MobileProductDetail({ product, relatedProducts }: Props) {
   const opening = useOpening(product);
+  const { sizes, askForSize } = useSizePrompt();
   const [colorState, setColorState] = useState({ productId: product.id, color: opening.color });
   const [chosenSize, setChosenSize] = useState(opening.size);
 
@@ -80,7 +92,7 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
   );
 
   return (
-    <main className="flex-grow pt-16 pb-24">
+    <main className="flex-grow pt-16 pb-32">
       <section>
         <ImageGallery
           key={product.id}
@@ -104,7 +116,9 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
       />
       <section className="px-margin-mobile py-6 flex flex-col gap-6">
         <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onAim={(color) => loadPhoto(product.colorImages?.[color]?.[0])} onChange={chooseColor} />
-        <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} onSizeCheck={guide ? () => setSizeCheck("open") : undefined} />
+        <div ref={sizes}>
+          <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} onSizeCheck={guide ? () => setSizeCheck("open") : undefined} />
+        </div>
       </section>
       {!product.soldOut && (
         <section className="px-margin-mobile py-6 border-t border-surface-container">
@@ -114,8 +128,9 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
             size={selectedSize}
             image={cartImage}
             soldOut={choiceSoldOut}
+            onSizeMissing={askForSize}
             placeSubmit={(submit) => (
-              <BottomBar>
+              <BottomBar product={product}>
                 {!blocked && addToCart}
                 {submit}
               </BottomBar>
@@ -124,7 +139,7 @@ export default function MobileProductDetail({ product, relatedProducts }: Props)
         </section>
       )}
       <RelatedProducts relatedProducts={relatedProducts} />
-      {product.soldOut && <BottomBar>{addToCart}</BottomBar>}
+      {product.soldOut && <BottomBar product={product}>{addToCart}</BottomBar>}
       {guide && sizeCheck !== "unused" && (
         <MobileSizeCheck
           open={sizeCheck === "open"}

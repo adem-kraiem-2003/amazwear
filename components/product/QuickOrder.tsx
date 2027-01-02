@@ -3,6 +3,7 @@ import { blockedLabel } from "@/lib/stock";
 import type { Product } from "@/lib/types";
 
 type Props = Pick<DirectOrder, "placeSubmit" | "belowFields"> & {
+  onSizeMissing: () => void;
   product: Product;
   color: string;
   size: string;
@@ -10,7 +11,7 @@ type Props = Pick<DirectOrder, "placeSubmit" | "belowFields"> & {
   soldOut: boolean;
 };
 
-export default function QuickOrder({ product, color, size, image, soldOut, ...slots }: Props) {
+export default function QuickOrder({ product, color, size, image, soldOut, onSizeMissing, ...slots }: Props) {
   const line = {
     id: product.id,
     name: product.name,
@@ -22,5 +23,7 @@ export default function QuickOrder({ product, color, size, image, soldOut, ...sl
     quantity: 1,
   };
 
-  return <CheckoutForm direct={{ line, blockedLabel: blockedLabel(soldOut, color, size), ...slots }} />;
+  // Only a missing size can be mended from the button: sold out and unavailable stay closed.
+  const isSizeMissing = !soldOut && Boolean(color) && !size;
+  return <CheckoutForm direct={{ line, blockedLabel: blockedLabel(soldOut, color, size), onBlocked: isSizeMissing ? onSizeMissing : undefined, ...slots }} />;
 }

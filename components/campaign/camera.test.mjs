@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadTs } from "../../scripts/load-ts.mjs";
 
-const { stopAt, travel, viewOf, transformOf } = await loadTs(new URL("./camera.ts", import.meta.url));
+const { stopAt, wordsAt, travel, viewOf, transformOf } = await loadTs(new URL("./camera.ts", import.meta.url));
 
 const WHOLE = { x: 500, y: 700, width: 1400, turn: 0 };
 const CHEST = { x: 620, y: 650, width: 300, turn: -5 };
@@ -17,6 +17,10 @@ test("each stop is held for a moment, and the camera is between two stops the re
   assert.equal(stopAt(1, 3), 3);
   assert.equal(stopAt(2, 3), 3);
   assert.ok(stopAt(0.5, 3) > 1.4 && stopAt(0.5, 3) < 1.6);
+});
+
+test("the words of a detail wait until the camera is nearly on it", () => {
+  assert.deepEqual([0, 0.5, 0.79, 0.8, 1.5, 1.79, 1.8, 2.8, 3].map(wordsAt), [0, 0, 0, 1, 1, 1, 2, 3, 3]);
 });
 
 test("the camera only goes forward", () => {

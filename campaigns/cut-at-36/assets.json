@@ -51,90 +51,6 @@
     ],
     "still": "hero-desktop-still"
   },
-  "ecru": {
-    "kind": "image",
-    "alt": "RYVO Hoodie in ecru, worn under a concrete colonnade",
-    "source": "generated",
-    "version": 1,
-    "width": 1530,
-    "height": 2720,
-    "widths": [
-      480,
-      828,
-      1200,
-      1530
-    ]
-  },
-  "olive": {
-    "kind": "image",
-    "alt": "RYVO Hoodie in olive, worn under the same colonnade",
-    "source": "generated",
-    "version": 1,
-    "width": 1530,
-    "height": 2720,
-    "widths": [
-      480,
-      828,
-      1200,
-      1530
-    ]
-  },
-  "bottle-green": {
-    "kind": "image",
-    "alt": "RYVO Hoodie in bottle green, worn while walking through the colonnade",
-    "source": "generated",
-    "version": 1,
-    "width": 1530,
-    "height": 2720,
-    "widths": [
-      480,
-      828,
-      1200,
-      1530
-    ]
-  },
-  "blue": {
-    "kind": "image",
-    "alt": "RYVO Hoodie in blue, worn next to a concrete pillar",
-    "source": "generated",
-    "version": 1,
-    "width": 1530,
-    "height": 2720,
-    "widths": [
-      480,
-      828,
-      1200,
-      1530
-    ]
-  },
-  "plum": {
-    "kind": "image",
-    "alt": "RYVO Hoodie in plum, worn sitting on a concrete step",
-    "source": "generated",
-    "version": 1,
-    "width": 1530,
-    "height": 2720,
-    "widths": [
-      480,
-      828,
-      1200,
-      1530
-    ]
-  },
-  "black": {
-    "kind": "image",
-    "alt": "RYVO Hoodie in black, worn leaning against a concrete pillar",
-    "source": "generated",
-    "version": 1,
-    "width": 1530,
-    "height": 2720,
-    "widths": [
-      480,
-      828,
-      1200,
-      1530
-    ]
-  },
   "arches-back": {
     "kind": "image",
     "alt": "The back of the black Arches Hoodie: three figures walk under arches, above a row of vases.",
@@ -184,6 +100,141 @@
     "widths": [
       480,
       797
+    ]
+  },
+  "look-ecru-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the ecru RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-ecru-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the ecru RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "look-olive-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the olive RYVO Hoodie. The wall is now black on the left and white on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-olive-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the olive RYVO Hoodie. The wall is now black on the left and white on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "look-bottle-green-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the bottle green RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-bottle-green-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the bottle green RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "look-blue-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the blue RYVO Hoodie. The wall is now black on the left and white on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-blue-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the blue RYVO Hoodie. The wall is now black on the left and white on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
+    ]
+  },
+  "look-plum-mobile": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the plum RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1080,
+    "height": 1920,
+    "widths": [
+      480,
+      828,
+      1080
+    ]
+  },
+  "look-plum-desktop": {
+    "kind": "image",
+    "alt": "The same man in the same place, in the plum RYVO Hoodie. The wall is now white on the left and black on the right.",
+    "source": "generated",
+    "version": 2,
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      828,
+      1200,
+      1600
     ]
   }
 }

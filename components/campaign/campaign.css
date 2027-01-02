@@ -25,22 +25,36 @@
   inset: 0;
 }
 
-.campaign-words h2,
-.campaign-sequence h2 {
+.campaign-words h2 {
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 0.98;
   text-wrap: balance;
 }
 
-.campaign-words p,
-.campaign-sequence p {
+.campaign-words p {
   max-width: 34ch;
   margin-block: 1rem 1.5rem;
 }
 
 .campaign-words {
   color: var(--campaign-ink);
+}
+
+.campaign-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+/* The grey of the shop can't be read on the ground of a campaign. */
+.campaign-price s {
+  color: inherit;
+  font-weight: 400;
+  opacity: 0.7;
 }
 
 .campaign-words :focus-visible {
@@ -69,7 +83,6 @@
 
 @media (hover: hover) {
   .campaign-words .campaign-link:hover { color: var(--campaign-ground); }
-  .campaign-sequence .campaign-link:hover { color: var(--color-on-primary); }
 }
 
 .campaign-hero--mobile .campaign-hero-media { height: 84svh; }
@@ -81,7 +94,11 @@ html[data-plaza="live"] .plaza-door :is(.campaign-hero, .campaign-hero-media) { 
 .campaign-words--mobile { padding: 2.5rem var(--spacing-margin-mobile) 4.5rem; background: var(--campaign-ground); }
 .campaign-words--mobile h2 { font-size: clamp(2.5rem, 12.4vw, 4.5rem); }
 
+/* White on the black half of the wall, black on the white one: the looks of the picture change it under them. */
 .campaign-words--desktop {
+  --campaign-ink: #fff;
+  --campaign-ground: #000;
+  mix-blend-mode: difference;
   position: absolute;
   inset: auto auto 4rem var(--spacing-margin-desktop);
   max-width: 30vw;
@@ -89,6 +106,14 @@ html[data-plaza="live"] .plaza-door :is(.campaign-hero, .campaign-hero-media) { 
 .campaign-words--desktop h2 { font-size: clamp(2.75rem, 4.8vw, 6rem); }
 /* One under the other on a small screen, where the light side of the picture comes closer. */
 .campaign-words--desktop > div { max-width: 24vw; }
+
+@media (forced-colors: active) {
+  .campaign-words--desktop {
+    padding: 1rem;
+    background: Canvas;
+    mix-blend-mode: normal;
+  }
+}
 
 /* They wait for the picture to fill the screen. */
 html[data-plaza="live"] .campaign-words--desktop {
@@ -100,94 +125,3 @@ html[data-plaza="live"] [data-beat="photo"] .campaign-words--desktop {
   clip-path: var(--uncut);
   transition: clip-path 720ms var(--ease-cut) 60ms;
 }
-
-/* --- Photos pulled one over the other --------------------------------------------------------------------------- */
-
-.campaign-sequence {
-  background: var(--color-surface);
-  color: var(--color-primary);
-}
-
-.campaign-sequence figure {
-  position: relative;
-}
-
-.campaign-sequence img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* A label cut like the logo, at the foot of the photo that is seen most. */
-.campaign-sequence figcaption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  padding: 0.65em 2em 0.65em var(--spacing-margin-mobile);
-  background: var(--color-surface);
-  clip-path: polygon(0 0, calc(100% - 2.05em) 0, 100% 100%, 0 100%);
-  line-height: 1.5;
-}
-
-html[data-plaza="live"] .campaign-sequence--mobile { height: calc(100svh + var(--steps) * 42svh); }
-html[data-plaza="live"] .campaign-sequence--desktop { height: calc(100vh + var(--steps) * 50vh); }
-
-html[data-plaza="live"] .campaign-sequence-stage {
-  position: sticky;
-  top: 0;
-}
-
-html[data-plaza="live"] .campaign-sequence-frame {
-  position: relative;
-  overflow: clip;
-}
-
-html[data-plaza="live"] .campaign-sequence figure {
-  position: absolute;
-  inset: 0;
-}
-
-html[data-plaza="live"] .campaign-sequence picture {
-  position: absolute;
-  inset: 0;
-}
-
-html[data-plaza="live"] .campaign-sequence figure:not([data-current]) figcaption {
-  opacity: 0;
-}
-
-html[data-plaza="live"] .campaign-sequence figure + figure picture {
-  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
-}
-
-.campaign-sequence--mobile .campaign-sequence-stage { display: flex; flex-direction: column-reverse; }
-html[data-plaza="live"] .campaign-sequence--mobile .campaign-sequence-stage { height: 100svh; }
-html[data-plaza="live"] .campaign-sequence--mobile .campaign-sequence-frame { flex: 1; min-height: 0; }
-.campaign-sequence--mobile .campaign-sequence-words { padding: 1.5rem var(--spacing-margin-mobile); }
-.campaign-sequence--mobile h2 { font-size: clamp(2rem, 9.6vw, 3.5rem); }
-.campaign-sequence--mobile p { margin-block: 0.6rem 1.1rem; }
-
-.campaign-sequence--desktop .campaign-sequence-stage {
-  display: grid;
-  grid-template-columns: 44fr 56fr;
-  min-height: 100vh;
-}
-html[data-plaza="live"] .campaign-sequence--desktop .campaign-sequence-stage { height: 100vh; }
-.campaign-sequence--desktop .campaign-sequence-words {
-  align-self: end;
-  padding: 4rem 2rem 4rem var(--spacing-margin-desktop);
-}
-.campaign-sequence--desktop h2 { font-size: clamp(3rem, 5.2vw, 6rem); }
-.campaign-sequence--desktop img { object-position: 50% 12%; }
-.campaign-sequence--desktop figcaption { padding-left: 1.5rem; font-size: 1.125rem; }
-
-/* Without the scroll effect, all the photos are there at once. */
-html:not([data-plaza="live"]) .campaign-sequence-frame {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.5rem;
-}
-
-html:not([data-plaza="live"]) .campaign-sequence figure { aspect-ratio: 4 / 5; }
-html:not([data-plaza="live"]) .campaign-sequence--mobile .campaign-sequence-stage { flex-direction: column; }

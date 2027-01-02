@@ -9,7 +9,6 @@ export const BRAND = {
     title: "Cut at 36°.",
     lead: "Streetwear from Tunisia. We deliver anywhere in the country, and you pay when it arrives.",
   },
-  shadows: "The shadows run on Tunis time.",
   angleText: "The R and the Y in our logo are cut at 36°. The 36th parallel also crosses Tunisia, south of Tunis.",
   finale: { day: "Come back tonight. It'll look like this.", night: "Come back in the morning. It'll look like this." },
   shopLabel: "Shop the collection",

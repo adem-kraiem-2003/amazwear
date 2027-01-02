@@ -154,7 +154,7 @@ html[data-plaza="live"] .campaign-details [data-at][data-current] {
 
 /* On a phone the picture is above the words, and its corner is cut like the logo. The words keep the room they need. */
 .campaign-details--mobile { --picture: min(64svh, 100svh - 17.5rem); }
-html[data-plaza="live"] .campaign-details--mobile { height: calc(100svh + var(--journeys) * 62svh); }
+html[data-plaza="live"] .campaign-details--mobile { height: calc(100svh + var(--journeys) * 48svh); }
 html[data-plaza="live"] .campaign-details--mobile .campaign-details-stage { height: 100svh; }
 html[data-plaza="live"] .campaign-details--mobile .campaign-details-view {
   bottom: calc(100svh - var(--picture));

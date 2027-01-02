@@ -1,5 +1,5 @@
 import type { PlazaFormat } from "../plaza/shots";
-import { stopAt, transformOf, travel, viewOf, type Place, type Point, type Size, type View } from "./camera";
+import { stopAt, transformOf, travel, viewOf, wordsAt, type Place, type Point, type Size, type View } from "./camera";
 import { cutShape, windowEdge, windowShape } from "./cut";
 
 // Where a detail is shown, in shares of the picture: its middle, and the most it can take.
@@ -65,7 +65,7 @@ function show({ picture, garment, last, words }: Parts, { screen, views, targets
     last.style.clipPath = cutShape(cut, format === "desktop" ? edge.bottom : screen.width, screen.height);
     (last.firstElementChild as HTMLElement).style.transform = `scale(${1 + LAST_ZOOM * (1 - cut)})`;
   }
-  const current = Math.round(stop);
+  const current = wordsAt(stop);
   words.forEach((word) => word.toggleAttribute("data-current", stopsOf(word).includes(current)));
 }
 
@@ -80,7 +80,10 @@ export function followScroll(box: HTMLElement, format: PlazaFormat, stops: Place
 
   const draw = (now: number) => {
     request = 0;
-    const wanted = stopAt(-box.getBoundingClientRect().top / (box.offsetHeight - parts.stage.offsetHeight), journeys);
+    const scrollRoom = box.offsetHeight - parts.stage.offsetHeight;
+    // A page that is being left has no size any more: the share of its scroll would not be a number.
+    if (scrollRoom <= 0) return;
+    const wanted = stopAt(-box.getBoundingClientRect().top / scrollRoom, journeys);
     // The time of a frame can be a little before the moment it was asked for.
     const elapsed = Math.min(Math.max(now - drawnAt, 0), LONGEST_FRAME_MS);
     const share = 1 - Math.exp(-elapsed / CATCH_UP_MS);

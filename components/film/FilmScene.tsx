@@ -70,7 +70,7 @@ export default function FilmScene({ format }: Props) {
           {scrubbing && <FilmCanvas format={format} progress={progress} onFatal={showStill} />}
           <div className="film-grain" aria-hidden="true" />
           <FilmOverlay progress={progress} cues={cut.cues} duration={cut.duration} />
-          <FilmEndCard progress={progress} burst={cut.burst} />
+          <FilmEndCard progress={progress} logoAt={cut.logoAt} />
         </div>
       </section>
       <FilmStill format={format} onPlay={playFilm} />

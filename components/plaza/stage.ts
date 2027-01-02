@@ -1,17 +1,19 @@
 import { sunDirection } from "../../lib/sun";
-import { planView, viewAt, type Shot, type View } from "./camera";
-import type { StageSize } from "./shots";
+import { planView, viewAt, type Shot } from "./camera";
+import { paced, startingDetail, type Detail } from "./detail";
+import { coverCrop, doorCorners } from "./door";
+import { captureDoorPicture, type Capture, type DoorPicture } from "./door-picture";
+import { AT_THE_DOOR, type StageSize } from "./shots";
 import { METRES_PER_UNIT } from "./plan";
 import { RYVO_VIEWBOX } from "../intro/ryvo-logo-data";
 import { openPainter, type Painter } from "./painter";
+import type { Door } from "./renderer";
 
 const PLAZA_FILE = "/media/plaza/plaza.glb?v=1";
 const PLAN_WIDTH = RYVO_VIEWBOX.width * METRES_PER_UNIT;
 const MAX_DENSITY = 2;
-const LEAST_DETAIL = 0.6;
-const DETAIL_STEP = 0.8;
-const SLOW_FRAME_MS = 26;
-const FRAMES_WATCHED = 14;
+// Once the camera has been still this long, the picture is drawn again with all its points.
+const REST_MS = 250;
 // How fast the picture catches up with the scroll and with the hour, per second.
 const CAMERA_PACE = 13;
 const SUN_PACE = 4.5;
@@ -22,6 +24,18 @@ const SETTLED = 0.0004;
 const HALF_TURN = 6;
 // The picture changes place before its next stage comes on screen.
 const EARLY = "20% 0px";
+
+/** The door of the descent: the 3D draws on the wall the picture the page will show full screen. */
+export type SceneDoor = {
+  /** What the page has in the door now, or null while the wall can't take it. */
+  picture: () => DoorPicture | null;
+  /** How far the wall has opened it, from 0 to 1. */
+  open: (progress: number) => number;
+  /** Calls back when the picture may have changed without a scroll. Returns the way to stop. */
+  watch: (onChange: () => void) => () => void;
+};
+
+type Hung = { key: string } & Omit<Capture, "bitmap">;
 
 export type PlazaScene = {
   host: HTMLElement;
@@ -35,8 +49,7 @@ export type PlazaScene = {
   isNegative: () => boolean;
   firstHour: number;
   onProgress?: (progress: number) => void;
-  /** Told of every picture, for what the page itself puts in the scene. */
-  onView?: (view: View, stage: StageSize, progress: number) => void;
+  door?: SceneDoor;
   onLost: () => void;
 };
 
@@ -44,6 +57,8 @@ export type RunningScene = { wake: () => void; stop: () => void };
 
 let shared: Promise<Painter | null> | null = null;
 let scenes = 0;
+// What the graphics card keeps up with, learned by one scene and used by the next.
+let detail: Detail | null = null;
 
 // One picture for the whole page: a second graphics context would double the memory for a scene never seen twice at once.
 function sharedPainter(): Promise<Painter | null> {
@@ -73,22 +88,22 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
   let isNegative = scene.isNegative();
   let sky = { from: isNegative, to: isNegative, since: -Infinity };
   let shots: readonly Shot[] = [];
-  let size = { width: 0, height: 0 };
-  let box: StageSize = size;
+  let box: StageSize = { width: 0, height: 0 };
   let frame = 0;
   let before = 0;
   let isOnScreen = false;
-  let detail = 1;
-  let slowFrames: number[] = [];
+  let sharpening: ReturnType<typeof setTimeout> | undefined;
   let lightMovesAt = Infinity;
   let isStopped = false;
+  // The picture of the door: the last one asked of the graphics card, those on their way, and the one it has.
+  let asked = "";
+  let onTheWay: readonly Hung[] = [];
+  let hung: Hung | null = null;
 
   const measure = () => {
     const stage = scene.host.getBoundingClientRect();
     const plan = scene.plan.getBoundingClientRect();
     if (!stage.width || !plan.width) return;
-    const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY) * detail;
-    size = { width: Math.round(stage.width * density), height: Math.round(stage.height * density) };
     box = { width: stage.width, height: stage.height };
     const shift = [
       ((plan.left + plan.width / 2 - stage.left) / stage.width) * 2 - 1,
@@ -97,15 +112,25 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     shots = scene.shots({ ...planView((stage.width / plan.width) * PLAN_WIDTH, shift), at: scene.planAt }, stage);
   };
 
-  // A phone that can't keep up gets a picture with fewer points, not a jerky one.
-  const watchPace = (elapsed: number) => {
-    slowFrames = [...slowFrames, elapsed].slice(-FRAMES_WATCHED);
-    if (slowFrames.length < FRAMES_WATCHED || detail <= LEAST_DETAIL) return;
-    const middle = [...slowFrames].sort((a, b) => a - b)[FRAMES_WATCHED / 2];
-    if (middle < SLOW_FRAME_MS) return;
-    detail = Math.max(LEAST_DETAIL, detail * DETAIL_STEP);
-    slowFrames = [];
-    measure();
+  const hang = (picture: DoorPicture) => {
+    asked = picture.key;
+    // A picture that can't be read is left to the page, which shows it once the camera stands in front: nothing to report.
+    captureDoorPicture(picture).then(
+      ({ bitmap, ...framing }) => {
+        if (isStopped) return bitmap.close();
+        onTheWay = [...onTheWay, { key: picture.key, ...framing }];
+        painter.hang(bitmap);
+      },
+      () => {},
+    );
+  };
+
+  // From AT_THE_DOOR on, the page's own copy is over it: the wall keeps the picture it has.
+  const wallDoor = (door: SceneDoor): Door | undefined => {
+    const picture = progress < AT_THE_DOOR ? door.picture() : null;
+    if (picture && picture.key !== asked) hang(picture);
+    if (!hung) return undefined;
+    return { open: door.open(progress), shape: box.width / box.height, crop: coverCrop(hung.size, box, hung.position), corners: doorCorners(box).flat() };
   };
 
   const draw = (now: number) => {
@@ -117,7 +142,10 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     const elapsed = before ? now - before : 0;
     const seconds = Math.min(elapsed, 50) / 1000;
     before = now;
-    if (elapsed) watchPace(elapsed);
+    const finest = Math.min(window.devicePixelRatio || 1, MAX_DENSITY);
+    const learned = detail ?? startingDetail(box, finest);
+    detail = elapsed ? paced(learned, elapsed, finest) : learned;
+    const was = { progress, hour };
 
     const target = scene.progress();
     progress += (target - progress) * (1 - Math.exp(-CAMERA_PACE * seconds));
@@ -135,16 +163,27 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     const turned = Math.min(1, (now - sky.since) / SKY_CHANGE_MS);
 
     const view = viewAt(shots, progress);
+    const wall = scene.door && wallDoor(scene.door);
+    const isMoving = progress !== was.progress || hour !== was.hour || turned < 1;
+    const density = isMoving ? Math.min(detail.density, finest) : finest;
     painter.paint({
-      ...size,
+      width: Math.round(box.width * density),
+      height: Math.round(box.height * density),
       view,
       sun: sunDirection(hour),
       negative: { edge: 1 - (1 - turned) ** 3, before: sky.from ? 1 : 0, after: sky.to ? 1 : 0 },
+      door: wall,
     });
-    scene.onView?.(view, box, progress);
     scene.onProgress?.(progress);
-    if (isOnScreen && (progress !== target || hour !== light || turned < 1)) frame = requestAnimationFrame(draw);
-    else before = 0;
+    clearTimeout(sharpening);
+    if (isOnScreen && (progress !== target || hour !== light || turned < 1)) {
+      frame = requestAnimationFrame(draw);
+      return;
+    }
+    before = 0;
+    // Behind the page's own copy of the door nothing is seen.
+    const isHidden = Boolean(scene.door) && progress >= AT_THE_DOOR;
+    if (density < finest && !isHidden) sharpening = setTimeout(wake, REST_MS);
   };
 
   const wake = () => {
@@ -160,6 +199,7 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
   const leave = () => {
     isOnScreen = false;
     cancelAnimationFrame(frame);
+    clearTimeout(sharpening);
     frame = 0;
     before = 0;
     scene.onProgress?.(scene.progress());
@@ -172,6 +212,11 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     wake();
   });
   const forget = painter.listen((news) => {
+    if (news === "hung") {
+      [hung = hung, ...onTheWay] = onTheWay;
+      wake();
+      return;
+    }
     if (news === "shown") {
       if (isOnScreen) scene.host.dataset.drawn = "";
       if (lightMovesAt === Infinity) lightMovesAt = performance.now() + HANDOVER_MS;
@@ -186,6 +231,7 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     leave();
     watcher.disconnect();
     sizes.disconnect();
+    unwatch?.();
     window.removeEventListener("scroll", wake);
     forget();
     if (canvas.parentElement === scene.host) canvas.remove();
@@ -195,6 +241,7 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
 
   watcher.observe(scene.host);
   sizes.observe(scene.host);
+  const unwatch = scene.door?.watch(wake);
   window.addEventListener("scroll", wake, { passive: true });
   return { wake, stop };
 }

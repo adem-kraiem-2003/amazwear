@@ -3,7 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { Product } from "@/lib/types";
-import { colorsInStock, keepSize, sizesInStock, soldOutColors } from "@/lib/stock";
+import { blockedLabel, colorsInStock, keepSize, sizesInStock, soldOutColors } from "@/lib/stock";
 import { colorOf, galleryPhotos, photoIndex } from "@/lib/gallery";
 import { loadPhoto } from "@/lib/image";
 import { scrollToTop } from "@/lib/scroll";
@@ -15,6 +15,7 @@ import SizeSelector from "./SizeSelector";
 import ShareButton from "./ShareButton";
 import AddToCartButton from "./AddToCartButton";
 import QuickOrder from "./QuickOrder";
+import { useSizePrompt } from "./use-size-prompt";
 import ProductBadge from "@/components/shared/ProductBadge";
 import DesktopRelatedProducts from "./DesktopRelatedProducts";
 import { priceLabel } from "@/lib/price";
@@ -33,6 +34,7 @@ const SECTION = "border-t border-outline-variant";
 
 export default function DesktopProductDetail({ product, relatedProducts }: Props) {
   const opening = useOpening(product);
+  const { sizes, askForSize } = useSizePrompt();
   const [selectedColor, setSelectedColor] = useState(opening.color);
   const [chosenSize, setChosenSize] = useState(opening.size);
   const inStock = sizesInStock(product, selectedColor);
@@ -56,6 +58,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
 
   const cartImage = product.colorImages?.[selectedColor]?.[0] ?? product.images[0];
   const choiceSoldOut = product.soldOut || (Boolean(selectedColor) && inStock.length === 0);
+  const blocked = blockedLabel(choiceSoldOut, selectedColor, selectedSize);
 
   const addToCart = (
     <AddToCartButton
@@ -98,7 +101,7 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
             <div className="mb-8">
               <ColorSelector colors={product.colors} selectedColor={selectedColor} soldOut={soldOutColors(product)} onAim={(color) => loadPhoto(product.colorImages?.[color]?.[0])} onChange={chooseColor} />
             </div>
-            <div className="mb-10">
+            <div ref={sizes} className="mb-10">
               <SizeSelector sizes={product.sizes ?? []} inStock={inStock} selectedSize={selectedSize} onChange={setChosenSize} onSizeCheck={guide ? () => setSizeCheck("open") : undefined} />
             </div>
             {product.soldOut ? (
@@ -110,8 +113,9 @@ export default function DesktopProductDetail({ product, relatedProducts }: Props
                 size={selectedSize}
                 image={cartImage}
                 soldOut={choiceSoldOut}
+                onSizeMissing={askForSize}
                 placeSubmit={(submit) => <div className="mb-8 pb-8 border-b border-outline-variant">{submit}</div>}
-                belowFields={(submit) => <div className="space-y-3">{submit}{addToCart}</div>}
+                belowFields={(submit) => <div className="space-y-3">{submit}{!blocked && addToCart}</div>}
               />
             )}
 

@@ -17,8 +17,8 @@ export type FilmCut = {
   height: number;
   duration: number;
   cues: readonly FilmCue[];
-  /** Centre of the closing light burst, as a share of the stage: the logo's star lands there. */
-  burst: { x: number; y: number };
+  /** Where the logo's star lands on the closing card, as a share of the stage. */
+  logoAt: { x: number; y: number };
   /** Zero-based frame used by the still version: the back print, fully lit. */
   stillFrame: number;
 };
@@ -27,11 +27,11 @@ export type FilmCut = {
 export const AFTER_FILM_HREF = HOME_PATH;
 
 /** Section progress: the first frame holds until `hold`, the last one is reached at `filmEnd`. */
-export const FILM_TIMELINE: FilmTimeline = { hold: 0.012, filmEnd: 0.86 };
+export const FILM_TIMELINE: FilmTimeline = { hold: 0.012, filmEnd: 0.78 };
 
-/** Section progress ranges of the closing card, after the film has washed out to white. */
+/** Section progress ranges of the closing card: the last frame is held, then the page colour is cut across it. */
 export const END_CARD = {
-  wash: [0.83, 0.89],
+  wash: [0.82, 0.89],
   star: [0.87, 0.93],
   letters: [0.91, 0.96],
   cta: [0.945, 0.99],
@@ -50,17 +50,19 @@ const BASE_URL = (process.env.NEXT_PUBLIC_FILM_BASE_URL ?? "/media/film").replac
 const frameAtSecond = (seconds: number, frameCount: number) =>
   Math.min(frameCount - 1, Math.round(seconds * FILM_FPS));
 
+const CUES: readonly FilmCue[] = [
+  { text: "RYVO Arches Hoodie.", start: 0.5, end: 2.4 },
+  { text: "One small vase on the front.", start: 3.6, end: 4.8 },
+];
+
 export const FILM: Record<FilmFormat, FilmCut> = {
   desktop: {
     frameCount: FILM_FRAMES.desktop.count,
     width: FILM_FRAMES.desktop.width,
     height: FILM_FRAMES.desktop.height,
     duration: FILM_FRAMES.desktop.count / FILM_FPS,
-    cues: [
-      { text: "Cut at 36°.", start: 0.5, end: 2.4 },
-      { text: "Black. White. Nothing in between.", start: 5.1, end: 7.1 },
-    ],
-    burst: { x: 0.5, y: 0.48 },
+    cues: CUES,
+    logoAt: { x: 0.5, y: 0.48 },
     stillFrame: frameAtSecond(1.8, FILM_FRAMES.desktop.count),
   },
   mobile: {
@@ -68,11 +70,8 @@ export const FILM: Record<FilmFormat, FilmCut> = {
     width: FILM_FRAMES.mobile.width,
     height: FILM_FRAMES.mobile.height,
     duration: FILM_FRAMES.mobile.count / FILM_FPS,
-    cues: [
-      { text: "Cut at 36°.", start: 0.5, end: 2.4 },
-      { text: "Black. White. Nothing in between.", start: 5.0, end: 6.9 },
-    ],
-    burst: { x: 0.5, y: 0.43 },
+    cues: CUES,
+    logoAt: { x: 0.5, y: 0.43 },
     stillFrame: frameAtSecond(1.9, FILM_FRAMES.mobile.count),
   },
 };

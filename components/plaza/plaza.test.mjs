@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { loadTs } from "../../scripts/load-ts.mjs";
 
 const load = (file) => loadTs(new URL(file, import.meta.url));
-const [{ planView, projection, viewAt }, { readGlb }, plan, { AT_THE_DOOR, descent, rise }, { doorTransform }] = await Promise.all([
+const [{ planView, projection, viewAt }, { readGlb }, plan, { AT_THE_DOOR, descent, rise }, { coverCrop, doorCorners }] = await Promise.all([
   load("./camera.ts"),
   load("./glb.ts"),
   load("./plan.ts"),
@@ -75,24 +75,31 @@ test("on a short phone the blade stands higher, and nothing else moves", () => {
   const first = { ...planView(300, [0, 0.2]), at: 0 };
   const [tall, short] = [844, 640].map((height) => descent("mobile", first, { width: 375, height }));
   const moved = tall.flatMap((shot, i) => (shot.shift[1] === short[i].shift[1] ? [] : [shot.at]));
-  assert.deepEqual(moved, [0.615, 0.7]);
-  assert.ok(short[4].shift[1] > tall[4].shift[1] + 0.1);
+  assert.deepEqual(moved, [0.18, 0.34, 0.52, 0.72]);
+  assert.ok(short[3].shift[1] > tall[3].shift[1] + 0.1);
   const [low, high] = [600, 900].map((height) => descent("desktop", first, { width: 1280, height }).slice(0, -1));
   assert.deepEqual(low, high);
 });
 
 const SCREENS = { mobile: [[390, 844], [360, 640], [844, 390], [820, 1180]], desktop: [[1440, 900], [1024, 1366], [2560, 1080]] };
 
-test("the picture in the door grows until it fills the screen exactly, and stays there", () => {
+/** Where the picture of the door lies on the screen: the box of its four corners on the wall. */
+function doorOnScreen(view, size) {
+  const matrix = projection(view, size.width / size.height);
+  return doorCorners(size).map((corner) => {
+    const [x, y] = onScreen(matrix, corner);
+    return [((x + 1) / 2) * size.width, ((1 - y) / 2) * size.height];
+  });
+}
+
+test("the picture in the door grows until the camera stands in front of it", () => {
   for (const [format, screens] of Object.entries(SCREENS)) {
     for (const [width, height] of screens) {
       const size = { width, height };
       const shots = descent(format, { ...planView(300, [0, 0.2]), at: 0 }, size);
-      const doorAt = (progress) => doorTransform(viewAt(shots, progress), size).match(/-?[\d.]+/g).map(Number);
-      const [far, near] = [0.62, AT_THE_DOOR].map((progress) => doorAt(progress)[2]);
-      assert.ok(far > 0.08 && far < 0.5, `${width} x ${height}: ${far}`);
-      close(near, 1, 1e-3);
-      for (const progress of [AT_THE_DOOR, 1]) [0, 0, 1, 1].forEach((expected, i) => close(doorAt(progress)[i], expected, i < 2 ? 0.5 : 1e-3));
+      const [left, right] = doorOnScreen(viewAt(shots, 0.62), size);
+      const share = (right[0] - left[0]) / width;
+      assert.ok(share > 0.08 && share < 0.5, `${width} x ${height}: ${share}`);
     }
   }
 });
@@ -102,6 +109,55 @@ test("the door is cut in the blade: its corners stay under the slope", () => {
     const door = descent("desktop", { ...planView(300, [0, 0.2]), at: 0 }, { width, height }).at(-1);
     const nearest = door.target[1] - door.span / 2;
     assert.ok(nearest > 0 && door.target[2] * 2 < nearest * plan.BLADE_SLOPE, `${width} x ${height}`);
+  }
+});
+
+const channels = ({ target, azimuth, elevation, lens, span, shift }) => [...target, azimuth, elevation, Math.log(lens), Math.log(span), ...shift];
+const PHONES_AND_COMPUTERS = [["mobile", 390, 844], ["mobile", 375, 640], ["mobile", 430, 932], ["desktop", 1440, 900], ["desktop", 1024, 768], ["desktop", 1920, 1080]];
+const descentOn = (format, width, height) => descent(format, { ...planView(300, [0, 0.45]), at: 0 }, { width, height });
+
+test("the camera goes through its shots at one speed, and stops only where it rests", () => {
+  for (const [format, width, height] of PHONES_AND_COMPUTERS) {
+    const shots = descentOn(format, width, height);
+    assert.equal(shots.filter(({ rest }) => rest).length, 2, "the blade, then the way to the door");
+    for (const shot of shots.slice(1, -1)) {
+      const step = 1e-5;
+      const [before, on, after] = [-step, 0, step].map((offset) => channels(viewAt(shots, shot.at + offset)));
+      const into = on.map((value, i) => (value - before[i]) / step);
+      const out = after.map((value, i) => (value - on[i]) / step);
+      into.forEach((speed, i) => close(out[i], speed, 0.01));
+      const moving = Math.hypot(into[3] / 57, into[4] / 57, into[6]);
+      if (shot.rest) assert.ok(moving < 1e-3, `${format} ${width}: still moving at ${shot.at}`);
+      else assert.ok(moving > 0.5, `${format} ${width}: stops at ${shot.at}`);
+    }
+  }
+});
+
+test("between two shots nothing goes too far or comes back", () => {
+  for (const [format, width, height] of PHONES_AND_COMPUTERS) {
+    const shots = descentOn(format, width, height);
+    shots.slice(1).forEach((to, n) => {
+      const from = shots[n];
+      const [start, end] = [channels(from), channels(to)];
+      let last = start;
+      for (let step = 1; step <= 100; step++) {
+        const now = channels(viewAt(shots, from.at + ((to.at - from.at) * step) / 100));
+        now.forEach((value, i) => assert.ok((value - last[i]) * Math.sign(end[i] - start[i]) >= -1e-9 && Math.abs(value - start[i]) <= Math.abs(end[i] - start[i]) + 1e-9, `${format} ${width}: channel ${i} after ${from.at}`));
+        last = now;
+      }
+    });
+  }
+});
+
+test("from the plan to the blade, the camera never turns back on anything", () => {
+  for (const [format, width, height] of PHONES_AND_COMPUTERS) {
+    const shots = descentOn(format, width, height);
+    const blade = shots.findIndex(({ rest }) => rest);
+    const way = shots.slice(0, blade + 1).map(channels);
+    way[0].forEach((_, i) => {
+      const steps = way.slice(1).map((values, n) => Math.sign(Math.round((values[i] - way[n][i]) * 1e6))).filter(Boolean);
+      assert.equal(new Set(steps).size <= 1, true, `${format} ${width} x ${height}: channel ${i} goes ${steps}`);
+    });
   }
 });
 
@@ -120,4 +176,25 @@ test("the camera starts and ends on its shots, without a jump on the way", () =>
       before = view;
     }
   }
+});
+
+test("in front of the door, the picture on the wall covers the stage: the page's own copy takes over unseen", () => {
+  for (const [format, width, height] of PHONES_AND_COMPUTERS) {
+    const size = { width, height };
+    for (const progress of [AT_THE_DOOR, 1]) {
+      const seen = doorOnScreen(viewAt(descentOn(format, width, height), progress), size);
+      // Foot first, then round, so that the face of the picture is the one towards us.
+      [[0, height], [width, height], [width, 0], [0, 0]].forEach(([x, y], corner) => {
+        close(seen[corner][0], x, 1);
+        close(seen[corner][1], y, 1);
+      });
+    }
+  }
+});
+
+test("the picture on the wall is cut as the page cuts it: it covers the box, at the same place", () => {
+  assert.deepEqual(coverCrop({ width: 900, height: 1600 }, { width: 450, height: 800 }, [0.5, 0.08]), [0, 0, 1, 1]);
+  // A wider box loses height, mostly at the foot; a taller one loses the sides equally.
+  assert.deepEqual(coverCrop({ width: 1000, height: 1000 }, { width: 500, height: 250 }, [0.5, 0.08]), [0, 0.04, 1, 0.5]);
+  assert.deepEqual(coverCrop({ width: 1000, height: 1000 }, { width: 250, height: 500 }, [0.5, 0.08]), [0.25, 0, 0.5, 1]);
 });

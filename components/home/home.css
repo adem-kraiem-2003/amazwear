@@ -9,7 +9,9 @@
   left: 0;
 }
 
+/* Not carried across page changes either: a picture of it loses the blending, and white on the light is nothing. */
 html:not([data-stage="shop"]) .home > header {
+  view-transition-name: none;
   mix-blend-mode: difference;
   background: transparent;
 }
@@ -41,13 +43,54 @@ html:not([data-stage="shop"]) .home > header :focus-visible {
   }
 }
 
-/* Over the plaza seen from above, which is the logo itself, and over the face of a campaign. */
+/* Over the dark parts of the campaign: their own ground, with the fade under it so that nothing shows through the menu. */
+html[data-ground] .home > header {
+  mix-blend-mode: normal;
+  background: var(--campaign-ground);
+}
+
+html[data-ground] .home > header::after {
+  inset: 100% 0 auto;
+  height: 1.5rem;
+  background: linear-gradient(var(--campaign-ground), transparent);
+  animation: none;
+  pointer-events: none;
+}
+
+html[data-ground] .home > header :is(.text-primary, .text-secondary) {
+  color: var(--campaign-ink);
+}
+
+html[data-ground] .home > header .border-primary {
+  border-color: var(--campaign-ink);
+}
+
+html[data-ground] .home > header .bg-primary {
+  background: var(--campaign-ink);
+  color: var(--campaign-ground);
+}
+
+html[data-ground] .home > header :focus-visible {
+  outline-color: var(--campaign-ink);
+}
+
+/*
+ * Over the plaza seen from above, which is the logo itself, and over the face of a campaign. One logo is on the screen,
+ * and it has the name that a logo travels to from the page before (page-transitions.css).
+ */
+html:not([data-stage]) .home .plaza-hero .plaza-plan,
+html[data-stage="bare"] .home .plaza-hero[data-beat="plan"] .plaza-plan {
+  view-transition-name: ryvo-logo;
+}
+
 .home [data-header-logo] {
+  view-transition-name: none;
   opacity: 0;
   transition: opacity var(--motion-move) linear;
 }
 
 html[data-stage]:not([data-stage="bare"]) .home [data-header-logo] {
+  view-transition-name: ryvo-logo;
   opacity: 1;
 }
 
@@ -69,12 +112,18 @@ html[data-stage]:not([data-stage="bare"]) .home [data-header-logo] {
   display: grid;
 }
 
+.home-products-all {
+  width: 100%;
+  max-width: 20rem;
+  margin: 3rem auto 0;
+}
+
 .home-products--mobile { padding: 5rem var(--spacing-margin-mobile); }
 .home-products--mobile h2[id] { font-size: clamp(2.25rem, 11vw, 4rem); }
-.home-products--mobile .home-products-list { gap: 3rem 1rem; margin-top: 2rem; }
+.home-products--mobile .home-products-list { gap: 2.5rem 0.75rem; margin-top: 2rem; }
 
-@media (width >= 40rem) {
-  .home-products--mobile .home-products-list { grid-template-columns: 1fr 1fr; }
+@media (width >= 22.5rem) {
+  .home-products--mobile .home-products-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .home-products--desktop { max-width: 1440px; margin-inline: auto; padding: 9rem var(--spacing-margin-desktop) 10rem; }

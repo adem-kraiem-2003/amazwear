@@ -18,6 +18,11 @@ self.onmessage = ({ data }: MessageEvent<PainterOrder>) => {
     open(data.canvas, data.file).catch(() => tell("refused"));
     return;
   }
+  if ("hang" in data) {
+    renderer?.hang(data.hang);
+    tell("hung");
+    return;
+  }
   renderer?.draw(data);
   // The next frame only comes once the graphics card has taken this one.
   requestAnimationFrame(() => tell("shown"));

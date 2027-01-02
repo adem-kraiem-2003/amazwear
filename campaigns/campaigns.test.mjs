@@ -23,28 +23,29 @@ const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 const SCREENS = { mobile: [390, 844], desktop: [1440, 900] };
 // Shares of the screen covered by the words, measured on the page: [left, top, width, height].
 const HERO_WORDS = [0.04, 0.44, 0.32, 0.5];
+const COLOUR_NAMES = { mobile: [0.05, 0.673, 0.27, 0.31], desktop: [0.861, 0.636, 0.094, 0.293] };
 const MOST_UNREADABLE = 0.06;
 
-/** Share of the picture under the words that has not enough contrast with them. */
-async function unreadable({ srcSet }, format, [left, top, width, height], ink, position, least) {
+/** Share of the picture under the words that has not enough contrast with them: they are its negative. */
+async function unreadable({ srcSet }, format, [left, top, width, height], position, least) {
   const [w, h] = SCREENS[format];
   const file = fileOf(srcSet.split(", ").at(-1).split(" ")[0]);
   const screen = await sharp(readFileSync(file)).resize(w, h, { fit: "cover", position }).removeAlpha().toBuffer();
   const area = { left: Math.round(left * w), top: Math.round(top * h), width: Math.round(width * w), height: Math.round(height * h) };
   const pixels = await sharp(screen).extract(area).toColourspace("srgb").raw().toBuffer();
   const count = pixels.length / 3;
-  const inkLight = lightOf(channelsOf(ink));
-  return Array.from({ length: count }, (_, i) => pixels.subarray(i * 3, i * 3 + 3)).filter((pixel) => contrast(lightOf([...pixel]), inkLight) < least).length / count;
+  return Array.from({ length: count }, (_, i) => pixels.subarray(i * 3, i * 3 + 3)).filter((pixel) => contrast(lightOf([...pixel]), lightOf([...pixel].map((value) => 255 - value))) < least).length / count;
 }
 
 const urlsOf = ({ src, srcSet }) => [src, ...srcSet.split(", ").map((part) => part.split(" ")[0])];
 
 for (const campaign of CAMPAIGNS) {
-  const { id, hero, sequence, details, assets, palette } = campaign;
+  const { id, hero, details, assets, palette } = campaign;
+  const looks = hero.looks?.others ?? [];
   const closeUps = details ? [details.garment, ...details.garment.closeUps, details.last].filter(Boolean) : [];
 
   test(`${id}: every picture and clip it shows is in its folder, described and light enough`, () => {
-    const pictures = [...(sequence?.steps.map(({ asset }) => asset) ?? []), ...closeUps.map(({ asset }) => asset)].map((name) => campaignImage(campaign, name));
+    const pictures = [...looks.flatMap(({ pictures }) => Object.values(pictures)), ...closeUps.map(({ asset }) => asset)].map((name) => campaignImage(campaign, name));
     const media = Object.values(hero.media).map((name) => campaignMedia(campaign, name));
     for (const picture of [...pictures, ...media.map(({ still }) => still)]) {
       assert.ok(picture.alt.length > 15);
@@ -54,7 +55,7 @@ for (const campaign of CAMPAIGNS) {
   });
 
   test(`${id}: every asset of its manifest says where it comes from, and is used`, () => {
-    const used = JSON.stringify([hero, sequence, details, Object.values(assets).map(({ still }) => still)]);
+    const used = JSON.stringify([hero, details, Object.values(assets).map(({ still }) => still)]);
     for (const [name, asset] of Object.entries(assets)) {
       assert.ok(SOURCES.includes(asset.source), name);
       assert.ok(asset.version >= 1 && asset.width > 0 && asset.height > 0, name);
@@ -78,9 +79,34 @@ for (const campaign of CAMPAIGNS) {
     assert.ok(contrast(lightOf(channelsOf(palette.ground)), lightOf(channelsOf(palette.ink))) >= 4.5);
   });
 
-  test(`${id}: its words can be read on its picture, on a computer`, async () => {
-    const share = await unreadable(campaignMedia(campaign, hero.media.desktop).still, "desktop", HERO_WORDS, palette.ink, "top", 4.5);
-    assert.ok(share <= MOST_UNREADABLE, `${Math.round(share * 100)} % of the picture under the words hides them`);
+  test(`${id}: its words can be read on every look of its picture, on a computer`, async () => {
+    const pictures = [campaignMedia(campaign, hero.media.desktop).still, ...looks.map(({ pictures }) => campaignImage(campaign, pictures.desktop))];
+    for (const picture of pictures) {
+      const share = await unreadable(picture, "desktop", HERO_WORDS, "top", 4.5);
+      assert.ok(share <= MOST_UNREADABLE, `${picture.src}: ${Math.round(share * 100)} % of the picture under the words hides them`);
+    }
+  });
+
+  test(`${id}: its colour names can be read on every look, on both screens`, async () => {
+    for (const [format, area] of Object.entries(COLOUR_NAMES)) {
+      const pictures = [campaignMedia(campaign, hero.media[format]).still, ...looks.map(({ pictures }) => campaignImage(campaign, pictures[format]))];
+      for (const picture of looks.length ? pictures : []) {
+        const share = await unreadable(picture, format, area, "top", 4.5);
+        assert.ok(share <= MOST_UNREADABLE, `${picture.src}: ${Math.round(share * 100)} % of the picture under the names hides them`);
+      }
+    }
+  });
+
+  test(`${id}: its looks are framed like the first one, and each has its own name`, () => {
+    for (const [format, name] of Object.entries(hero.media)) {
+      const { width, height } = campaignMedia(campaign, name).still;
+      for (const { label, pictures } of looks) {
+        const picture = campaignImage(campaign, pictures[format]);
+        assert.ok(Math.abs(picture.width / picture.height - width / height) < 0.01, `${label}, ${format}`);
+      }
+    }
+    const labels = [hero.looks?.first, ...looks.map(({ label }) => label)];
+    assert.equal(new Set(labels).size, labels.length);
   });
 
   test(`${id}: its close-ups are real photographs`, () => {
@@ -96,7 +122,7 @@ for (const campaign of CAMPAIGNS) {
   });
 
   test(`${id}: its links lead inside the shop`, () => {
-    for (const link of [hero.link, hero.film, sequence?.link, details?.garment.link, details?.last?.link].filter(Boolean)) assert.match(link.href, /^\/(|home|product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?)$/);
+    for (const link of [hero.link, hero.film, details?.garment.link, details?.last?.link].filter(Boolean)) assert.match(link.href, /^\/(|home|product\/[a-z0-9-]+|collection(\?category=[a-z0-9-]+)?)$/);
   });
 }
 

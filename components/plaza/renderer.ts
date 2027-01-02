@@ -2,7 +2,7 @@ import type { Direction } from "../../lib/sun";
 import { projection, type View } from "./camera";
 import type { Mesh } from "./glb";
 import { wallSegments } from "./plan";
-import { FIELD, FIELD_VERTEX, FRAGMENT, VERTEX, fieldFragment } from "./shaders";
+import { FIELD, FIELD_VERTEX, FRAGMENT, PICTURE_FRAGMENT, PICTURE_VERTEX, VERTEX, fieldFragment } from "./shaders";
 
 const GROUND = 620;
 // Position, normal, and whether it is the star.
@@ -10,10 +10,13 @@ const NUMBERS_PER_POINT = 7;
 
 export type Negative = { edge: number; before: number; after: number };
 
-/** Everything one picture needs. It travels to the worker as it is. */
-export type Frame = { width: number; height: number; view: View; sun: Direction; negative: Negative };
+/** The picture on the wall of the door: how far it is open, and which part of the picture it shows. */
+export type Door = { open: number; shape: number; crop: readonly number[]; corners: readonly number[] };
 
-export type PlazaRenderer = { draw: (frame: Frame) => void };
+/** Everything one picture needs. It travels to the worker as it is. */
+export type Frame = { width: number; height: number; view: View; sun: Direction; negative: Negative; door?: Door };
+
+export type PlazaRenderer = { draw: (frame: Frame) => void; hang: (picture: ImageBitmap) => void };
 
 function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): WebGLProgram | null {
   const program = gl.createProgram();
@@ -76,13 +79,51 @@ function gather(meshes: readonly Mesh[]) {
   return { points: new Float32Array(points), triangles: new Uint16Array(triangles) };
 }
 
+/** The door of the plaza: one picture on the wall, drawn after it. It has its own texture unit, beside the distances. */
+function doorPainter(gl: WebGL2RenderingContext) {
+  const program = compile(gl, PICTURE_VERTEX, PICTURE_FRAGMENT);
+  if (!program) return null;
+  const name = (uniform: string) => gl.getUniformLocation(program, uniform);
+  const at = { camera: name("camera"), corners: name("corners"), crop: name("crop"), open: name("open"), shape: name("shape"), picture: name("picture") };
+  let texture: WebGLTexture | null = null;
+  return {
+    hang(picture: ImageBitmap) {
+      gl.activeTexture(gl.TEXTURE1);
+      texture ??= gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.activeTexture(gl.TEXTURE0);
+      picture.close();
+    },
+    draw(camera: Float32Array, { open, shape, crop, corners }: Door) {
+      if (!texture || open <= 0) return;
+      gl.useProgram(program);
+      gl.uniform1i(at.picture, 1);
+      gl.uniformMatrix4fv(at.camera, false, camera);
+      gl.uniform3fv(at.corners, corners);
+      gl.uniform4fv(at.crop, crop);
+      gl.uniform1f(at.open, open);
+      gl.uniform1f(at.shape, shape);
+      // It lies in the plane of the wall: its points are drawn a step nearer, so that the two are not mixed.
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(-2, -2);
+      gl.drawArrays(gl.TRIANGLE_FAN, 0, 4);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+    },
+  };
+}
+
 /** null when the browser can't draw the plaza: the page then keeps its still drawing. */
 export function createPlazaRenderer(canvas: OffscreenCanvas, meshes: readonly Mesh[]): PlazaRenderer | null {
   // Without a real graphics card the scene would be computed by the processor and heat the phone for nothing.
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, failIfMajorPerformanceCaveat: true });
   if (!gl || !storeDistances(gl)) return null;
   const program = compile(gl, VERTEX, FRAGMENT);
-  if (!program) return null;
+  const door = doorPainter(gl);
+  if (!program || !door) return null;
 
   const { points, triangles } = gather(meshes);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -105,7 +146,8 @@ export function createPlazaRenderer(canvas: OffscreenCanvas, meshes: readonly Me
   const SKY = 0.925;
 
   return {
-    draw({ width, height, view, sun, negative: { edge, before, after } }) {
+    hang: door.hang,
+    draw({ width, height, view, sun, negative: { edge, before, after }, door: hung }) {
       if (canvas.width !== width || canvas.height !== height) {
         Object.assign(canvas, { width, height });
         gl.viewport(0, 0, width, height);
@@ -115,10 +157,13 @@ export function createPlazaRenderer(canvas: OffscreenCanvas, meshes: readonly Me
       const sky = after ? 1 - SKY : SKY;
       gl.clearColor(sky, sky, sky, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniformMatrix4fv(at.camera, false, projection(view, width / height));
+      const camera = projection(view, width / height);
+      gl.useProgram(program);
+      gl.uniformMatrix4fv(at.camera, false, camera);
       gl.uniform3f(at.sun, sun[0], sun[1], sun[2]);
       gl.uniform3f(at.negative, edge * (width + overhang) - overhang, after, before);
       gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_SHORT, 0);
+      if (hung) door.draw(camera, hung);
     },
   };
 }

@@ -2,36 +2,6 @@
  * The plaza: the page's own drawing first, the 3D picture over it once it is ready. The words above it are white and
  * blended as a difference: black on what is lit, white on what is in the shade, and cut in two where the light is.
  */
-html {
-  --plaza-ground: #ececec;
-  --plaza-shade: #131313;
-  --plaza-cast: #202020;
-  --plaza-top: #ffffff;
-  --plaza-ink: #040404;
-  --plaza-ink-lit: #f0f0f0;
-  --plaza-word: #fff;
-  --plaza-word-edge: #000;
-}
-
-html[data-sky="night"],
-html .plaza-finale {
-  --plaza-ground: #131313;
-  --plaza-shade: #ececec;
-  --plaza-cast: #dfdfdf;
-  --plaza-top: #000000;
-  --plaza-ink: #fbfbfb;
-  --plaza-ink-lit: #0f0f0f;
-}
-
-html[data-sky="night"] .plaza-finale {
-  --plaza-ground: #ececec;
-  --plaza-shade: #131313;
-  --plaza-cast: #202020;
-  --plaza-top: #ffffff;
-  --plaza-ink: #040404;
-  --plaza-ink-lit: #f0f0f0;
-}
-
 /* A line at 36° whatever the size of the box: it goes from one side to the other over a full screen of height. */
 .plaza-hero,
 .plaza-finale {
@@ -82,7 +52,6 @@ html[data-sky="night"] .plaza-finale {
 
 .plaza-title,
 .plaza-hour,
-.plaza-walls,
 .plaza-angle,
 .plaza-farewell > :not(a) {
   mix-blend-mode: difference;
@@ -94,14 +63,13 @@ html[data-plaza="still"] :is(.plaza-hero, .plaza-finale) {
   --plaza-word-edge: var(--plaza-ground);
 }
 
-html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-angle, .plaza-farewell > :not(a)) {
+html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-angle, .plaza-farewell > :not(a)) {
   mix-blend-mode: normal;
 }
 
 @media (forced-colors: active) {
   .plaza-title,
   .plaza-hour,
-  .plaza-walls,
   .plaza-angle,
   .plaza-farewell > :not(a) {
     mix-blend-mode: normal;
@@ -129,7 +97,6 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-ang
 }
 
 .plaza-title h1,
-.plaza-walls,
 .plaza-farewell h2 {
   font-weight: 600;
   letter-spacing: -0.035em;
@@ -142,26 +109,6 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-ang
   margin-top: 1rem;
 }
 
-/* The way to the shop is never blended: it has to be read at a glance whatever goes by under it. */
-.plaza-shop {
-  --cut-color: var(--plaza-ground);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 3.25rem;
-  padding-inline: 1.75rem;
-  border: 1px solid var(--plaza-ground);
-  border-radius: var(--radius-DEFAULT);
-  background: var(--plaza-shade);
-  color: var(--plaza-ground);
-  font-weight: 500;
-  transition:
-    background-color var(--motion-move) linear,
-    border-color var(--motion-quick) linear,
-    color var(--motion-quick) linear,
-    scale var(--motion-press) linear;
-}
-
 .plaza-hero[data-beat="photo"] .plaza-shop {
   --cut-color: var(--plaza-shade);
   border-color: var(--plaza-shade);
@@ -169,16 +116,7 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-ang
   color: var(--plaza-shade);
 }
 
-.plaza-shop:active {
-  scale: 0.98;
-}
-
 @media (hover: hover) {
-  .plaza-shop:hover {
-    border-color: var(--plaza-shade);
-    color: var(--plaza-shade);
-  }
-
   .plaza-hero[data-beat="photo"] .plaza-shop:hover {
     border-color: var(--plaza-ground);
     color: var(--plaza-ground);
@@ -190,7 +128,6 @@ html[data-plaza="still"] :is(.plaza-title, .plaza-hour, .plaza-walls, .plaza-ang
   outline-color: var(--plaza-word);
 }
 
-.plaza-walls,
 .plaza-angle {
   position: relative;
   padding-block: 4rem;
@@ -216,15 +153,14 @@ html[data-plaza="live"] .plaza-stage {
   height: 100vh;
 }
 
-html[data-plaza="live"] .plaza-hero--mobile { height: 400svh; }
-html[data-plaza="live"] .plaza-hero--desktop { height: 480vh; }
+html[data-plaza="live"] .plaza-hero--mobile { height: 320svh; }
+html[data-plaza="live"] .plaza-hero--desktop { height: 380vh; }
 
-/* The door in the blade: out of the stage until the camera faces it, then placed by PlazaHero.tsx. */
+/* The picture of the door: out of the stage until the camera stands in front of it; the 3D shows it on the wall till then. */
 html[data-plaza="live"] .plaza-door {
   position: absolute;
   inset: 0;
   transform: translateY(100%);
-  transform-origin: 0 0;
   clip-path: var(--cut-away);
   transition: clip-path var(--motion-panel) var(--ease-in-out-expo);
 }
@@ -245,22 +181,27 @@ html[data-plaza="live"] .plaza-hero[data-door]:is([data-beat="dive"], [data-beat
   transition: opacity var(--motion-quick) linear, visibility 0s var(--motion-quick);
 }
 
-html[data-plaza="live"] :is(.plaza-walls, .plaza-angle) {
+html[data-plaza="live"] .plaza-angle {
   position: absolute;
   padding: 0;
   pointer-events: none;
 }
 
-html[data-plaza="live"] .plaza-hero :is(.plaza-title, .plaza-walls, .plaza-angle > h2, .plaza-angle > p) {
+/* The words leave together and fast; they come back one after the other. */
+html[data-plaza="live"] .plaza-hero :is(.plaza-title > *, .plaza-angle > *) {
   clip-path: var(--cut-away);
-  transition: clip-path var(--motion-panel) var(--ease-in-out-expo);
+  transition: clip-path var(--motion-move) var(--ease-in-out-expo);
 }
 
-html[data-plaza="live"] .plaza-hero[data-beat="plan"] .plaza-title,
-html[data-plaza="live"] .plaza-hero[data-beat="walls"] .plaza-walls,
-html[data-plaza="live"] .plaza-hero[data-beat="blade"] :is(.plaza-angle > h2, .plaza-angle > p) {
+html[data-plaza="live"] .plaza-hero[data-beat="plan"] .plaza-title > *,
+html[data-plaza="live"] .plaza-hero[data-beat="blade"] .plaza-angle > * {
   clip-path: var(--uncut);
   transition: clip-path 720ms var(--ease-cut) 60ms;
+}
+
+html[data-plaza="live"] .plaza-hero[data-beat="plan"] .plaza-title > p,
+html[data-plaza="live"] .plaza-hero[data-beat="blade"] .plaza-angle > p {
+  transition-delay: 140ms;
 }
 
 html[data-plaza="live"] .plaza-hero .plaza-hour {
@@ -347,11 +288,12 @@ html[data-sky="night"] .at-night {
 .plaza-hero--mobile .plaza-plan { top: calc(4rem + (100svh - 25rem) / 2); width: 88vw; }
 .plaza-hero--mobile .plaza-words { gap: 1.25rem; padding: 5rem var(--spacing-margin-mobile) 1.5rem; }
 .plaza-hero--mobile .plaza-title h1 { font-size: min(clamp(2.5rem, 12.4vw, 4.5rem), 14svh); }
-.plaza-hero--mobile :is(.plaza-walls, .plaza-angle) { inset: 0; margin-inline: var(--spacing-margin-mobile); }
-.plaza-hero--mobile .plaza-walls { font-size: min(clamp(1.75rem, 9.2vw, 4rem), 12svh); }
+.plaza-hero--mobile .plaza-angle { inset: 0; margin-inline: var(--spacing-margin-mobile); }
 .plaza-hero--mobile .plaza-angle > h2 { font-size: min(46vw, 48svh); }
+/* Held upright, the number stays above the blade, which stands higher on a short phone. */
+@media (orientation: portrait) { .plaza-hero--mobile .plaza-angle > h2 { font-size: min(46vw, 21svh); } }
+@media (orientation: portrait) and (max-height: 46rem) { .plaza-hero--mobile .plaza-angle > h2 { font-size: 19svh; } }
 .plaza-hero--mobile .plaza-angle > p { margin-top: 1.5rem; }
-html[data-plaza="live"] .plaza-hero--mobile .plaza-walls { top: 6rem; }
 html[data-plaza="live"] .plaza-hero--mobile .plaza-angle { top: 21svh; bottom: calc(100vh - 100svh + 6.5rem); }
 html[data-plaza="live"] .plaza-hero--mobile .plaza-angle > p { position: absolute; bottom: 0; }
 
@@ -377,14 +319,12 @@ html[data-plaza="live"] .plaza-hero--mobile .plaza-angle > p { position: absolut
 .plaza-hero--desktop .plaza-title h1 { font-size: clamp(3rem, 5.4vw, 6.5rem); }
 .plaza-hero--desktop .plaza-shop { grid-area: 2 / 1; justify-self: start; }
 .plaza-hero--desktop .plaza-hour { grid-area: 2 / 2; align-self: end; }
-.plaza-hero--desktop :is(.plaza-walls, .plaza-angle) { margin-inline: var(--spacing-margin-desktop); }
+.plaza-hero--desktop .plaza-angle { margin-inline: var(--spacing-margin-desktop); }
 /* On two lines, clear of the top of the blade. */
-.plaza-hero--desktop .plaza-walls { max-width: 8.5em; font-size: clamp(2.5rem, 4.6vw, 6rem); }
-.plaza-hero--desktop .plaza-angle > h2 { font-size: min(30vw, 50vh); }
+.plaza-hero--desktop .plaza-angle > h2 { font-size: min(29.5vw, 50vh); }
 html[data-plaza="live"] .plaza-hero--desktop .plaza-angle > h2 { margin-left: 11vw; }
 .plaza-hero--desktop .plaza-angle > p { max-width: 26ch; font-size: clamp(0.95rem, 2vh, 1.25rem); }
 html[data-plaza="live"] .plaza-hero--desktop .plaza-angle > p { position: absolute; bottom: 0; }
-html[data-plaza="live"] .plaza-hero--desktop .plaza-walls { top: 17vh; }
 html[data-plaza="live"] .plaza-hero--desktop .plaza-angle { top: 15vh; bottom: 24vh; }
 
 .plaza-finale--desktop { padding: 8rem var(--spacing-margin-desktop) 4rem; }

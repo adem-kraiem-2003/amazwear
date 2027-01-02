@@ -53,11 +53,16 @@ type Props = {
 const ITEMS_PER_PAGE = 12;
 
 export default function DesktopCatalogue({ products, categories }: Props) {
-  const askedCategory = useAddressCategory(categories)?.id ?? "";
   const [chosenFilters, setFilters] = useState<FilterState | null>(null);
-  const filters = useMemo(() => chosenFilters ?? { ...DEFAULT_FILTERS, category: askedCategory }, [chosenFilters, askedCategory]);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const askedCategory =
+    useAddressCategory(categories, () => {
+      setFilters(null);
+      setQuery("");
+      setPage(1);
+    })?.id ?? "";
+  const filters = useMemo(() => chosenFilters ?? { ...DEFAULT_FILTERS, category: askedCategory }, [chosenFilters, askedCategory]);
   // Coming from another page, the page change is the only movement.
   const [entrance, setEntrance] = useState<Entrance>(useHydrated() ? "none" : "cascade");
   const grid = useRef<HTMLElement>(null);

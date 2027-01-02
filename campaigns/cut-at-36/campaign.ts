@@ -1,32 +1,27 @@
-import type { AssetManifest, Campaign } from "../types";
+import { LOOK, type AssetManifest, type Campaign } from "../types";
 import assets from "./assets.json";
 
 const HOODIE = "/product/ryvo-hoodie";
 const ARCHES_HOODIE = "/product/ryvo-arches-hoodie";
 
+const look = (label: string, name: string) => ({ label, pictures: { mobile: `look-${name}-mobile`, desktop: `look-${name}-desktop` } });
+
 const campaign: Campaign = {
   id: "cut-at-36",
   title: "Black. White. Nothing in between.",
-  message: "The RYVO Hoodie in black.",
+  message: `The RYVO Hoodie in ${LOOK}.`,
   palette: { ground: "#131313", ink: "#ffffff" },
   assets: assets as AssetManifest,
   hero: {
     media: { mobile: "hero-mobile", desktop: "hero-desktop" },
     link: { label: "See the hoodie", href: HOODIE },
     film: { label: "Watch the film", href: "/" },
-  },
-  sequence: {
-    title: "The RYVO Hoodie in six colours.",
-    text: "Same embroidery, same painting on the sleeve. Only the colour changes.",
-    link: { label: "Pick a colour", href: HOODIE },
-    steps: [
-      { asset: "ecru", label: "Ecru" },
-      { asset: "olive", label: "Olive" },
-      { asset: "bottle-green", label: "Bottle Green" },
-      { asset: "blue", label: "Blue" },
-      { asset: "plum", label: "Plum" },
-      { asset: "black", label: "Black" },
-    ],
+    // Test pictures, recoloured from the clip (campaigns/README.md): photos take their place.
+    looks: {
+      title: "Colour of the hoodie",
+      first: "Black",
+      others: [look("Ecru", "ecru"), look("Olive", "olive"), look("Bottle Green", "bottle-green"), look("Blue", "blue"), look("Plum", "plum")],
+    },
   },
   details: {
     title: "Up close.",

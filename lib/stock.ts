@@ -18,8 +18,10 @@ export function openingColor(product: Product): string {
   return (buyable ?? product.colors[0])?.name ?? "";
 }
 
+// A guessed size comes back as a return, so one is picked only when there is no other.
 export function openingSize(product: Product, color = openingColor(product)): string {
-  return sizesInStock(product, color)[0] ?? "";
+  const [only, ...others] = sizesInStock(product, color);
+  return only && others.length === 0 ? only : "";
 }
 
 // The size on screen is never swapped for another one: with cash on delivery that becomes a return.

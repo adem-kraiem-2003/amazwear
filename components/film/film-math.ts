@@ -11,6 +11,11 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+/** For what comes in with the scroll: fast at first, then slower, until it lands. */
+export function braked(share: number): number {
+  return 1 - (1 - clamp(share, 0, 1)) ** 3;
+}
+
 export function sectionProgress(scrolled: number, travel: number): number {
   if (travel <= 0) return 0;
   return clamp(scrolled / travel, 0, 1);
@@ -123,4 +128,23 @@ export function slantedWipe(amount: number, slant: number): string {
   const top = lead.toFixed(2);
   const bottom = (lead - slant * 100).toFixed(2);
   return `polygon(0% 0%, ${top}% 0%, ${bottom}% 100%, 0% 100%)`;
+}
+
+/** The same wipe over the whole screen, whose shape is not known here: `--lean` is the run of the edge over its height. */
+export function screenWipe(amount: number): string {
+  const top = `(100% + var(--lean)) * ${clamp(amount, 0, 1).toFixed(4)}`;
+  return `polygon(0% 0%, calc(${top}) 0%, calc(${top} - var(--lean)) 100%, 0% 100%)`;
+}
+
+/** The other half of screenWipe: the edge goes on, and takes away what it had uncovered. */
+export function screenErase(amount: number): string {
+  const right = "100% + var(--lean)";
+  const top = `(${right}) * ${clamp(amount, 0, 1).toFixed(4)}`;
+  return `polygon(calc(${top}) 0%, calc(${right}) 0%, calc(${right}) 100%, calc(${top} - var(--lean)) 100%)`;
+}
+
+/** A caption through its range: uncovered by the edge, whole, then taken away by it. */
+export function cueWipe(progress: number, [from, shown, leaving, gone]: readonly [number, number, number, number]): string {
+  if (progress < leaving) return screenWipe(braked((progress - from) / (shown - from)));
+  return screenErase((progress - leaving) / (gone - leaving));
 }
