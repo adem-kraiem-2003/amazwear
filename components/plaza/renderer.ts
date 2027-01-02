@@ -85,21 +85,21 @@ function doorPainter(gl: WebGL2RenderingContext) {
   if (!program) return null;
   const name = (uniform: string) => gl.getUniformLocation(program, uniform);
   const at = { camera: name("camera"), corners: name("corners"), crop: name("crop"), open: name("open"), shape: name("shape"), picture: name("picture") };
-  let isHung = false;
+  let texture: WebGLTexture | null = null;
   return {
     hang(picture: ImageBitmap) {
       gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      texture ??= gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
       gl.generateMipmap(gl.TEXTURE_2D);
       for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.activeTexture(gl.TEXTURE0);
       picture.close();
-      isHung = true;
     },
     draw(camera: Float32Array, { open, shape, crop, corners }: Door) {
-      if (!isHung || open <= 0) return;
+      if (!texture || open <= 0) return;
       gl.useProgram(program);
       gl.uniform1i(at.picture, 1);
       gl.uniformMatrix4fv(at.camera, false, camera);

@@ -1,5 +1,6 @@
 import { sunDirection } from "../../lib/sun";
 import { planView, viewAt, type Shot } from "./camera";
+import { paced, startingDetail, type Detail } from "./detail";
 import { coverCrop, doorCorners } from "./door";
 import { captureDoorPicture, type Capture, type DoorPicture } from "./door-picture";
 import { AT_THE_DOOR, type StageSize } from "./shots";
@@ -11,10 +12,8 @@ import type { Door } from "./renderer";
 const PLAZA_FILE = "/media/plaza/plaza.glb?v=1";
 const PLAN_WIDTH = RYVO_VIEWBOX.width * METRES_PER_UNIT;
 const MAX_DENSITY = 2;
-const LEAST_DETAIL = 0.6;
-const DETAIL_STEP = 0.8;
-const SLOW_FRAME_MS = 26;
-const FRAMES_WATCHED = 14;
+// Once the camera has been still this long, the picture is drawn again with all its points.
+const REST_MS = 250;
 // How fast the picture catches up with the scroll and with the hour, per second.
 const CAMERA_PACE = 13;
 const SUN_PACE = 4.5;
@@ -58,6 +57,8 @@ export type RunningScene = { wake: () => void; stop: () => void };
 
 let shared: Promise<Painter | null> | null = null;
 let scenes = 0;
+// What the graphics card keeps up with, learned by one scene and used by the next.
+let detail: Detail | null = null;
 
 // One picture for the whole page: a second graphics context would double the memory for a scene never seen twice at once.
 function sharedPainter(): Promise<Painter | null> {
@@ -87,13 +88,11 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
   let isNegative = scene.isNegative();
   let sky = { from: isNegative, to: isNegative, since: -Infinity };
   let shots: readonly Shot[] = [];
-  let size = { width: 0, height: 0 };
-  let box: StageSize = size;
+  let box: StageSize = { width: 0, height: 0 };
   let frame = 0;
   let before = 0;
   let isOnScreen = false;
-  let detail = 1;
-  let slowFrames: number[] = [];
+  let sharpening: ReturnType<typeof setTimeout> | undefined;
   let lightMovesAt = Infinity;
   let isStopped = false;
   // The picture of the door: the last one asked of the graphics card, those on their way, and the one it has.
@@ -105,25 +104,12 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     const stage = scene.host.getBoundingClientRect();
     const plan = scene.plan.getBoundingClientRect();
     if (!stage.width || !plan.width) return;
-    const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY) * detail;
-    size = { width: Math.round(stage.width * density), height: Math.round(stage.height * density) };
     box = { width: stage.width, height: stage.height };
     const shift = [
       ((plan.left + plan.width / 2 - stage.left) / stage.width) * 2 - 1,
       1 - ((plan.top + plan.height / 2 - stage.top) / stage.height) * 2,
     ] as const;
     shots = scene.shots({ ...planView((stage.width / plan.width) * PLAN_WIDTH, shift), at: scene.planAt }, stage);
-  };
-
-  // A phone that can't keep up gets a picture with fewer points, not a jerky one.
-  const watchPace = (elapsed: number) => {
-    slowFrames = [...slowFrames, elapsed].slice(-FRAMES_WATCHED);
-    if (slowFrames.length < FRAMES_WATCHED || detail <= LEAST_DETAIL) return;
-    const middle = [...slowFrames].sort((a, b) => a - b)[FRAMES_WATCHED / 2];
-    if (middle < SLOW_FRAME_MS) return;
-    detail = Math.max(LEAST_DETAIL, detail * DETAIL_STEP);
-    slowFrames = [];
-    measure();
   };
 
   const hang = (picture: DoorPicture) => {
@@ -156,7 +142,10 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
     const elapsed = before ? now - before : 0;
     const seconds = Math.min(elapsed, 50) / 1000;
     before = now;
-    if (elapsed) watchPace(elapsed);
+    const finest = Math.min(window.devicePixelRatio || 1, MAX_DENSITY);
+    const learned = detail ?? startingDetail(box, finest);
+    detail = elapsed ? paced(learned, elapsed, finest) : learned;
+    const was = { progress, hour };
 
     const target = scene.progress();
     progress += (target - progress) * (1 - Math.exp(-CAMERA_PACE * seconds));
@@ -175,16 +164,26 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
 
     const view = viewAt(shots, progress);
     const wall = scene.door && wallDoor(scene.door);
+    const isMoving = progress !== was.progress || hour !== was.hour || turned < 1;
+    const density = isMoving ? Math.min(detail.density, finest) : finest;
     painter.paint({
-      ...size,
+      width: Math.round(box.width * density),
+      height: Math.round(box.height * density),
       view,
       sun: sunDirection(hour),
       negative: { edge: 1 - (1 - turned) ** 3, before: sky.from ? 1 : 0, after: sky.to ? 1 : 0 },
       door: wall,
     });
     scene.onProgress?.(progress);
-    if (isOnScreen && (progress !== target || hour !== light || turned < 1)) frame = requestAnimationFrame(draw);
-    else before = 0;
+    clearTimeout(sharpening);
+    if (isOnScreen && (progress !== target || hour !== light || turned < 1)) {
+      frame = requestAnimationFrame(draw);
+      return;
+    }
+    before = 0;
+    // Behind the page's own copy of the door nothing is seen.
+    const isHidden = Boolean(scene.door) && progress >= AT_THE_DOOR;
+    if (density < finest && !isHidden) sharpening = setTimeout(wake, REST_MS);
   };
 
   const wake = () => {
@@ -200,6 +199,7 @@ export async function runScene(scene: PlazaScene): Promise<RunningScene | null> 
   const leave = () => {
     isOnScreen = false;
     cancelAnimationFrame(frame);
+    clearTimeout(sharpening);
     frame = 0;
     before = 0;
     scene.onProgress?.(scene.progress());
