@@ -67,6 +67,8 @@ Components in `components/` are organized by feature (`catalogue/`, `product/`, 
 
 ### Motion
 
+Read `.claude/skills/ryvo-motion-quality/SKILL.md` before changing any movement, and before calling it done.
+
 - **Tokens** in `styles/globals.css`: `duration-press|quick|move|panel` (120, 180, 260, 350ms) and `ease-out-expo|in-out-expo|drawer|cut`. The film and the intro keep their own timings.
 - **One gesture**: an edge at 36°, the logo's slant (`cut-slab`, `cut-fill`, `cut-choice`, `PhotoCut`, `.cut-reveal`). A skewed slab needs an overhang of 0.3633 × its height on each side. Everything else is `Drawer`, `Fold`, `Accordion`, `SwapLabel`, `RollingNumber` or `PhotoZoom`: reuse them.
 - **CSS first**: transform and opacity. framer-motion belongs to `components/film/` only (`bundle-guards.test.mjs` checks it).
@@ -81,14 +83,15 @@ Components in `components/` are organized by feature (`catalogue/`, `product/`, 
 
 - **The idea**: the logo is a place. Its letters are walls, its star is a sundial at the latitude of Tunisia, and the shadows show the real hour in Tunis (`lib/sun.ts`). From 18:00 to 6:00 the whole scene is in negative. "36°" and "Cut at 36°." are the brand's; "Black. White. Nothing in between." belongs to the campaign.
 - **Words**: the two lines above are the only slogans. Every other sentence is a fact, said the way the owner writes the Instagram captions. No metaphor, no mirrored pair, no sentence about the brand itself.
-- **The door**: the descent ends in the campaign's picture. `door.ts` gives it a place in the side of the blade and the last shot of the camera (`atTheDoor`), and `PlazaHero` moves the real `<picture>` or clip there on every frame (`onView`), so it is never drawn by WebGL. Without a campaign the descent ends in the shade.
+- **The door**: the descent ends in the campaign's picture. `door.ts` gives it a place in the side of the blade and the last shot of the camera (`atTheDoor`). On the way there the 3D draws it on the wall with the same camera (`door-picture.ts` takes the still, or the clip's first frame; `renderer.ts` hangs it). The page's own copy waits below the screen and takes over at `AT_THE_DOOR`, where both show the same pixels, and the clip starts then. Do not move the real picture over the canvas while scrolling: Chrome repaints it on every frame. Without a campaign the descent ends in the shade.
+- **Definition** (`detail.ts`, tested): on a slow card the 3D draws fewer points while it moves and all of them at rest. Resizing the canvas stalls such a card, so the definition changes seldom.
 - **The looks** (`CampaignLooks`): once the clip of the door is over, a swipe shows the same person in another colour, behind an edge at 36° and the end of a wall. The browser does the gesture: an empty row that scrolls sideways lies over the picture, and `looks-stage.ts` reads `scrollLeft` to cut the layers. `look-store.ts` tells the words and the link which colour is on screen. The words are the negative of what is under them (`mix-blend-mode: difference`), so that the edge cuts them too. Today's looks are generated pictures, not photos (`campaigns/README.md`, `scripts/looks/README.md`).
 - **Up close** (`CampaignDetails`): one photo of a whole garment and a camera that the scroll takes to its details. `camera.ts` is the maths (stops, and the zoom path of van Wijk and Nuij), `close-up.ts` moves the page, `CloseUpStage` is the only client component. The name and the price of the garment come from the API. In `still`, the garments are shown whole beside their words.
 - **First paint without WebGL**: `PlazaPlan` is an SVG in the server's HTML, at the exact place where the 3D view starts (`plaza.test.mjs` compares the two). `use-plaza.ts` loads the renderer when the browser is idle and fades it in.
 - **No 3D library**: `renderer.ts` is raw WebGL2, `glb.ts` reads the Blender file and `shaders.ts` computes the shadows. One canvas is moved between the first and the last screen (`stage.ts`), and it draws only when something changes.
 - **Drawn in a worker**: `painter.ts` hands the canvas to `plaza-worker.ts`, because opening the graphics card alone can freeze a page for a tenth of a second. The page only computes the camera and the light. No `OffscreenCanvas` (Safari 16): `still`.
 - **Live or still**: `plaza-boot.ts` sets `html[data-plaza]` before first paint. `still` (reduced motion, Save-Data, 2G, no WebGL2 in a worker or a lost graphics card) shows the same words and drawings in a normal page, without a sticky scene. `?plaza=still` and `?hour=21` force a state.
-- **Header**: `HeaderStage` sets `html[data-stage]` (`shop`, `picture`, `bare`) from the `[data-immersive]` part under the header, the innermost first. `home.css` does the rest.
+- **Header**: `HeaderStage` sets `html[data-stage]` (`shop`, `picture`, `bare`) from the `[data-immersive]` part under the header, the innermost first, and `html[data-ground]` over a dark part of the campaign. `home.css` does the rest. One logo is on screen, and it alone carries the name `ryvo-logo` that a logo travels to from the page before.
 - **3D files** come from Blender: `scripts/plaza/README.md`.
 
 ### Order confirmation (the star)
