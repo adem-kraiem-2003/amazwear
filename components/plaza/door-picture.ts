@@ -22,7 +22,8 @@ export function doorPicture(door: Element): DoorPicture | null {
   const video = layer?.querySelector("video");
   const image = layer?.querySelector("img");
   const still = image?.complete && image.naturalWidth ? image : undefined;
-  if (!video || video.readyState < HAS_A_FRAME) return still ? { key: still.currentSrc, source: still } : null;
+  // Seeking downloads more of the clip, and the wall can't be seen before the page is scrolled.
+  if (!video || video.readyState < HAS_A_FRAME || window.scrollY === 0) return still ? { key: still.currentSrc, source: still } : null;
   if (video.currentTime === 0 && !woken.has(video)) {
     woken.add(video);
     video.currentTime = FIRST_FRAME;
